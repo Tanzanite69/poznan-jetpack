@@ -334,7 +334,7 @@ export const levelAt = (t: Terrain, x: number, z: number) => {
 const isBuilt = (t: Terrain, x: number, z: number) => { const { n, cell } = t.g; return t.built[clamp(Math.round(z / cell), 0, n) * (n + 1) + clamp(Math.round(x / cell), 0, n)] === 1; };
 
 /** Walls along the water where there is a town, with a rim of stone and, beside streets, a railing. */
-export function quays(t: Terrain, water: Lake[], mask: Mask, walls: Surf, trim: Trim, near: boolean, old: boolean, banks: number[], over: (x: number, z: number, pad: number) => number, lines: Pick<Way, 'p' | 'rank'>[], channel?: (x: number, z: number) => boolean) {
+export function quays(t: Terrain, water: Lake[], mask: Mask, walls: Surf, trim: Trim, near: boolean, old: boolean, banks: number[], over: (x: number, z: number, pad: number) => number, lines: Pick<Way, 'p' | 'rank'>[], channel?: (x: number, z: number) => boolean, ledges?: number[]) {
   const { g } = t, S = g.size, stone = old ? 0x9c9384 : 0x97948c, rim = old ? 0xb5ab99 : 0xaaa79f, wet = (x: number, z: number) => (mask.at(x, z) & WATER) !== 0;
   if (!t.level) return;
   // Index the streets and paths only if there is a high quay that might need a railing.
@@ -378,6 +378,9 @@ export function quays(t: Terrain, water: Lake[], mask: Mask, walls: Surf, trim: 
       if (near && !(mask.at(mx + nx * 2.5, mz + nz * 2.5) & ROAD) && !(mask.at(mx, mz) & ROAD) && over(mx, mz, 5) === Infinity) {
         banks.push(ax - nx * 0.6, az - nz * 0.6, bx - nx * 0.6, bz - nz * 0.6);
         if (!small && Math.min(ya, yb) - foot > 2.1 && byStreet(mx - nx * 6, mz - nz * 6)) trim.railing(at(ax, az, ya + high, -0.45), at(bx, bz, yb + high, -0.45), 0x2c3134);
+        else if (ledges && piece > 1.8 && Math.abs(ya - yb) < .09 * piece && Math.min(ya, yb) + high > foot + 1.22 && !(mask.at(mx - nx * .7, mz - nz * .7) & ROAD)) {
+          ledges.push(mx - nx * .12, (ya + yb) / 2 + high, mz - nz * .12, Math.atan2(nx, -nz), piece, Math.atan2((ya - yb) * s, piece));
+        }
       }
     }
   }
