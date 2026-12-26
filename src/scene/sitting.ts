@@ -21,12 +21,12 @@ interface Guest extends Site { act: Act; dress: Dress; more: number; pace: numbe
 interface Group { guests: Guest[]; rug?: Site; fade: number; stay: boolean; posts?: Float32Array }
 const edgePoses = { step: ['step', 'stepTalk', 'stepBrace'], ledge: ['ledge', 'ledgeTalk', 'ledgeBrace'] } as const;
 
-/** A wet night is the game's rainy weather. Even popular night spots mostly empty out. */
+/** Every night in the game is a wet one. Nobody wants a wet lawn, but stone by the water stays popular where people go in the evening. */
 export function chance(kind: Kind, place: Pick<Place, 'when' | 'many'> | undefined, night: boolean, wet: boolean, snow: boolean) {
   if (snow) return kind === 'bench' ? .015 : 0;
   const density = place ? place.many === 'crowd' ? .8 : place.many === 'some' ? .32 : .15 : kind === 'grass' ? .052 : .16;
   const time = night ? place?.when === 'evening' ? 1 : place?.when === 'both' ? .52 : .14 : place?.when === 'evening' ? .45 : 1;
-  return density * time * (wet ? .12 : 1);
+  return density * time * (!wet ? 1 : place && kind !== 'grass' ? .75 : .12);
 }
 
 /** Fit the resting plane at the hips. The second rotation is about the already pitched axis. */

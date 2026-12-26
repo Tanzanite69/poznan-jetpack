@@ -69,6 +69,8 @@ it('favours documented crowds and evening spots but clears wet and winter grass'
   expect(dry).toBeGreaterThan(5 * chance('grass', undefined, false, false, false));
   expect(chance('grass', evening, true, false, false)).toBeGreaterThan(chance('grass', day, true, false, false));
   expect(chance('grass', evening, true, true, false)).toBeLessThan(.1);
+  expect(chance('step', evening, true, true, false)).toBeGreaterThan(.3);
+  expect(chance('step', undefined, true, true, false)).toBeLessThan(.01);
   expect(chance('grass', day, false, false, true)).toBe(0);
 });
 
