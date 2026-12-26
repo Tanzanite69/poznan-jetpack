@@ -431,6 +431,35 @@ function buildings(stone: Batch, paint: Batch, roof: Batch) {
   return walls;
 }
 
+// The proportions in the flag's construction sheet, in units of the circle: the marks lie across the diagonals.
+function taegukgi(f: Faces, x: number, y: number, z: number) {
+  const d = .96, r = d / 2, n = 24;
+  for (const s of both) {
+    // u runs along a diagonal and v across it. Both faces are seen from outside.
+    const at = (turn: number, u: number, v: number): P3 => [x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn), z * s];
+    const sheet = (turn: number, u0: number, u1: number, low: P2, high: P2, c: number) => {
+      const q = [at(turn, u0, low[0]), at(turn, u1, low[1]), at(turn, u1, high[1]), at(turn, u0, high[0])] as const;
+      if (s > 0) f.quad(q[0], q[1], q[2], q[3], c); else f.quad(q[3], q[2], q[1], q[0], c);
+    };
+    // Red lies above, with its round head beside the pole.
+    const tilt = -Math.atan(2 / 3), rim = (u: number) => Math.sqrt(Math.max(0, r * r - u * u));
+    const wave = (u: number) => Math.sign(u) * Math.sqrt(Math.max(0, r * r / 4 - (Math.abs(u) - r / 2) ** 2));
+    for (let i = 0; i < n; i++) {
+      const u0 = -r * Math.cos(i * pi / n), u1 = -r * Math.cos((i + 1) * pi / n);
+      sheet(tilt, u0, u1, [wave(u0), wave(u1)], [rim(u0), rim(u1)], 0xc13243);
+      sheet(tilt, u0, u1, [-rim(u0), -rim(u1)], [wave(u0), wave(u1)], 0x315993);
+    }
+    // Heaven, water, fire and earth. A 0 is a bar cut in two.
+    for (const [side, rise, bars] of [[-1, 1, [1, 1, 1]], [1, 1, [0, 1, 0]], [-1, -1, [1, 0, 1]], [1, -1, [0, 0, 0]]] as const) {
+      const turn = Math.atan2(2 * rise, 3 * side);
+      bars.forEach((whole, i) => {
+        const u = d * (.75 + i / 8), half = d / 4, gap = d / 48;
+        for (const [a, b] of whole ? [[-half, half]] : [[-half, -gap], [gap, half]]) sheet(turn, u, u + d / 12, [a, a], [b, b], ink);
+      });
+    }
+  }
+}
+
 function furniture(paint: Batch, lamps: Batch) {
   const benches: Site[] = [[11, 183, .38], [17, 180.6, .38], [23, 178.2, .38], [34, 206, pi], [2, 136, 1.47],
     [1.7, 127, 1.66], [44, 140, -1.9], [45, 124, -1.2], [33, 107, -.67], [3, 113, .72], [-8, 181, 1.85], [59, 156, -1.3]];
@@ -456,11 +485,7 @@ function furniture(paint: Batch, lamps: Batch) {
   }
   paint.post(0, 0, -.8, 12, .104, pale, 8, .055, true);
   paint.box(1.44, 10.84, 0, 2.88, 1.92, .025, 0xf9f8ed);
-  for (const s of both) for (let j = 0; j < 24; j++) {
-    const point = (k: number): P3 => [1.44 + .49 * Math.cos(k * pi / 12), 10.84 + .49 * Math.sin(k * pi / 12), s * .02];
-    const mid: P3 = [1.44, 10.84, s * .02];
-    paint.quad(point(j), point(j + 1), mid, mid, j < 12 ? 0xc13243 : 0x315993);
-  }
+  taegukgi(paint, 1.44, 10.84, .02);
   paint.stand([39, 180, .3]);
 }
 
