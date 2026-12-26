@@ -2,7 +2,7 @@ import type { VectorTileFeature } from '@mapbox/vector-tile';
 import { clamp, hash, mix, smooth } from '../shared/geo';
 import type { Region } from '../shared/region';
 import { PLOT } from '../shared/types';
-import { DRIVE, GRANITE, type Ground, HOUSE, type Mask, PLAIN, ROAD, sides, SLABS, type Surf, turned, WATER, without } from './geom';
+import { DRIVE, FOREST, GRANITE, type Ground, HOUSE, type Mask, PLAIN, ROAD, sides, SLABS, type Surf, turned, WATER, without } from './geom';
 import type { Span } from './levels';
 import { Near } from './outside';
 import { type Occupied, type Props, spot, type Spot, streetTree, trunkOf } from './streets';
@@ -226,6 +226,17 @@ function profile(run: Section[], room: (a: Section, j: number, width: number) =>
       const outside = space - shift - b.width, bed = Math.min(2.1, outside + Math.max(0, b.width - b.tread - 4));
       if (bed >= 1.2) { b.bed = bed; b.width -= Math.max(0, bed - outside); }
     });
+    // Clipping the bends to the available width leaves kinks. Round the waterline
+    // and both treads together, keeping the wall and the clear walk behind them.
+    const edges = run.map(a => a.sides[j].edge), r = 5;
+    for (let i = 1; i < run.length - 1; i++) {
+      const b = run[i].sides[j];
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += edges[clamp(i + k, 0, edges.length - 1)] * (r + 1 - Math.abs(k));
+      const shift = (sum / (r + 1) ** 2 - b.edge) * smooth(2, 7, 10 - fixed[i]);
+      const move = Math.min(shift, Math.max(0, b.width - b.tread - 2));
+      b.edge += move; b.width -= move;
+    }
     // Start climbing before the bed ends, not all in the last slab.
     const rise = run.map(a => a.sides[j].bed ? 0 : 1);
     spread(run, rise, .1);
@@ -405,6 +416,10 @@ export function channel(tile: Sheet, t: Terrain, mask: Mask) {
         const t = .3 + .4 * r(0), f = .19 + .35 * r(1), h = mix(ha, hb, t);
         const [u, v] = here(t, A.width + f * A.bed, B.width + f * B.bed);
         put(u, v, mix(h, mix(ya, yb, t), f) - .14, 1.04 + .74 * r(2), PLOT.bush, r(3));
+        if (near && A.bed && B.bed && r(9) < .42) {
+          const [x, z] = here(t, A.width + .06, B.width + .06);
+          put(x, z, h - .48 - .38 * r(10), 1.35 + .55 * r(11), PLOT.bush, r(12));
+        }
         if (near && r(4) < .8 && h > mix(a.y, b.y, t) + 3) {
           const [x, z] = here(.94, A.width + .22, B.width + .22);
           put(x, z, mix(ha, hb, .94) - .34 - .29 * r(5), .85 + r(6) * .48, PLOT.fern, r(8));
@@ -447,7 +462,7 @@ export function channel(tile: Sheet, t: Terrain, mask: Mask) {
         const at = (d: number, y: number) => edge(a, A, A.width + d, y), to = (d: number, y: number) => edge(b, B, B.width + d, y);
         const left = a.y + .5, right = b.y + .5;
         stone.face(at(0, a.y - .6), to(0, b.y - .6), to(0, hb), at(0, ha), normal, 0xe0d6c3, GRANITE, a.s);
-        if (A.bed || B.bed) stone.face(at(0, ha), to(0, hb), to(B.bed, yb), at(A.bed, ya), up, 0x4c5934);
+        if (A.bed || B.bed) stone.face(at(0, ha), to(0, hb), to(B.bed, yb), at(A.bed, ya), up, 0x4c5934, FOREST);
         if (A.width || B.width) {
           // Never taper the two heights into one vertex. End the whole flight
           // square against the next piece of pavement, including its exposed end.
