@@ -113,6 +113,7 @@ const ui = new Ui({
   guide: () => void findPlaces(asked()),
   view: () => { seat(!rider.outside); return rider.outside; },
   pack,
+  trade: () => void trade(),
   names: () => { labels.on = !labels.on; try { localStorage.setItem('names', labels.on ? '1' : '0'); } catch { /* not allowed here */ } return labels.on; },
 });
 /** The city on show, or the one that could not be shown. */
@@ -166,7 +167,19 @@ async function board(turn: number) {
     await new Promise((ok) => setTimeout(ok, wait));
   }
 }
-ui.view(rider.outside);
+try { rider.scooter = localStorage.getItem('scooter') === '1'; } catch { /* not allowed here */ }
+ui.scooter(rider.scooter, rider.outside);
+let trading = false;
+/** From the bicycle to the scooter, or back. In the air it is there after the landing. The choice stays for the next visit. */
+async function trade() {
+  if (trading || mode !== 'riding' || rider.skiing) return;
+  trading = true;
+  const on = !rider.scooter;
+  try { await rider.ride(on); } catch (e) { console.warn('scooter', e); ui.say('The scooter could not be loaded.'); return; } finally { trading = false; }
+  ui.scooter(on, rider.outside); if (!on) sound.clack(); else if (rider.flight.on) sound.later(); else sound.chime(); ui.keys(true);
+  if (rider.flight.on) ui.say(on ? 'You will land on the scooter.' : 'You will land on the bike.', 2);
+  try { localStorage.setItem('scooter', on ? '1' : '0'); } catch { /* not allowed here */ }
+}
 
 /** The places that go with the city on show: what Wikipedia knows, and what is on the street map. They stay the same when a jump within the city starts it anew. */
 let guide: { name: string; lat: number; lon: number; known: Stop[] | null | 'none'; own: Stop[]; /** The town that was asked for, also after a jump to one of its places. */ town: Place | null } | null = null, asking: AbortController | null = null, pins: Pin[] = [];
@@ -587,17 +600,18 @@ addEventListener('keydown', (e) => {
   // Nobody rides behind the large map. Only the cities, the landmarks and the sound still listen.
   if (ui.mapped && !/^Key[CLMP]$/.test(c)) return;
   if (/Space|Enter/.test(c) && (e.target as Element).closest?.('button, a')) return; // that key presses the button
-  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJMCLP]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
+  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJKMCLP]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
   if (e.repeat) return;
   held.add(e.code);
   if (mode === 'flying' && fly > 0.05 && /Space|Enter|KeyW|ArrowUp/.test(c)) fly = Math.max(fly, 0.8);
   if (c === 'Space' && mode === 'riding') hopped = true;
-  if (c === 'KeyB' && !rider.skiing) sound.bell();
+  if (c === 'KeyB' && !rider.skiing) sound.bell(rider.scooter);
   if (c === 'KeyR') reset();
   if (c === 'KeyT') $('light').click();
   if (c === 'KeyN') $('names').click();
   if (c === 'KeyV') $('seat').click();
   if (c === 'KeyJ') $('pack').click();
+  if (c === 'KeyK') $('trade').click();
   if (c === 'KeyM') { sound.mute(); ui.sound(sound.muted); }
   if (c === 'KeyC' || c === 'Slash') ui.toggle(true);
   if ((c === 'KeyL' || c === 'KeyP') && mode === 'riding') $('see').click();
@@ -619,7 +633,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-hold]')) {
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => set(false));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-$('bell').onclick = $('ring').onclick = () => { sound.bell(); };
+$('bell').onclick = $('ring').onclick = () => { sound.bell(rider.scooter); };
 $('fly').onclick = () => { if (!landing()) $('pack').click(); };
 function $(id: string) { return document.getElementById(id)!; }
 function input(): Input {
@@ -804,7 +818,7 @@ function step(dt: number, real: number) {
     if (Math.abs(camera.fov - fov()) > 0.02) for (const o of [camera, farCamera]) { o.fov = fov(); o.updateProjectionMatrix(); }
     ui.skiing(rider.skiing, rider.outside);
     const m = rider.manner;
-    sound.update(dt, noise = { skiing: rider.skiing, edge: Math.min(1, rider.skis.spray + .35 * Math.abs(rider.skis.lean)), v: rider.flight.on ? Math.hypot(rider.v, rider.flight.vy) : rider.v, push: m.ride.push, pace: m.pace, phase: rider.phase, brake: m.ride.brake, effort: m.effort, air: rider.air, surface: rider.surface, wet: c.flakes ? 0 : shared.wet.value, night: shared.night.value, sea: shore(c.world, dt), busy: c.life.traffic, flying: mode === 'flying', outside: rider.out > 0.5, jet: rider.flight.on ? rider.flight.thrust : -1, high: rider.flight.on ? rider.flight.over : rider.roof ? rider.y - c.world.land(rider.x, rider.z) : 0 });
+    sound.update(dt, noise = { skiing: rider.skiing, scooter: rider.scooter, kick: m.ride.kick, edge: Math.min(1, rider.skis.spray + .35 * Math.abs(rider.skis.lean)), v: rider.flight.on ? Math.hypot(rider.v, rider.flight.vy) : rider.v, push: m.ride.push, pace: m.pace, phase: rider.phase, brake: m.ride.brake, effort: m.effort, air: rider.air, surface: rider.surface, wet: c.flakes ? 0 : shared.wet.value, night: shared.night.value, sea: shore(c.world, dt), busy: c.life.traffic, flying: mode === 'flying', outside: rider.out > 0.5, jet: rider.flight.on ? rider.flight.thrust : -1, high: rider.flight.on ? rider.flight.over : rider.roof ? rider.y - c.world.land(rider.x, rider.z) : 0 });
     tips.update(Math.min(real, 0.3), mode === 'riding' && !ui.busy && !landing(), rider.flight.on, rider.skiing);
     c.world.update(rider.x, rider.z, { camera, ...(rider.flight.on ? { flight: rider.flight } : { rider }) });
     c.world.grow(dt);
