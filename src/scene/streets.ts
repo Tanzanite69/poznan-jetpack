@@ -1,12 +1,12 @@
-import { clamp } from '../shared/geo';
+import { clamp, hash } from '../shared/geo';
 import type { Road, TileData } from '../shared/types';
 import { BUSY, forFeet } from '../shared/types';
 import type { World } from '../world';
 
-export interface Path { gone?: boolean; road: Road; len: number; /** How far along each bend lies. */ s: number[]; bank?: Float32Array }
+export interface Path { gone?: boolean; road: Road; len: number; /** How far along each bend lies. */ s: number[]; bank?: Float32Array; seed?: number }
 /** Keep both limits of a lower walk. Offsetting the centre line by its own normal
  * would cut across the steps on a bend or through the foot of a staircase. */
-export function promenade(a: Float32Array, x: number, z: number): Path {
+export function promenade(a: Float32Array, x: number, z: number, seed = 0): Path {
   const pts = new Float32Array(a.length / 2), bank = new Float32Array(a.length / 6 * 4), s = [0];
   for (let i = 0, k = 0, b = 0; i < a.length; i += 6, k += 3, b += 4) {
     const dx = a[i] - a[i + 3], dz = a[i + 2] - a[i + 4], w = Math.hypot(dx, dz);
@@ -14,7 +14,7 @@ export function promenade(a: Float32Array, x: number, z: number): Path {
     bank[b] = dx / w; bank[b + 1] = dz / w; bank[b + 2] = w / 2; bank[b + 3] = a[i + 5];
     if (k) s.push(s.at(-1)! + Math.hypot(pts[k] - pts[k - 3], pts[k + 2] - pts[k - 1]));
   }
-  return { road: { pts, rank: 0, half: 1, walk: 0, verge: 0, oneway: 0, bridge: false }, bank, s, len: s.at(-1)! };
+  return { road: { pts, rank: 0, half: 1, walk: 0, verge: 0, oneway: 0, bridge: false }, bank, s, len: s.at(-1)!, seed };
 }
 export const yawTo = (dx: number, dz: number) => Math.atan2(dx, -dz);
 export const turnTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -60,7 +60,7 @@ export class Streets {
   }
   /** Measure the streets and index their ends just once for each square. */
   private measure(tile: TileData) {
-    const paths = tile.promenades?.map(a => promenade(a, tile.x, tile.z)).filter(p => p.len >= 4) ?? [], ends = new Map<number, [Path, number][]>();
+    const paths = tile.promenades?.map((a, i) => promenade(a, tile.x, tile.z, Math.floor(hash(tile.tx, tile.ty, i) * 1e9))).filter(p => p.len >= 4) ?? [], ends = new Map<number, [Path, number][]>();
     for (const road of tile.roads) {
       if (road.rank < 2 && !forFeet(road)) continue;
       const s = [0], p = road.pts;

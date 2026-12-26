@@ -24,6 +24,8 @@ export interface Person { id: string; joints: Float32Array; walk: Int16Array; fr
 
 /** How many points of the texture belong to each person. */
 const WIDE = 8;
+/** Screen-door fade keeps the depth and motion passes opaque. */
+export const FADE = 'if (vFade > 0. && fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) < vFade) discard;';
 const BEND = /* glsl */ `
 attribute vec4 joint, weight; attribute float wear, row; uniform sampler2D uMove, uFolk; uniform vec2 uSize; uniform vec3 uNeck, uSkull;
 vec4 me_(int k) { return texelFetch(uFolk, ivec2(k, int(row + .5)), 0); }
@@ -52,7 +54,7 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, back);
     if (winter) s.vertexShader = 'uniform float uToe;\n' + s.vertexShader;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND} flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe;`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND} flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; flat varying float vFade;`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vec4 now_ = me_(0), top_ = me_(1), legs_ = me_(2), own_ = me_(3); mat4 pose = bend_(now_, own_.w);
         // Loose hair takes the light like the round head it lies on, or every strand would shine on its own.
@@ -60,7 +62,7 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         objectNormal = mat3(pose) * objectNormal;`)
       .replace('#include <begin_vertex>', /* glsl */ `
         vec3 bind = position; float cloth_ = mod(wear, 4.), part_ = mod(floor(wear / 4. + .01), 4.), zone_ = floor(wear / 16. + .01), style_ = floor(top_.a * .5 + .01), long_ = step(1.5, legs_.a);
-        vBind = position; vMe = vec4(me_(4).w, me_(7).xyz); vKind = vec4(cloth_, part_, zone_, 0.); vDye = vec4(0.);
+        vBind = position; vMe = vec4(me_(4).w, me_(7).xyz); vFade = now_.w; vKind = vec4(cloth_, part_, zone_, 0.); vDye = vec4(0.);
         if (zone_ > 2.5) {
           // A thing: its picture place says which colour it has and how bright.
           float ink = floor(uv.x * 16. + .5), k = uv.y * 2.; vec3 c = ink < .5 ? hex_(own_.x) : ink < 1.5 ? hex_(own_.y) : ink < 2.5 ? top_.rgb : ink < 3.5 ? vec3(.012) : ink < 4.5 ? vec3(.8, .78, .72) : ink < 5.5 ? vec3(.33, .19, .09) : ink < 6.5 ? vec3(.3) : ink < 7.5 ? vec3(.3, .12, .04) : vec3(.55, .75, 1.);
@@ -100,10 +102,11 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         // How far they have come since the last frame, and close by also how far each limb has.
         vec4 drift = me_(5), was_ = me_(6); ${DRIFTED} if (was_.w > .5) { vec3 old_ = (bend_(was_, own_.w) * vec4(bind, 1.)).xyz; hill_(old_); moved_ += mat3(instanceMatrix) * (transformed - old_); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */ `#include <common>
-        flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; uniform vec2 uLight; uniform vec4 uArm; uniform float uWetness;
+        flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; flat varying float vFade; uniform vec2 uLight; uniform vec4 uArm; uniform float uWetness;
         float lum_(vec3 c) { return dot(c, vec3(.3, .59, .11)); } float n_(vec2 p) { return fract(sin(dot(floor(p), vec2(127.1, 311.7))) * 43758.5453); }
         float noise_(vec2 p) { vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(n_(p), n_(p + vec2(1., 0.)), f.x), mix(n_(p + vec2(0., 1.)), n_(p + 1.), f.x), f.y); }`)
       .replace('#include <map_fragment>', /* glsl */ `
+        ${FADE}
         // All eyes have the same place in the picture. x: from one corner to the other, y: from the brow down. The iris slides to where they look.
         // Some hair at the back of the head uses the edge of that place too, so an eye must also lie in front.
         float part = vKind.y; vec2 eye_ = (vMapUv - vec2(.7544, .4662)) / vec2(.0188, .0292); bool eyes = part > .5 && part < 1.5 && max(abs(eye_.x), abs(eye_.y)) < 1.05 && vBind.z < uArm.z - .05;
@@ -383,16 +386,16 @@ export class Crowd {
   }
   /** How everybody stood in the last frame. */ private acts = new WeakMap<Dress, Float32Array>();
   /** look: how far they turn their head to the left. more: what they carry besides. */
-  put(d: Dress, act: Pick<Act, 'set'>, x: number, y: number, z: number, yaw: number, away: number, look = 0, more = 0, pitch = 0, bank = 0, slope = FLAT, /** 1 in a room, in the light of lamps only. Below a half: how much a bright roof outside lights them up at night. */ lamp = 0) {
+  put(d: Dress, act: Pick<Act, 'set'>, x: number, y: number, z: number, yaw: number, away: number, look = 0, more = 0, pitch = 0, bank = 0, slope = FLAT, /** 1 in a room, in the light of lamps only. Below a half: how much a bright roof outside lights them up at night. */ lamp = 0, fade = 0) {
     const s = this.sets[d.who]; if (!s || this.n >= this.most) return;
-    const seen = this.eye.in(x, y + 0.9, z, 1.5), dark = away < 30 && lamp < .5; if (!seen && !dark) return;
+    const seen = this.eye.in(x, y + 0.9, z, 1.5), dark = away < 30 && lamp < .5 && fade < .5; if (!seen && !dark) return;
     const row = this.n++, a = this.data, o = row * WIDE * 4, kit = d.kit | more, last = 32 - Math.clz32(kit);
-    act.set(a, o); for (let i = 0; i < 8; i++) a[o + 4 + i] = d.ink[i]; a[o + 12] = d.ink[8]; a[o + 13] = d.ink[9]; a[o + 14] = kit; a[o + 15] = look; a[o + 16] = slope[0]; a[o + 17] = slope[1]; a[o + 18] = d.head ?? 0; a[o + 19] = lamp;
+    act.set(a, o); a[o + 3] = fade; for (let i = 0; i < 8; i++) a[o + 4 + i] = d.ink[i]; a[o + 12] = d.ink[8]; a[o + 13] = d.ink[9]; a[o + 14] = kit; a[o + 15] = look; a[o + 16] = slope[0]; a[o + 17] = slope[1]; a[o + 18] = d.head ?? 0; a[o + 19] = lamp;
     const had = since(d, x, y, z, yaw, a, o + 20); let was = this.acts.get(d); if (!was) this.acts.set(d, (was = new Float32Array(3)));
     for (let i = 0; i < 3; i++) { a[o + 24 + i] = was[i]; was[i] = a[o + i]; } a[o + 27] = had && away < 24 ? 1 : 0;
     if (away < 9) this.gaze(d, kit, x, y, z, yaw, away, look, a, o + 28); else a[o + 28] = a[o + 29] = a[o + 30] = 0;
     const add = (m: Batch) => { const i = m.mesh.count; if (i >= m.row.count) return; m.mesh.count++; place(m.mesh.instanceMatrix.array as Float32Array, i, x, y, z, yaw, pitch, d.size, bank); m.row.setX(i, row); m.last = m.whole ? m.last | kit : Math.max(m.last, last); };
-    if (seen) { const lod = away < (s.extra ? 17 : this.reach) ? 0 : away < 17 ? 1 : away < 46 ? 2 : 3; if (!lod && !s.extra) this.close++; add(s.lods[lod]); if (away < 45 && !pitch) this.feet.put(0.8, 0.8, 0.5, x, y, z, yaw); }
+    if (seen) { const lod = away < (s.extra ? 17 : this.reach) ? 0 : away < 17 ? 1 : away < 46 ? 2 : 3; if (!lod && !s.extra) this.close++; add(s.lods[lod]); if (away < 45 && !pitch) this.feet.put(0.8, 0.8, 0.5 * (1 - fade), x, y, z, yaw); }
     if (dark) add(s.dark[away < 11 && s.dark[0].mesh.count < 16 ? 0 : 1]);
   }
   done() {
