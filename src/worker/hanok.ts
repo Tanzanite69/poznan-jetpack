@@ -170,6 +170,26 @@ function ridge(trim: Trim, a: V, b: V, start: boolean, end: boolean) {
   }
 }
 
+/** The sloping edge of a gable: a wooden board under a row of dark tiles. */
+function verge(trim: Trim, a: V, b: V, out: V) {
+  if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < .25) return;
+  const at = (p: V, o: number, h: number): V => [p[0] + out[0] * o, p[1] + h, p[2] + out[2] * o];
+  trim.face(at(a, .05, -.24), at(b, .05, -.24), at(b, .05, -.02), at(a, .05, -.02), out, WOOD);
+  trim.bar(at(a, .04, .02), at(b, .04, .02), .06, CAP);
+}
+/** An upright face with three or four corners, its bricks level. */
+function upright(s: Surf, points: V[], out: V, rgb: number, kind: number) {
+  const first = s.count, [a, b, c] = points, x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], u = c[0] - a[0], v = c[1] - a[1], w = c[2] - a[2];
+  const turn = (y * w - z * v) * out[0] + (z * u - x * w) * out[1] + (x * v - y * u) * out[2];
+  if (Math.abs(turn) < 1e-6) return;
+  for (const p of points) s.vert(p[0], p[1], p[2], out[0], out[1], out[2], p[2] * out[0] - p[0] * out[2], p[1], rgb, kind);
+  for (let i = 1; i + 1 < points.length; i++) if (turn < 0) s.tri(first, first + i + 1, first + i); else s.tri(first, first + i, first + i + 1);
+}
+/** What fills a gable: plaster, or brick on some of the walled houses. */
+function infill(b: House): [number, number] {
+  return b.hanok === 'gate' && b.seed * 83 % 1 < .45 ? [b.seed < .57 ? 0xa35a43 : 0x59595a, BRICKS] : [LIME, PLAIN];
+}
+
 interface Edge {
   a: V; b: V; nx: number; nz: number; len: number; axis: number; at: number; rim: boolean; over: number;
   line?: number; hip: number;
@@ -219,8 +239,8 @@ function wings(rings: number[][], p: Plan, y: number, mask: Mask, near: boolean)
   return loops;
 }
 
-function wingRoof(loops: Edge[][], p: Plan, y: number, rise: number, rgb: number, roof: Surf, trim: Trim, near: boolean) {
-  const above: V = [0, 1, 0];
+function wingRoof(b: House, loops: Edge[][], p: Plan, y: number, rise: number, rgb: number, roof: Surf, trim: Trim, near: boolean) {
+  const above: V = [0, 1, 0], [fill, kind] = infill(b);
   for (const loop of loops) {
     const next = (i: number) => (i + 1) % loop.length, prev = (i: number) => (i + loop.length - 1) % loop.length;
     const eaves = loop.map((b, i): V => {
@@ -251,7 +271,7 @@ function wingRoof(loops: Edge[][], p: Plan, y: number, rise: number, rgb: number
       const j = next(i), a = eaves[i], b = eaves[j], c = peaks[i], d = peaks[j], m = waist[i], n = waist[j];
       const out: V = [e.nx, 0, e.nz], tx = (e.b[0] - e.a[0]) / e.len, tz = (e.b[2] - e.a[2]) / e.len;
       if (!near) {
-        if (e.line === undefined) face(roof, [a, b, c], out, WOOD);
+        if (e.line === undefined) face(roof, [a, b, c], out, fill);
         else face(roof, [a, b, d, c], above, rgb, GIWA, tx, tz);
         return;
       }
@@ -269,16 +289,16 @@ function wingRoof(loops: Edge[][], p: Plan, y: number, rise: number, rgb: number
       for (let k = 1; k < stops.length; k++) {
         const u = stops[k - 1], v = stops[k], l = at(u), r = at(v), l1 = between(m, n, u), r1 = between(m, n, v);
         const band = [l, r, r1, l1];
-        if (!skirt || e.hip) face(roof, band, above, rgb, GIWA, tx, tz); else face(roof, band, out, WOOD);
+        if (!skirt || e.hip) face(roof, band, above, rgb, GIWA, tx, tz); else upright(roof, band, out, fill, kind);
         if (e.over) {
           trim.face(l, r, up(r, -.26), up(l, -.26), out, 0x574539, EAVE, l[0] * tx + l[2] * tz);
           trim.face(up(l, -.26), up(r, -.26), up(between(e.a, e.b, v), -.18), up(between(e.a, e.b, u), -.18), [0, -1, 0], WOOD);
         }
       }
       if (skirt) {
-        face(roof, [m, n, c], out, LIME);
-        const proud = (q: V): V => [q[0] + .025 * e.nx, q[1], q[2] + .025 * e.nz];
-        for (const q of [m, n]) trim.face(proud(q), proud(c), up(proud(c), -.14), up(proud(q), -.14), out, WOOD);
+        upright(roof, [m, n, c], out, fill, kind);
+        for (const q of [m, n]) verge(trim, q, c, out);
+        if (!e.hip) { verge(trim, a, m, out); verge(trim, b, n, out); }
       } else {
         face(roof, [m, n, d, c], above, rgb, GIWA, tx, tz);
         if (e.rim && (loop.length > 4 || loops.length > 1 || e.at > 0))
@@ -289,8 +309,8 @@ function wingRoof(loops: Edge[][], p: Plan, y: number, rise: number, rgb: number
 }
 
 /** On a crooked plot cut the two pitches to the actual triangles, not the bounding box. */
-function clipped(rings: number[][], p: Plan, y: number, rise: number, rgb: number, roof: Surf, trim: Trim, near: boolean) {
-  const points: number[] = [], holes: number[] = [], ends: number[] = [];
+function clipped(house: House, rings: number[][], p: Plan, y: number, rise: number, rgb: number, roof: Surf, trim: Trim, near: boolean) {
+  const [fill, kind] = infill(house), points: number[] = [], holes: number[] = [], ends: number[] = [];
   const at = (u: number, v: number, h = y + rise * (1 - Math.abs(v) / p.w)): V => [p.x + u * p.ux - v * p.uz, h, p.z + u * p.uz + v * p.ux];
   for (const r of rings) {
     const first = points.length;
@@ -305,7 +325,11 @@ function clipped(rings: number[][], p: Plan, y: number, rise: number, rgb: numbe
       const normal: V = [(r[2] - l[2]) * turn, 0, (l[0] - r[0]) * turn];
       const close = (a: V, b: V) => {
         const left = a[1] > y + .0001, right = b[1] > y + .0001;
-        if (left || right) face(roof, [[a[0], y, a[2]], [b[0], y, b[2]], ...(right ? [b] : []), ...(left ? [a] : [])], normal, WOOD);
+        if (!left && !right) return;
+        const low = (p: V): V => [p[0], y, p[2]];
+        const len = Math.hypot(normal[0], normal[2]) || 1, out: V = [normal[0] / len, 0, normal[2] / len];
+        upright(roof, [low(a), low(b), ...(right ? [b] : []), ...(left ? [a] : [])], out, fill, kind);
+        if (near) verge(trim, a, b, out);
       };
       if ((b > 0) !== (d > 0)) ends.push(mix(a, c, b / (b - d)));
       if (b * d < 0) {
@@ -337,8 +361,8 @@ export function hanokRoof(b: House, rings: number[][], plan: Plan | null, y: num
     rings = [rings[0], yard];
   }
   const loops = p.w > .8 && wings(rings, p, y, mask, near);
-  if (loops) wingRoof(loops, p, y, rise, b.roof, roof, trim, near);
-  else clipped(rings, p, y, rise, b.roof, roof, trim, near);
+  if (loops) wingRoof(b, loops, p, y, rise, b.roof, roof, trim, near);
+  else clipped(b, rings, p, y, rise, b.roof, roof, trim, near);
   for (const r of rings.slice(1)) {
     const glass = b.hanok === 'lane' && b.seed * 47 % 1 < .28, h = glass ? y - .17 : b.ref + .2;
     const t = earcut(r);

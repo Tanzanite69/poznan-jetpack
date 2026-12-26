@@ -163,6 +163,24 @@ describe('the roofs and their walls', () => {
     expect(covers(38, 36)).toBe(true);
   });
 
+  it('fills every gable with plaster or brick, never bare wood', () => {
+    for (const lot of [lots.rectangle, lots.crooked, lots.triangle]) for (const near of [true, false]) {
+      const { roof } = draw(lot, near, 'open'), { a } = roof.idx, at = (i: number) => roof.pos.a.subarray(i * 3, i * 3 + 3);
+      let filled = 0, bare = 0;
+      for (let i = 0; i < roof.idx.n; i += 3) {
+        const [p, q, r] = [at(a[i]), at(a[i + 1]), at(a[i + 2])], n = a[i] * 4;
+        if (Math.abs(roof.nor.a[n + 1]) > 6 || Math.max(p[1], q[1], r[1]) - Math.min(p[1], q[1], r[1]) < .45) continue;
+        const size = Math.hypot((q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]), (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) / 2;
+        const long = Math.max(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2]), Math.hypot(p[0] - r[0], p[1] - r[1], p[2] - r[2]));
+        // Beams and bargeboards are narrow strips of wood.
+        if (Math.min(p[1], q[1], r[1]) < 2.6 || size * 2 / long < .45) continue;
+        if (roof.col.a[n] === 0x50 && roof.col.a[n + 1] === 0x33) bare += size; else filled += size;
+      }
+      expect(filled).toBeGreaterThan(1);
+      expect(bare).toBe(0);
+    }
+  });
+
   it('leaves party walls bare and trims the eaves over an alley', () => {
     for (const [gap, limit] of [[0, 42], [1.6, 42.35], [4, 42.62]]) {
       const { roof } = draw(lots.rectangle, true, 'open', gap);
