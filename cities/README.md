@@ -24,7 +24,7 @@ git switch -c city/portland-oregon
 
 Replace Portland with your city. Use the folder name printed by `new` (the **slug**) for the branch and city commands. For an existing folder, skip `new`. If a built-in city has the slug but no folder, pick another slug with `npm run city -- new "Chicago" chicago-city`.
 
-**Change only these files in `cities/<slug>/` and the data command’s output in `public/<slug>/`.** The game finds them automatically. Keep pictures and long reports in the ignored `city-pictures/<slug>/`. Group credits by source.
+**Change only these files in `cities/<slug>/` and the data command’s output in `public/<slug>/`, apart from the sitting places below.** The game finds them automatically. Keep pictures and long reports in the ignored `city-pictures/<slug>/`. Group credits by source.
 
 | File | What belongs here |
 | --- | --- |
@@ -49,6 +49,7 @@ See the market clock at the end of [Pike Street](../docs/pike-street.jpg) and th
 
   South and west are negative. `look` runs clockwise from north (0) through east (90). `up` tilts in degrees. Use `exact: true` on clear ground or omit it to find a nearby street. Useful addresses can follow the sights with a label like `everyday: 'Groceries'` and no `look`.
 - **Choose about eight ordinary streets** across town, including hills, homes, shops and a main street. Save pins and bearings in NOTES.md, outside the sight list. Judge the same eight every round. They count as much as sights.
+- **Search for where locals sit.** Add a row with its source to [sitting-places.json](sitting-places.json). Give the OpenStreetMap name in `osm` and the particular lawn, steps or bank in `near`. Run `node tools/sitting.mjs` from the repository root and include `src/sitting.json`, not the lookup cache.
 - **Find evidence.** After filling in city.ts, run `npm run city -- photos portland-oregon` for sights. Check dates and locations in `city-pictures/<slug>/photos/`. Discard bad matches and copy the credits you used from credits.md. Find open photos and map records separately for the start, streets and gaps. Match the photographer’s position. [Photograph the ride](#ride-and-photograph) before adding data or models.
 
 ## Fetch the whole area first
