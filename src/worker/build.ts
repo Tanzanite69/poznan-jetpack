@@ -37,7 +37,7 @@ import { baysOf, mixParking } from './lots';
 import { reliefOf } from './relief';
 import { approachFill, BRICK, clearCorners, courtsOf, fitWidth, levelJunctions, onlyGrass, findCrossings, furnish, halfAt, lineOf, mainStreet, Names, namePosts, paveStreets, plant, settle, SLAB_GREY, spot, trunkLanes, trunkOf, underRail, type Line, roadbed, roadways, WHITE } from './streets';
 import { readBank, readGround, readHeights } from './heights';
-import { fromOverture, fromStreets } from './facts';
+import { box, fromOverture, fromStreets } from './facts';
 import { approaches, gardens, inWood, undergrowth } from './gardens';
 import { within } from './pull';
 import { sections } from './sections';
@@ -57,7 +57,7 @@ import { underpasses } from './underpasses';
 import { buildSpans, clearBelow, deckLanes, endAtBanks } from './spans';
 import { afloat, clipLine, EXT, finer, Pieces, RAIL, type Way, waysOf } from './ways';
 
-export interface Site { stadiums?: Stadium[]; floors?: Floor[]; frontages?: Frontage[]; origin: Origin; region: Region; tiles: MapTiles; elev: Elevation; clear: [number, number, number][]; rails: number[][]; plain?: Setup['plain']; known: Known[]; facts: Overture; /** What covers the land. */ land: Overture; aerial: Aerial; /** What a city has measured itself. */ survey: Survey; /** Nothing lies lower than this. */ low: Promise<number> }
+export interface Site { stadiums?: Stadium[]; floors?: Floor[]; frontages?: Frontage[]; origin: Origin; region: Region; tiles: MapTiles; elev: Elevation; clear: [number, number, number][]; under?: number[][]; rails: number[][]; plain?: Setup['plain']; known: Known[]; facts: Overture; /** What covers the land. */ land: Overture; aerial: Aerial; /** What a city has measured itself. */ survey: Survey; /** Nothing lies lower than this. */ low: Promise<number> }
 export const CELLS = 128;
 
 const GREEN: Record<string, number> = { cemetery: 0x7f9460, stadium: 0x8a9a72, pitch: 0x7fa05a, playground: 0xb59a72, zoo: 0x839a63, track: 0xa8694f };
@@ -106,14 +106,16 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const own = near && region.cc === 'us' && habitsNear(tx, ty), habits = own && soon(BOOK, own);
   const pages = site.survey.get('book', tx, ty), book = lod < 2 ? soon(BOOK, pages) : pages.catch(() => null);
   const [tile, area, heights] = await Promise.all([center, Promise.all(around), site.elev.need(tx / TILES, ty / TILES, (tx + 1) / TILES, (ty + 1) / TILES, 22, lod === 2, until)]);
-  const rails = site.rails.map((p) => p.map((v, i) => i % 2 ? ty * EXT + (v - z0) / k : tx * EXT + (v - x0) / k));
+  const onMap = (p: number[]) => p.map((v, i) => i % 2 ? ty * EXT + (v - z0) / k : tx * EXT + (v - x0) / k);
+  const rails = site.rails.map(onMap), roofed = site.under;
+  const passages = roofed?.length ? { rings: roofed.map(onMap), unit: k } : undefined;
   const piste = survey ? await survey ?? undefined : undefined;
   const offHill = piste && ((w: Way) => {
     const i = Math.floor(w.p.length/4)*2;
     return w.rank > 1 || !piste.hill(x0 + (w.p[i]-tx*EXT)*k, z0 + (w.p[i+1]-ty*EXT)*k);
   });
   const frontage = lod < 2 && !!serviceDrives(tx, ty);
-  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage) : null;
+  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage, passages) : null;
   if (!heights) missing |= 16384;
   // Mountain streets use the lane count to grade the junction. Give it the
   // street survey deadline, since a late change can move the rider's floor.
@@ -183,9 +185,15 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     for (const [x, y, z, ...light] of lights ?? []) if (x >= x0 && z >= z0 && x < x0 + size && z < z0 + size) floods.push(x, y + g.height(x - x0, z - z0), z, ...light);
     for (const [x, z, r] of own ?? []) if (x + r >= x0 && z + r >= z0 && x - r < x0 + size && z - r < z0 + size) free.push([x - x0, z - z0, r]);
   }
+  const arcades = (roofed ?? []).filter(r => {
+    const b = box(r);
+    return b.x1 > x0 && b.x0 < x0 + size && b.z1 > z0 && b.z0 < z0 + size;
+  }).map(r => [r.map((v, i) => v - (i % 2 ? z0 : x0))]);
+  const covered = arcades.length ? reserved(arcades) : undefined, keepFree = free.length || arcades.length;
   // A long shopfront can reserve hundreds of spots. Index each circle by its bounding box.
   const spots = free.length && new Pieces(free.map(([x, z, r]) => ({ p: [x - r, z - r, x + r, z + r] })), 0, 64);
   const keptOpen = (x: number, z: number) => {
+    if (covered?.(x, z)) return true;
     if (!spots) return false;
     const c = spots.at(x, z);
     for (let i = 0; i < c.length; i += 2) {
@@ -305,7 +313,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     }
   }
   const bowls = openStands(games, raw, g);
-  const tunnels: Way[] = [], rawWays = tile ? waysOf(tile, tx, ty, false, region.alpine ? k : 0, false, tunnels) : [];
+  const tunnels: Way[] = [], rawWays = tile ? waysOf(tile, tx, ty, false, region.alpine ? k : 0, false, tunnels, passages) : [];
   if (plan?.tracks) {
     for (let i = rawWays.length - 1; i >= 0; i--) if (rawWays[i].rank === RAIL) rawWays.splice(i, 1);
     rawWays.push(...plan.tracks);
@@ -323,6 +331,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const risen = near ? (region.terraces ?? []).flatMap((t) => { const [x, z] = toLocal(origin, t.lat, t.lon); return x > x0 && z > z0 && x < x0 + size && z < z0 + size ? [new Terraces(t, x - x0, z - z0)] : []; }) : [];
   // Seen from the air, land that was built looks like a house.
   if (risen.length) for (let i = houses.length - 1; i >= 0; i--) { const r = houses[i].rings[0], n = r.length / 2; let on = 0; for (let k = 0; k < n; k++) if (risen.some((t) => t.top(r[k * 2], r[k * 2 + 1]) > -Infinity)) on++; if (on > n * 0.5) houses.splice(i, 1); }
+  // The old footprint would squeeze the street to an alley. Keep the real walls beside it.
+  for (const rings of arcades) mask.fill(rings, HOUSE | BLOCK | LAWN | WOOD, true);
   for (const b of houses) if (b.min < 2.4) mask.fill(b.rings, b.style === HOME ? HOUSE : HOUSE | BLOCK);
 
   const walk = new Surf(), curb = new Surf(), road = new Surf(), mark = new Surf();
@@ -333,6 +343,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     if (type !== 3 || q.brunnel === 'tunnel' || (q.class !== 'pier' && q.class !== 'path') || (q.subclass === 'platform' && Number(q.layer ?? 0) > 0)) return;
     for (const rings of polygons(geo, size / s)) if (!locks?.has(rings[0])) { plaza(rings, q.class === 'pier'); map?.area(rings, '#e3ded2'); }
   });
+  for (const rings of arcades) plaza(rings, false);
   const quay = cut?.quayside(tx, ty, size); if (quay) plaza([quay], false);
   const deck = new Surf(), roads: Road[] = [], sides: number[] = [];
   const { cuts, clear: openings } = underpasses(tunnels, ways, k, g, soil, mask, deck, sides, roads, x0, z0, region.yellow);
@@ -342,7 +353,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   for (const rings of fields) mask.fill(rings, HOUSE | BLOCK);
   const trails = piste?.trails(x0, z0, size, mask, near), pitch = reserved(cuts.length ? fields.concat(openings) : fields);
   const playing = trails ? (x: number, z: number) => pitch(x,z) || (trails.open(x,z) && piste!.hill(x0+x,z0+z)) : pitch;
-  const closed = free.length ? (x: number, z: number) => keptOpen(x, z) || playing(x, z) : playing;
+  const closed = keepFree ? (x: number, z: number) => keptOpen(x, z) || playing(x, z) : playing;
   locks?.mow(mask);
   const drawn: Line[] = (locks?.paths(ways, k) ?? cut?.endStairs(ways, tx, ty, k) ?? ways).map((w) => lineOf(w, k)).filter((l) => l.rank || !risen.some((t) => t.has((s) => spot(l, l.len * s))));
   // Freeways get their lanes and shoulders before anything asks how wide they are. Houses and streets beside them keep their room.
@@ -535,7 +546,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   if (cover) { locks?.turf(cover); cut?.bareWalls(cover, mask, tx, ty, size); }
   const coverAt = (x: number, z: number) => (cover && x > 0 && z > 0 && x < size && z < size ? cover[(Math.floor((z / size) * across) * across + Math.floor((x / size) * across)) * 2] : 0);
   const paved = photo ? (x: number, z: number) => coverAt(x, z) > 150 : null;
-  const bustle = new Bustle(size, pois), under = (x: number, z: number) => spans.over(x, z, 2) < Infinity;
+  const bustle = new Bustle(size, pois), under = (x: number, z: number) => spans.over(x, z, 2) < Infinity || !!covered?.(x, z);
   const atHouse = markHouses(houses, lines, pois, size);
   // Rank is local. Even a tiny chapel can be first in a quiet street.
   for (const l of locals) if (worship(l.kind)) {
@@ -594,10 +605,10 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const { poles, wires } = paths ? wire(automatic, g, mask, names, region, walls, props.posts, occupied, paths, under, x0, z0, seed) : { poles: [], wires: [] };
   if (measured) for (const m of measured) kit!.power(m, g, x0, z0, (x, z) => site.elev.at((tx + x / size) / TILES, (ty + z / size) / TILES), props, poles, wires);
   for (let i = 0; i < poles.length; i += 5) props.posts.push(poles[i], poles[i + 2], 0.17, 9);
-  if (near) outside(lines, doors, walls, g, mask, region, free.length ? (x, z) => keptOpen(x, z) || onRoad(x, z) : onRoad, props, x0, z0, seed);
+  if (near) outside(lines, doors, walls, g, mask, region, keepFree ? (x, z) => keptOpen(x, z) || onRoad(x, z) : onRoad, props, x0, z0, seed);
   // Reserve the spots that must stay clear even when the survey comes late.
   const avoid = near && listed ? new Near() : undefined;
-  const growsNot = free.length ? (x: number, z: number) => keptOpen(x, z) || !!paved?.(x, z) : paved;
+  const growsNot = keepFree ? (x: number, z: number) => keptOpen(x, z) || !!paved?.(x, z) : paved;
   let plots: number[] = [], fences: number[] = [], planted = 0, flights: Flights = { ways: [], solid: [] };
   const hung: number[] = [], strew: Strew = (x, z, turn, big, kind, own, sink = 0) => { if (x >= 0 && z >= 0 && x < size && z < size) hung.push(x + x0, g.height(x, z) - 0.02 - sink, z + z0, turn, 0, big, kind, own); };
   if (near) {
@@ -703,7 +714,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   }
   for (const t of risen) { t.lift(props.trees, 6, x0, z0); t.lift(plots, 8, x0, z0); t.lift(props.lamps, 5, x0, z0); }
   // Street furniture can be set down from either side of a street. Check its final place.
-  if (fields.length || free.length || trails || cuts.length) {
+  if (fields.length || keepFree || trails || cuts.length) {
     const clear = (list: number[], n: number, z = 2, shut = closed) => {
       let to = 0;
       for (let i = 0; i < list.length; i += n) if (!shut(list[i] - x0, list[i + z] - z0)) {
@@ -713,7 +724,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       list.length = to;
     };
     clear(streetCars, 7); clear(props.cars, 7); clear(props.lamps, 5); clear(props.things, 6); clear(props.posts, 4, 1);
-    clear(props.signals, 5, 2, playing); clear(plots, 8, 2, playing); clear(poles, 5, 2, playing);
+    const bare = covered ? (x: number, z: number) => covered(x, z) || playing(x, z) : playing;
+    clear(props.signals, 5, 2, bare); clear(plots, 8, 2, bare); clear(poles, 5, 2, bare);
   }
   if (trails) clearBelow((x, z) => trails.open(x, z) ? -Infinity : Infinity, { ...props, forms }, x0, z0);
   // Seats, lamps and goals share the field texture but stand above the snow.

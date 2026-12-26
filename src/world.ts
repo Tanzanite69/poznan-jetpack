@@ -26,6 +26,7 @@ import { waterMaterial } from './scene/water';
 import { KNEE, Perch, REACH, type Sheet } from './perch';
 import { Tops } from './tops';
 import { FLOOR } from './scene/turf';
+import { box } from './worker/facts';
 import { reserved } from './worker/grounds';
 import { gridHeight, SETTS } from './worker/geom';
 import { Names } from './worker/streets';
@@ -98,7 +99,7 @@ export class World {
   }
 
   /** centres: places whose towers stay in sight from afar, in local metres. */
-  constructor(lat: number, lon: number, cc: string, private clear: [number, number, number][], private known: Known[], private centres: [number, number][], /** Walls of the models: x0, z0, x1, z1. */ private bodies: number[] = [], private frontages: Frontage[] = [], summer = false, private paved: Floor[] = []) {
+  constructor(lat: number, lon: number, cc: string, private clear: [number, number, number][], private known: Known[], private centres: [number, number][], /** Walls of the models: x0, z0, x1, z1. */ private bodies: number[] = [], private frontages: Frontage[] = [], summer = false, private paved: Floor[] = [], private passages: number[][] = []) {
     this.floors = new Floors(paved, (x, z) => this.land(x, z)); this.beds = bedsOf(paved);
     for (let i = 0; i < bodies.length; i += 4) this.still.add(i, bodies[i], bodies[i + 1], bodies[i + 2], bodies[i + 3], 2);
     this.origin = originAt(lat, lon);
@@ -118,8 +119,9 @@ export class World {
   }
   /** Only invalidate squares touched by new plans. Ignore work still coming back from the old plans. */
   private revision = new Map<string, number>();
-  reserve(clear: [number, number, number][], bodies: number[], frontages: Frontage[], floors: Floor[], rails: number[][], stadiums: Stadium[]) {
+  reserve(clear: [number, number, number][], bodies: number[], frontages: Frontage[], floors: Floor[], rails: number[][], stadiums: Stadium[], under: number[][] = []) {
     this.clear.push(...clear);
+    this.passages.push(...under);
     this.frontages.push(...frontages);
     if (floors.length) {
       this.paved.push(...floors);
@@ -139,6 +141,11 @@ export class World {
       }
     };
     for (const c of clear) touch(...c);
+    // Neighbours use these streets too when choosing the height of a bridge.
+    for (const r of under) {
+      const { x0, x1, z0, z1 } = box(r);
+      touch((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2 + tileSize(this.origin) + 3);
+    }
     for (const f of frontages) {
       touch(f.x, f.z, Math.max(f.width, f.noParking));
       for (const c of f.free ?? []) touch(...c);
@@ -168,7 +175,7 @@ export class World {
   /** Streets that are known to have no sidewalk. */ plain: Setup['plain'];
   start(rails: number[][], stadiums?: Stadium[]) {
     const { lat, lon } = this.origin;
-    this.crew.setup({ lat, lon, cc: this.region.cc, clear: this.clear, known: this.known, frontages: this.frontages, stadiums, floors: this.paved, snow: this.region.snow, rails, plain: this.plain, lean: phone });
+    this.crew.setup({ lat, lon, cc: this.region.cc, clear: this.clear, under: this.passages, known: this.known, frontages: this.frontages, stadiums, floors: this.paved, snow: this.region.snow, rails, plain: this.plain, lean: phone });
   }
   /** The shops, parks and so on around a point, long before the houses there are built. */
   async places(x: number, z: number): Promise<Local[]> {

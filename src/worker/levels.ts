@@ -7,7 +7,7 @@ import { fromStreets } from './facts';
 import { within } from './pull';
 import type { Elevation, MapTiles } from './sources';
 import { spot } from './streets';
-import { BridgeNet, clipLine, connected, deckOver, EXT, finer, floats, lengths, Pieces, RAIL, steep, touches, touching, waysOf, type Way } from './ways';
+import { BridgeNet, clipLine, connected, deckOver, EXT, finer, floats, lengths, type Passages, Pieces, RAIL, steep, touches, touching, waysOf, type Way } from './ways';
 
 // What passes over what. The map gives each bridge a level, but no height. From where lines cross follows how high every deck has to be,
 // where the ground has to rise toward a bridge, and where stairs lead up. All of it is worked out from the map and the bare height data alone,
@@ -16,12 +16,17 @@ import { BridgeNet, clipLine, connected, deckOver, EXT, finer, floats, lengths, 
 /** One tile's ways in the units of the whole map, cut off at its edges. */
 interface Sheet { bridges: Way[]; ground: Way[]; tracks?: Way[]; /** Platforms above the street. */ stands: number[][] }
 const usual = new WeakMap<VectorTile, Sheet>(), alpine = new WeakMap<VectorTile, Sheet>();
-function sheetOf(t: VectorTile, tx: number, ty: number, unit: number, paths: boolean): Sheet {
-  const sheets = paths ? alpine : usual;
-  let s = sheets.get(t);
+function sheetOf(t: VectorTile, tx: number, ty: number, unit: number, paths: boolean, under?: Passages): Sheet {
+  // A late landmark can change the streets without changing the vector tile.
+  const covered = under?.rings.some(r => {
+    const [a, b, c, d] = box(r), pad = 3 / unit;
+    return c >= tx * EXT - pad && a <= (tx + 1) * EXT + pad && d >= ty * EXT - pad && b <= (ty + 1) * EXT + pad;
+  });
+  const sheets = covered ? undefined : paths ? alpine : usual;
+  const s = sheets?.get(t);
   if (s) return s;
   const ground: Way[] = [], stands: number[][] = [], layer = t.layers.transportation;
-  for (const w of waysOf(t, tx, ty, false, unit)) for (const p of clipLine(w.p, 0, 0, EXT, EXT)) { for (let i = 0; i < p.length; i += 2) { p[i] += tx * EXT; p[i + 1] += ty * EXT; } ground.push({ ...w, p }); }
+  for (const w of waysOf(t, tx, ty, false, unit, false, undefined, covered ? under : undefined)) for (const p of clipLine(w.p, 0, 0, EXT, EXT)) { for (let i = 0; i < p.length; i += 2) { p[i] += tx * EXT; p[i + 1] += ty * EXT; } ground.push({ ...w, p }); }
   if (layer) for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i), q = f.properties, k = EXT / layer.extent;
     if (f.type === 3 && q.subclass === 'platform' && Number(q.layer ?? 0) > 0) stands.push(f.loadGeometry()[0].flatMap((a) => [a.x * k + tx * EXT, a.y * k + ty * EXT]));
@@ -43,8 +48,9 @@ function sheetOf(t: VectorTile, tx: number, ty: number, unit: number, paths: boo
   // a short span when there are actual paths to meet at both ends.
   for (const w of bridges) if (w.footbridge) w.footbridge = ends(w).every(i =>
     ground.some(o => !o.rank && !o.steps && ends(o).some(j => w.p[i] === o.p[j] && w.p[i + 1] === o.p[j + 1])));
-  sheets.set(t, (s = { bridges, ground, tracks, stands }));
-  return s;
+  const sheet = { bridges, ground, tracks, stands };
+  sheets?.set(t, sheet);
+  return sheet;
 }
 
 /** Sometimes only the road is tagged as a tunnel. Give just the part of
@@ -94,10 +100,10 @@ const ABOVE = 5;
 const NONE: Plan = { ways: [], raise() {}, finish: () => [] };
 
 /** The bridges of one tile with their heights. Long bridges are followed into the tiles around until they reach land. */
-export async function planBridges(tx: number, ty: number, unit: number, tiles: MapTiles, elev: Elevation, area: (VectorTile | null)[], rails: number[][], missing: () => void, pathsBelow = false, keepWay?: (w: Way) => boolean, frontage = false): Promise<Plan> {
+export async function planBridges(tx: number, ty: number, unit: number, tiles: MapTiles, elev: Elevation, area: (VectorTile | null)[], rails: number[][], missing: () => void, pathsBelow = false, keepWay?: (w: Way) => boolean, frontage = false, under?: Passages): Promise<Plan> {
   const all: { t: Sheet; own: boolean }[] = [], seen = new Set<string>(), lost = new Set<string>(), size = EXT * TILES, reach = 450 / unit, until = performance.now() + 1800;
   // A late neighbour can shorten the run, but must never cost us the decks on our own sheet. Nor do they come down to the ground at its edge.
-  area.forEach((t, q) => { const x = tx + (q % 3) - 1, y = ty + Math.floor(q / 3) - 1; if (t) { seen.add(`${x}/${y}`); all[q] = { t: sheetOf(t, x, y, unit, pathsBelow), own: q === 4 }; } });
+  area.forEach((t, q) => { const x = tx + (q % 3) - 1, y = ty + Math.floor(q / 3) - 1; if (t) { seen.add(`${x}/${y}`); all[q] = { t: sheetOf(t, x, y, unit, pathsBelow, under), own: q === 4 }; } });
   async function optional<T>(p: Promise<T>, end = until) {
     const got = await within(p.then((value) => ({ value }), () => null), end - performance.now());
     if (!got) missing();
@@ -117,7 +123,7 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
     const next = new Set<string>();
     for (const w of ways) if (!w.metro) for (const i of [0, w.p.length - 2]) for (const o of touching(w.p[i], w.p[i + 1])) if (!seen.has(o)) next.add(o);
     if (!next.size || seen.size > 30) break;
-    found.push(...(await Promise.all([...next].map(async (o) => { seen.add(o); const [x, y] = o.split('/').map(Number), t = await optional(tiles.get(14, x, y)); if (t === undefined) lost.add(o); return t ? sheetOf(t, x, y, unit, pathsBelow).bridges.filter(keep) : []; }))).flat());
+    found.push(...(await Promise.all([...next].map(async (o) => { seen.add(o); const [x, y] = o.split('/').map(Number), t = await optional(tiles.get(14, x, y)); if (t === undefined) lost.add(o); return t ? sheetOf(t, x, y, unit, pathsBelow, under).bridges.filter(keep) : []; }))).flat());
     ways = connected(found, seeds.length);
   }
   // Always in the same order, so that every tile works out exactly the same heights.

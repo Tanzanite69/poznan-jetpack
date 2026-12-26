@@ -28,6 +28,8 @@ export interface Landmark {
   clear?: number;
   /** Small clearings in the model's own frame, for scattered buildings. */
   spots?: [number, number, number][];
+  /** Local outlines where streets mapped as tunnels run at ground level under the model. */
+  under?: [number, number][][];
   /** The outer wall and the half sizes of the level ground inside, separate from the gates. */
   stadium?: { outline: [number, number][]; floor: [number, number]; purple?: boolean };
   /** Space and light around the entrance, in local metres like the body. */
@@ -40,7 +42,7 @@ export interface Landmark {
   floor?(): Floor;
   /** Column centres along the monorail this model replaces, in local metres. */
   rail?: [number, number][];
-  /** The model comes only when the rider is this near (metres), and rests when he is far away again. What the streets have to know before it is there stands beside this: clear, spots, stadium, body. */
+  /** The model comes only when the rider is this near (metres), and rests when he is far away again. What the streets have to know before it is there stands beside this: clear, spots, under, stadium, body. */
   late?: { near: number; load(): Promise<Landmark> };
   /** Only for the files in places/: from how many metres on it is fetched and built, if not from 1500. Say more for what is seen from far away, about forty times its height. */
   near?: number;
@@ -129,12 +131,19 @@ export async function landmarksNear(lat: number, lon: number, ms: number, waitin
   }));
   return placedIn(files, o).filter((m) => Math.hypot(m.x, m.z) < REACH);
 }
+function turned({ mark, x, z }: Placed, line: [number, number][]) {
+  const a = (mark.look ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return line.flatMap(([u, v]) => [x + u * c - v * s, z + u * s + v * c]);
+}
+export function underOf(list: Placed[]): number[][] {
+  return list.flatMap(m => m.mark.under?.map(r => turned(m, r)) ?? []);
+}
 export function stadiumsOf(list: Placed[]) {
-  return list.flatMap(({ mark, x, z }) => {
+  return list.flatMap(m => {
+    const { mark, x, z } = m;
     if (!mark.stadium) return [];
-    const look = mark.look ?? 0, a = look * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     const { outline, floor, purple } = mark.stadium;
-    return [{ x, z, look, floor, purple, outline: outline.flatMap(([u, v]) => [x + u * c - v * s, z + u * s + v * c]) }];
+    return [{ x, z, look: mark.look ?? 0, floor, purple, outline: turned(m, outline) }];
   });
 }
 export function clearingsOf(list: Placed[]): [number, number, number][] {
@@ -164,11 +173,7 @@ export function frontagesOf(list: Placed[]): Frontage[] {
   });
 }
 export function railsOf(list: Placed[]): number[][] {
-  return list.flatMap(({ mark, x, z }) => {
-    if (!mark.rail) return [];
-    const a = ((mark.look ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-    return [mark.rail.flatMap(([u, v]) => [x + u * c - v * s, z + u * s + v * c])];
-  });
+  return list.flatMap(m => m.mark.rail ? [turned(m, m.mark.rail)] : []);
 }
 /** The sides of all bodies as x0, z0, x1, z1, turned the way the models are. */
 export function bodiesOf(list: Placed[]): number[] {
@@ -304,7 +309,7 @@ export class Landmarks {
           m.mark.arrive?.(world, m.x, m.z);
           this.all.push({ ...m, added: true, o: null, placed: false });
         }
-        world.reserve(clearingsOf(more), bodiesOf(more), frontagesOf(more), floorsOf(more), railsOf(more), stadiumsOf(more));
+        world.reserve(clearingsOf(more), bodiesOf(more), frontagesOf(more), floorsOf(more), railsOf(more), stadiumsOf(more), underOf(more));
         world.start(railsOf(this.all), stadiumsOf(this.all));
         this.waiting.splice(this.waiting.indexOf(f), 1);
       }, (e) => failed(f, e));

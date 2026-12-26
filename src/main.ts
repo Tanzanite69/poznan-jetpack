@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { anew, eased, less, lighter, phone, plan, stage, stuck, tells } from './machine';
 import { Thumb } from './thumb';
 import { type Heard, Sound } from './audio';
-import { bodiesOf, clearingsOf, floorsOf, frontagesOf, Landmarks, landmarksNear, railsOf, stadiumsOf, type Waiting } from './landmarks';
+import { bodiesOf, clearingsOf, floorsOf, frontagesOf, Landmarks, landmarksNear, railsOf, stadiumsOf, underOf, type Waiting } from './landmarks';
 import { blend, say, sightsNear, type Kind } from './guide';
 import { Labels, type Pin } from './labels';
 import { CITIES, HOME, readHash, stopsNear, stopsOf, writeHash, type Place, type Stop } from './places';
@@ -264,7 +264,7 @@ async function load({ result, aim, ...place }: Place) {
     passed('landmarks'); stage('building the first streets');
     const centres = [place, ...CITIES].map((c) => toLocal(origin, c.lat, c.lon)).filter(([x, z], i) => !i || (Math.hypot(x, z) > 1500 && Math.hypot(x, z) < 25000));
     const frontages = frontagesOf(marks);
-    const world = new World(place.lat, place.lon, place.cc, clearingsOf(marks), known(place), centres, bodiesOf(marks), frontages, summer, floorsOf(marks));
+    const world = new World(place.lat, place.lon, place.cc, clearingsOf(marks), known(place), centres, bodiesOf(marks), frontages, summer, floorsOf(marks), underOf(marks));
     for (const { mark, x, z } of marks) mark.arrive?.(world, x, z);
     world.start(railsOf(marks), stadiumsOf(marks));
     // Let the workers raise the first streets while the card is still making the sky.
