@@ -17,8 +17,9 @@ interface Place { x: number; z: number; radius: number; on: string; when: string
 type Kind = 'grass' | 'step' | 'ledge' | 'bench';
 interface Site { x: number; y: number; z: number; yaw: number; bank: number; pitch: number }
 interface Patch extends Omit<Site, 'pitch'> { seed: number; kind: Exclude<Kind, 'bench'>; room: number; distance: number }
-interface Guest extends Site { act: Act; dress: Dress; more: number; pace: number }
+interface Guest extends Site { act: Act; dress: Dress; more: number; pace: number; support?: 'both' | 'left' | 'none' }
 interface Group { guests: Guest[]; rug?: Site; fade: number; stay: boolean; posts?: Float32Array }
+const edgePoses = { step: ['step', 'stepTalk', 'stepBrace'], ledge: ['ledge', 'ledgeTalk', 'ledgeBrace'] } as const;
 
 /** A wet night is the game's rainy weather. Even popular night spots mostly empty out. */
 export function chance(kind: Kind, place: Pick<Place, 'when' | 'many'> | undefined, night: boolean, wet: boolean, snow: boolean) {
@@ -28,7 +29,7 @@ export function chance(kind: Kind, place: Pick<Place, 'when' | 'many'> | undefin
   return density * time * (wet ? .12 : 1);
 }
 
-/** Rotate the whole body about the hips. The second rotation is about the already pitched axis. */
+/** Fit the resting plane at the hips. The second rotation is about the already pitched axis. */
 export function fit(land: World['land'], x: number, z: number, yaw: number): Site | undefined {
   const y = land(x, z), a = Math.sin(yaw), b = -Math.cos(yaw);
   const front = land(x + a, z + b) - y, back = y - land(x - a, z - b);
@@ -49,6 +50,11 @@ export function keepClear(p: { x: number; z: number }, r: number, s: Pick<Site, 
   p.x += (d > .0001 ? x / d : -b) * overlap;
   p.z += (d > .0001 ? z / d : a) * overlap;
   return overlap;
+}
+
+/** Allow for the head and feet even when two reclining guests face opposite ways. */
+function extent(s: Guest) {
+  return s.act.doing === 'lieBack' || s.act.doing === 'leanBack' ? 1 : .4;
 }
 
 const cloth = [0xffeddf, 0xa4c5e7, 0xffbf94].map(c => new THREE.Color(c));
@@ -109,8 +115,10 @@ export class Sitting {
       const yaw = n === 1 ? face : n === 2 ? face - side * (f < .3 && !rug ? .1 : .25 + h(22) * .6) : angle + Math.PI;
       const pos = fit(land, u, v, yaw);
       if (!pos || w.rise(u, v) || w.push({ x: u, z: v }, .8)) return;
-      const doing = n <= 2 && !rug && f < .14 ? 'lieBack' : n <= 2 && !rug && f < .3 ? 'leanBack'
+      let doing: Doing = n <= 2 && !rug && f < .14 ? 'lieBack' : n <= 2 && !rug && f < .3 ? 'leanBack'
         : n > 1 && i === 0 ? 'lawnTalk' : f < .37 ? 'crossLegged' : f < .68 ? 'kneesUp' : f < .88 ? 'lawnCup' : 'lawnPhone';
+      // In a circle the first guest alone talks, so the last also differs from the first.
+      if (i && guests[i - 1].act.doing === doing) doing = doing === 'kneesUp' ? 'crossLegged' : 'kneesUp';
       guests.push(this.guest(pos, seed, i, doing));
     }
     return { guests, rug };
@@ -118,6 +126,8 @@ export class Sitting {
   private edge(p: Patch) {
     const w = this.streets.world, guests: Guest[] = [], { x, z, yaw, bank, seed, kind } = p;
     const n = Math.min(Math.floor(p.room - .4), 1 + Math.floor(hash(seed, 7) * 3));
+    const poses = edgePoses[kind === 'step' ? 'step' : 'ledge'], first = Math.floor(hash(seed, 9) * poses.length);
+    const stride = hash(seed, 10) < .5 ? 1 : 2;
     for (let i = 0; i < n; i++) {
       const d = (i - (n - 1) / 2) * (.91 + hash(seed, 8) * .12), u = x + Math.cos(yaw) * d, v = z + Math.sin(yaw) * d;
       const y = kind === 'step' ? w.land(u, v) : p.y + d * Math.tan(bank);
@@ -125,7 +135,7 @@ export class Sitting {
         const below = w.land(u + .46 * Math.sin(yaw), v - .46 * Math.cos(yaw));
         if (Math.abs(p.y - y) > .05 || Math.abs(y - below - 1 / 6) > .025) return;
       } else if (w.rise(u, v) || w.push({ x: u, z: v }, .36)) return;
-      guests.push(this.guest({ x: u, y, z: v, yaw: yaw - .13 * Math.sign(d), pitch: 0, bank }, seed, i, kind === 'step' ? 'step' : 'ledge'));
+      guests.push(this.guest({ x: u, y, z: v, yaw: yaw - .13 * Math.sign(d), pitch: 0, bank }, seed, i, poses[(first + i * stride) % poses.length]));
     }
     return { guests };
   }
@@ -134,9 +144,20 @@ export class Sitting {
     const who = (Math.floor(hash(seed, 32) * cast.length) + i * 5) % cast.length;
     const clothes = dress(h(1), cast[who], who, this.chill);
     clothes.kit &= ~(bit('pack') | bit('purse'));
-    if (doing === 'step') clothes.size = 1;
+    if (doing.startsWith('step')) clothes.size = 1;
     const more = doing === 'lawnCup' ? bit('cup') : doing === 'lawnPhone' ? bit('phone') : 0;
-    return { ...pos, act: new Act(h(2), doing), dress: clothes, more, pace: .85 + h(3) * .3 };
+    const support = !(pos.pitch || pos.bank) || doing === 'lieBack' ? undefined
+      : doing === 'lawnTalk' || doing === 'stepTalk' || doing === 'ledgeTalk' ? 'none' : more ? 'left' : 'both';
+    return { ...pos, act: new Act(h(2), doing), dress: clothes, more, support, pace: .85 + h(3) * .3 };
+  }
+  private crowded(guests: Guest[], replacing?: Group) {
+    // Include groups still fading out. Only new or rebuilt sites need this check.
+    for (const g of this.groups.values()) if (g !== replacing) {
+      for (const a of guests) for (const b of g.guests) {
+        if ((a.x - b.x) ** 2 + (a.z - b.z) ** 2 < (1 + extent(a) + extent(b)) ** 2) return true;
+      }
+    }
+    return false;
   }
   /** Called with the street census, not per frame. A little hysteresis keeps neighbours together at the limit. */
   find(x: number, z: number) {
@@ -189,6 +210,7 @@ export class Sitting {
       if (!group || group.posts !== posts) {
         const made = p.kind === 'grass' ? this.lawn(p) : this.edge(p);
         if (!made?.guests.length || made.guests.length > room || (!group && made.guests.some(s => Math.hypot(s.x - x, s.z - z) < 1.25))) continue;
+        if (this.crowded(made.guests, group)) continue;
         if (group) for (const [i, s] of made.guests.entries()) s.act.t = group.guests[i]?.act.t ?? s.act.t;
         group = { ...made, posts, fade: group?.fade ?? 1, stay: true };
         this.groups.set(p.seed, group);
@@ -205,7 +227,7 @@ export class Sitting {
       if (!g.stay && g.fade === 1) { this.groups.delete(seed); continue; }
       for (const s of g.guests) {
         s.act.step(dt * s.pace, 0);
-        this.crowd.put(s.dress, s.act, s.x, s.y, s.z, s.yaw, Math.hypot(s.x - me.x, s.z - me.z), 0, s.more, s.pitch, s.bank, undefined, 0, g.fade);
+        this.crowd.put(s.dress, s.act, s.x, s.y, s.z, s.yaw, Math.hypot(s.x - me.x, s.z - me.z), 0, s.more, s.pitch, s.bank, undefined, 0, g.fade, s.support);
       }
       const r = g.rug;
       if (r && this.crowd.sees(r.x, r.y, r.z, 2)) {

@@ -40,6 +40,23 @@ mat4 bend_(vec4 now, float look) { vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.)
   mat4 m = transpose(mat4(a, b, c, vec4(0., 0., 0., 1.)));
   float h = 0., big = me_(4).z; for (int i = 0; i < 4; i++) h += weight[i] * (abs(joint[i] - 5.) < .5 ? 1. : abs(joint[i] - 4.) < .5 ? .45 : 0.);
   if (h > .01 && abs(look) + big > .01) { vec3 o = joint_(now.x / uSize.x, 4., uNeck); float g = 1. + big * h, s = sin(look * h) * g, k = cos(look * h) * g; mat4 t = mat4(k, 0., -s, 0., 0., g, 0., 0., s, 0., k, 0., 0., 0., 0., 1.); t[3].xyz = o - mat3(t) * o; m = t * m; }
+  float seat = me_(7).w;
+  if (seat > 0.) {
+    // Leave pelvis and legs on the plane. Taper along each supporting arm in bind space.
+    float w = 0., arm = 1. - smoothstep(.22, .69, length(position - uNeck));
+    for (int i = 0; i < 4; i++) {
+      float j = joint[i];
+      if (j < .5 || (j > 24.5 && j < 28.5) || j > 47.5) continue;
+      bool planted = (j > 6.5 && j < 24.5 && seat < 3.) || (j > 29.5 && seat < 2.);
+      w += weight[i] * (planted ? arm : 1.);
+    }
+    // Rotate local up to world up about the seated hips, undoing both pitch and bank.
+    vec3 up = normalize(vec3(instanceMatrix[0].y, instanceMatrix[1].y, instanceMatrix[2].y));
+    mat3 v = mat3(0., -up.x, 0., up.x, 0., up.z, 0., -up.z, 0.);
+    mat3 r = mat3(1.) + w * (v + v * v / (1. + up.y));
+    mat4 t = mat4(r); t[3].xyz = vec3(0., .11, 0.) - .11 * r[1];
+    m = t * m;
+  }
   return m;
 }
 bool has_(float zone, float kit) { return zone < 2.5 || ((int(kit + .5) >> (int(zone + .5) - 3)) & 1) == 1; }
@@ -386,7 +403,7 @@ export class Crowd {
   }
   /** How everybody stood in the last frame. */ private acts = new WeakMap<Dress, Float32Array>();
   /** look: how far they turn their head to the left. more: what they carry besides. */
-  put(d: Dress, act: Pick<Act, 'set'>, x: number, y: number, z: number, yaw: number, away: number, look = 0, more = 0, pitch = 0, bank = 0, slope = FLAT, /** 1 in a room, in the light of lamps only. Below a half: how much a bright roof outside lights them up at night. */ lamp = 0, fade = 0) {
+  put(d: Dress, act: Pick<Act, 'set'>, x: number, y: number, z: number, yaw: number, away: number, look = 0, more = 0, pitch = 0, bank = 0, slope = FLAT, /** 1 in a room, in the light of lamps only. Below a half: how much a bright roof outside lights them up at night. */ lamp = 0, fade = 0, support?: 'both' | 'left' | 'none') {
     const s = this.sets[d.who]; if (!s || this.n >= this.most) return;
     const seen = this.eye.in(x, y + 0.9, z, 1.5), dark = away < 30 && lamp < .5 && fade < .5; if (!seen && !dark) return;
     const row = this.n++, a = this.data, o = row * WIDE * 4, kit = d.kit | more, last = 32 - Math.clz32(kit);
@@ -394,6 +411,7 @@ export class Crowd {
     const had = since(d, x, y, z, yaw, a, o + 20); let was = this.acts.get(d); if (!was) this.acts.set(d, (was = new Float32Array(3)));
     for (let i = 0; i < 3; i++) { a[o + 24 + i] = was[i]; was[i] = a[o + i]; } a[o + 27] = had && away < 24 ? 1 : 0;
     if (away < 9) this.gaze(d, kit, x, y, z, yaw, away, look, a, o + 28); else a[o + 28] = a[o + 29] = a[o + 30] = 0;
+    a[o + 31] = support === 'both' ? 1 : support === 'left' ? 2 : support === 'none' ? 3 : 0;
     const add = (m: Batch) => { const i = m.mesh.count; if (i >= m.row.count) return; m.mesh.count++; place(m.mesh.instanceMatrix.array as Float32Array, i, x, y, z, yaw, pitch, d.size, bank); m.row.setX(i, row); m.last = m.whole ? m.last | kit : Math.max(m.last, last); };
     if (seen) { const lod = away < (s.extra ? 17 : this.reach) ? 0 : away < 17 ? 1 : away < 46 ? 2 : 3; if (!lod && !s.extra) this.close++; add(s.lods[lod]); if (away < 45 && !pitch) this.feet.put(0.8, 0.8, 0.5 * (1 - fade), x, y, z, yaw); }
     if (dark) add(s.dark[away < 11 && s.dark[0].mesh.count < 16 ? 0 : 1]);

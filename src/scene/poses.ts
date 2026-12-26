@@ -193,17 +193,22 @@ function folded(hands: 'rest' | 'talk' | 'phone' | 'cup'): Clip {
   } };
 }
 /** Hug the shins, or rest on a stone lip. A tread is one sixth of a metre lower. */
-function knees(where: 'grass' | 'step' | 'ledge'): Clip {
-  return { n: 10, secs: where === 'grass' ? 7.3 : 9.1, make(b, t, m) {
-    const { k } = m, hug = where === 'grass', hanging = where === 'ledge';
-    settle(b, k, t, 18, hug ? .082 : hanging ? .125 : .106); b.bow(SPINE, hug ? 28 : 16); b.bow(CHEST, hug ? 10 : 6); b.bow(NECK, hug ? -14 : -2);
-    glance(b, t);
+function knees(where: 'grass' | 'step' | 'ledge', hands: 'rest' | 'talk' | 'brace' = 'rest'): Clip {
+  const hug = where === 'grass', hanging = where === 'ledge', brace = hands === 'brace';
+  return { n: hands === 'talk' ? 16 : 10, secs: hands === 'talk' ? 6.8 : hug ? 7.3 : 9.1, make(b, t, m) {
+    const { k } = m;
+    settle(b, k, t, brace ? 31 : 18, hug ? .082 : hanging ? .125 : .106);
+    b.bow(SPINE, brace ? 5 : hug ? 28 : 16); b.bow(CHEST, brace ? 4 : hug ? 10 : 6); b.bow(NECK, brace ? 14 : hug ? -14 : -2);
+    if (hands === 'talk') talk(b, t, k, .085);
+    else glance(b, t);
     for (const s of [0, 1]) {
       const o = out(s), swing = Math.sin(t * TURN * 2 + s * 2);
       if (hanging) b.leg(s, [o * .135 * k, -.28 * k, (-.38 + .055 * swing) * k], 8, 12 + swing * 5, [o * .1, .5, -1]);
       else b.leg(s, [o * (hug ? .095 : .16) * k, m.ankle - (hug ? 0 : 1 / 6), -(hug ? .34 + s * .035 : .46 + s * .025) * k], 9, 0, [o * .08, 1, -.5]);
+      if (hands === 'talk') continue;
       const [x, y, z] = b.at(LIMB[s].calf);
       if (hug) b.arm(s, [o * .075 * k, y - (.045 + s * .065) * k, z - .17 * k], [o, -.2, 0], [-o, -.05, .1], [0, 0, 1], .16);
+      else if (brace) b.arm(s, [o * .28 * k, .065 * k, .21 * k], [o, 0, 1], [o * .7, -.08, .7], [0, -1, 0]);
       else b.arm(s, [x - o * .04 * k, y + .12 * k, z + .075 * k], [o, -.55, .4], [-o * .45, -.15, -.9], [0, -1, 0], .16);
     }
   } };
@@ -270,6 +275,8 @@ folded: { n: 10, secs: 4.4, make: (_, t, m) => { const b = lean(m, t, 0), { k } 
   sitTalk: { n: 40, secs: 6.2, make: (_, t, m) => talk(seat(m, 4, 0.4, 0.13), t, m.k, 0.02) },
   crossLegged: folded('rest'), lawnTalk: folded('talk'), lawnPhone: folded('phone'), lawnCup: folded('cup'),
   kneesUp: knees('grass'), step: knees('step'), ledge: knees('ledge'), leanBack: stretch(false), lieBack: stretch(true),
+  stepTalk: knees('step', 'talk'), stepBrace: knees('step', 'brace'),
+  ledgeTalk: knees('ledge', 'talk'), ledgeBrace: knees('ledge', 'brace'),
   ride: { n: 16, secs: 0, make: (_, t, m) => void ride(m, t) },
   /** A rider who rolls or waits with the pedals level. */ roll: { n: 1, secs: 1, make: (_, _t, m) => void ride(m, 0.25, 0.5) },
   /** Stands over the bike, one foot on the ground and one on the pedal in front. */
