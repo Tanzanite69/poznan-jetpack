@@ -16,6 +16,11 @@ export function promenade(a: Float32Array, x: number, z: number, seed = 0): Path
   }
   return { road: { pts, rank: 0, half: 1, walk: 0, verge: 0, oneway: 0, bridge: false }, bank, s, len: s.at(-1)!, seed };
 }
+export function pathOf(road: Road): Path {
+  const s = [0], p = road.pts;
+  for (let i = 3; i < p.length; i += 3) s.push(s[s.length - 1] + Math.hypot(p[i] - p[i - 3], p[i + 2] - p[i - 1]));
+  return { road, s, len: s[s.length - 1] };
+}
 export const yawTo = (dx: number, dz: number) => Math.atan2(dx, -dz);
 export const turnTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 /** How far somebody turns in a moment who wants to look from a to b, and how far their feet go for it. */
@@ -63,9 +68,7 @@ export class Streets {
     const paths = tile.promenades?.map((a, i) => promenade(a, tile.x, tile.z, Math.floor(hash(tile.tx, tile.ty, i) * 1e9))).filter(p => p.len >= 4) ?? [], ends = new Map<number, [Path, number][]>();
     for (const road of tile.roads) {
       if (road.rank < 2 && !forFeet(road)) continue;
-      const s = [0], p = road.pts;
-      for (let i = 3; i < p.length; i += 3) s.push(s[s.length - 1] + Math.hypot(p[i] - p[i - 3], p[i + 2] - p[i - 1]));
-      const path = { road, s, len: s[s.length - 1] };
+      const path = pathOf(road);
       if (path.len < 4) continue;
       paths.push(path);
     }
