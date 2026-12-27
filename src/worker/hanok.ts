@@ -106,7 +106,7 @@ export function setHanok(b: House, manner: Manner) {
 }
 export const hanokRise = (seed: number) => 1.6 + .75 * (seed * 19 % 1);
 
-interface Side { ax: number; az: number; bx: number; bz: number; nx: number; nz: number; len: number; outer: boolean; street: boolean; bays: number }
+interface Side { ax: number; az: number; bx: number; bz: number; ga: number; gb: number; nx: number; nz: number; len: number; outer: boolean; street: boolean; bays: number }
 function overhang(mask: Mask, x: number, z: number, nx: number, nz: number) {
   const house = (d: number) => mask.at(x + nx * d, z + nz * d) & HOUSE;
   return house(.68) ? 0 : house(1.7) || house(2.5) ? .35 : .62;
@@ -384,13 +384,15 @@ export function hanokWall(b: House, p: Side, top: number, door: number, shops: (
   const out: V = [nx, 0, nz], panel = (a: number, c: number, low: number, high: number, o: number, tone: number, kind = PLAIN) =>
     trim.face(along(a, low, o), along(c, low, o), along(c, high, o), along(a, high, o), out, tone, kind);
   const gate = b.hanok === 'gate' && p.street && p.outer, open = b.hanok === 'open';
+  // On a slope the street can lie well below the floor. Walls and gates go down to it.
+  const ground = (t: number) => p.ga + (p.gb - p.ga) * t / len - ref, base = Math.min(-.65, ground(0) - .3, ground(len) - .3);
   const wood = open ? 0x71442a : b.seed < .5 ? WOOD : 0x412b21, paint = PAINT[Math.floor(b.seed * 57) % PAINT.length];
   const stone = gate ? 1.32 + .42 * (b.seed * 31 % 1) : open ? .31 : .43;
-  if (!shops) panel(0, len, -.65, stone, .024, gate ? 0xaaa69e : 0x978f82, gate ? ASHLAR : PLAIN);
+  if (!shops) panel(0, len, base, stone, .024, gate ? 0xaaa69e : 0x978f82, gate ? ASHLAR : PLAIN);
   if (gate && !shops) panel(0, len, stone, h - .87, .026, b.seed < .57 ? 0xa35a43 : 0x59595a, BRICKS);
   panel(0, len, h - .39, h, .095, wood);
   for (let i = 0; i <= bays; i++) {
-    const t = i * w, a = Math.max(0, t - .085), c = Math.min(len, t + .085), foot = shops ? 0 : stone;
+    const t = i * w, a = Math.max(0, t - .085), c = Math.min(len, t + .085), foot = shops ? Math.min(0, ...shops.flatMap(u => u ? [u.floor - ref] : [])) : stone;
     panel(a, c, foot, h - .33, .11, wood);
     if (p.street || !p.outer) for (const j of [-1, 1]) {
       const x = j < 0 ? a : c;
@@ -399,26 +401,24 @@ export function hanokWall(b: House, p: Side, top: number, door: number, shops: (
   }
   if (shops) {
     for (const u of shops) if (u) {
-      const a = u.mid - u.wide / 2, c = a + u.wide;
-      for (const t of [a, c - .21]) panel(t, t + .21, .12, h - .4, .045, b.seed < .5 ? 0x984e3d : 0xe0dacc, BRICKS);
-      for (const t of [a + .21, c - .29]) panel(t, t + .08, .12, h - .4, .075, paint);
+      const a = u.mid - u.wide / 2, c = a + u.wide, floor = u.floor - ref;
+      for (const t of [a, c - .21]) panel(t, t + .21, floor + .12, h - .4, .045, b.seed < .5 ? 0x984e3d : 0xe0dacc, BRICKS);
+      for (const t of [a + .21, c - .29]) panel(t, t + .08, floor + .12, h - .4, .075, paint);
       panel(a, c, h - .48, h - .39, .074, paint);
-      for (const [l, r] of [[a + .2, u.door - .65], [u.door + .65, c - .2]]) if (r > l) panel(l, r, .07, .57, .07, paint);
+      for (const [l, r] of [[a + .2, u.door - .65], [u.door + .65, c - .2]]) if (r > l) panel(l, r, floor + .07, floor + .57, .07, paint);
     }
-    if (!gate) {
-      const t = Math.min(.54, len / 2), at = (d: number, y: number) => along(t, y, d);
-      trim.face(at(.09, h - .69), at(over, h - .69), at(over, h - .31), at(.09, h - .31), [-nz, 0, nx], paint);
-      trim.bar(at(.09, h - .3), at(over, h - .3), .028, wood);
-      return;
-    }
+    const t = Math.min(.54, len / 2), at = (d: number, y: number) => along(t, y, d);
+    trim.face(at(.09, h - .69), at(over, h - .69), at(over, h - .31), at(.09, h - .31), [-nz, 0, nx], paint);
+    trim.bar(at(.09, h - .3), at(over, h - .3), .028, wood);
+    return;
   }
   if (w < 1.1) return;
   for (let i = 0; i < bays; i++) {
-    if (shops && i !== door) continue;
     const t = (i + .5) * w, half = Math.min(w * .5 - .13, 1.08);
     if (i === door && gate) {
-      panel(t - half, t + half, .1, h - .27, .14, 0xb8783b, PLANKS);
-      panel(t - .022, t + .022, .1, h - .27, .16, 0x3c2b22);
+      const foot = Math.min(.1, ground(t - half), ground(t + half));
+      panel(t - half, t + half, foot, h - .27, .14, 0xb8783b, PLANKS);
+      panel(t - .022, t + .022, foot, h - .27, .16, 0x3c2b22);
       for (const y of [.54, 1.36, h - .56]) for (let j = 0; j < 8; j++) {
         const x = t + (j - 3.5) * half / 4;
         panel(x - .022, x + .022, y - .024, y + .024, .17, 0x231f1c);

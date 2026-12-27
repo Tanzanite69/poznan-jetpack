@@ -819,9 +819,10 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         if (front && shopsHere && !b.hanok && !b.lettered && len > 3 && (b.seed * 59) % 1 < 0.75) awnings(front, b.seed, trim, g, reservedFront);
       }
       if (b.hanok) {
-        const shopDoor = shopsHere?.units.find(u => u)?.door;
-        const bay = p !== gate || (shopsHere && b.hanok !== 'gate') ? -1 : door?.bay ?? Math.floor((shopDoor ?? len / 2) * bays / len);
-        if (near) hanokWall(b, p, top, bay, shopsHere?.units, mask, roof, trim);
+        // A shop has its own door. A front too low for one is a house again.
+        const shops = shopsHere?.units.some(Boolean) ? shopsHere.units : undefined;
+        const bay = p !== gate || shops ? -1 : door?.bay ?? Math.floor(bays / 2);
+        if (near) hanokWall(b, p, top, bay, shops, mask, roof, trim);
         if (bay >= 0) {
           const t = (bay + .5) * len / bays;
           b.front = { x: ax - nz * t, z: az + nx * t, nx, nz, wide: Math.min(2.2, len / bays), out: 0, mid: 0, path: door?.path };

@@ -87,11 +87,11 @@ const lots = {
   sliver: [rect(30, 30, 28, .65)],
 };
 
-function draw(rings: number[][], near: boolean, manner: Manner = 'gate', neighbour?: number) {
+function draw(rings: number[][], near: boolean, manner: Manner = 'gate', neighbour?: number, shop = manner === 'lane', slope = 0) {
   const [b] = readHouses([raw({ roofMaterial: 'roof_tiles' }, rings)], 100, kr, 7, () => false, near);
   expect(b.hanok).toBe('gate');
-  b.hanok = manner; b.shop = manner === 'lane';
-  const g = new Ground(1, 100, new Float32Array(4)), mask = new Mask(100, 500), wall = new Surf(true), roof = new Surf();
+  b.hanok = manner; b.shop = shop;
+  const g = new Ground(1, 100, new Float32Array([0, slope, 0, slope])), mask = new Mask(100, 500), wall = new Surf(true), roof = new Surf();
   mask.fill(rings, HOUSE);
   mask.fill([rect(20, 24, 40, 4)], ROAD);
   if (neighbour !== undefined) mask.fill([rect(42 + neighbour, 20, 10, 30)], HOUSE);
@@ -189,12 +189,23 @@ describe('the roofs and their walls', () => {
     }
   });
 
+  it('brings the gate down to a sloping street', () => {
+    const { roof } = draw(lots.filled, true, 'gate', undefined, false, 12);
+    const at = Array.from({ length: roof.count }, (_, i) => i).filter(i => kind(roof, i) === PLANKS);
+    expect(at).toHaveLength(4);
+    const p = roof.pos.a, foot = Math.min(...at.map(i => p[i * 3 + 1])), left = Math.min(...at.map(i => p[i * 3]));
+    expect(foot).toBeLessThanOrEqual(left * .12 + .001);
+  });
+
   it('faces a single studded gate or shop windows to the lane, not the yard', () => {
     const { roof, b } = draw(lots.filled, true);
     const kinds = Array.from({ length: roof.count }, (_, i) => kind(roof, i));
     expect(kinds.filter(k => k === PLANKS)).toHaveLength(4);
     for (const k of [EAVE, ASHLAR, LATTICE]) expect(kinds).toContain(k);
     expect(b.front).toMatchObject({ nz: -1, z: 30 });
+    const shop = draw(lots.filled, true, 'gate', undefined, true);
+    expect(shop.walls.some(w => w.street && w.units?.some(Boolean))).toBe(true);
+    expect(Array.from({ length: shop.roof.count }, (_, i) => kind(shop.roof, i))).not.toContain(PLANKS);
     const { walls } = draw(lots.filled, true, 'lane');
     expect(walls.some(w => w.street && w.units?.some(Boolean))).toBe(true);
   });
