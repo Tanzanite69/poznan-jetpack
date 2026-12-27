@@ -543,7 +543,7 @@ export function buildSpans(ways: Span[], site: Site): Spans {
     const b = bits[i];
     for (let j = 0; j <= b.len; j++) mask.disc(b.ax + b.dx * j, b.az + b.dz * j, b.half + 1.6, ROAD);
   }
-  out.posts.push(...buildFrames({ tx, ty, k, size, near, deck, below, decks }));
+  out.posts.push(...buildFrames({ tx, ty, k, size, near, deck, below, wet, decks }));
   // The street below a raised approach still carries its traffic and furniture.
   // Place both on the new surface, leaving the freeway and its ramps alone.
   const ground = ways.find((w) => w.approaches)?.crossing?.g;
