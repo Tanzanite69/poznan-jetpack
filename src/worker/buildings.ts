@@ -4,12 +4,14 @@ import type { Region } from '../shared/region';
 import { FLOWER_ROWS, RISE, SHOP_HEAD, SHOP_HEIGHT } from '../shared/types';
 import { DRIVE, GRAVEL, Ground, HOUSE, Mask, ROAD, SHINGLE, Surf, WATER, YARD } from './geom';
 import type { Front } from './book';
-import { box, neighbours, type Raw, type Use } from './facts';
-import { areaOf, inRing } from './rings';
+import { box, civic, neighbours, type Raw, type Use } from './facts';
+import { areaOf, inPolygon, inRing } from './rings';
 import { bulb, columns, dome, door as portal, type Grand, grandOf, nave, pagoda, type Plan, point, type Site, steeple, stoneOf, sweep, timber } from './grand';
+import { approaches, canopy, type Engine, engines, type Entry, publicDoor, station } from './civic';
 import { crest, crestOf } from './crest';
 import { grade, stepWing } from './hillside';
 import { attic, hipped, wings } from './roofs';
+import { hanokFront, hanokHomes, hanokRise, hanokRoof, hanokWall, type Manner, setHanok } from './hanok';
 import { flight, type Spot, stepGround, Trim } from './trim';
 import { EXT, Pieces, type Way } from './ways';
 
@@ -21,7 +23,7 @@ const SHINGLED = 12, BRICKED = 13, PLASTERED = 14;
 export interface House {
   rings: number[][]; h: number; min: number; area: number; seed: number;
   style: number; rgb: number; roof: number; shop: boolean; ghost: boolean; ref: number;
-  street?: string; book?: Front; lodge?: boolean; villa?: boolean; school?: boolean; lot?: [number, number]; storage?: boolean;
+  street?: string; book?: Front; lodge?: boolean; villa?: boolean; hanok?: Manner; civic?: Raw['civic']; paths?: ReturnType<typeof approaches>; storage?: boolean;
   datum?: number; stepped?: boolean; measured?: number;
   deck?: Raw['deck'];
   profile?: Raw['profile'];
@@ -36,7 +38,7 @@ export interface House {
 }
 /** One level shop. Distances run along the wall, clear is the first sill above it. */
 export interface Unit { at: number; mid: number; wide: number; floor: number; h: number; high: number; clear: number; board: number; door: number; cloth?: boolean; used?: boolean; wares?: number }
-export interface Wall { ax: number; az: number; bx: number; bz: number; nx: number; nz: number; len: number; y: number; h: number; street: boolean; ref: number; fh: number; bays: number; /** A gap where a full shop would not fit. */ units?: (Unit | null)[] }
+export interface Wall { ax: number; az: number; bx: number; bz: number; nx: number; nz: number; len: number; y: number; h: number; street: boolean; ref: number; fh: number; bays: number; sill?: number; pier?: number; /** A gap where a full shop would not fit. */ units?: (Unit | null)[] }
 
 export const shopAt = (w: Wall, t: number) => w.units?.[Math.floor(t * w.bays / w.len / 3)];
 
@@ -87,10 +89,22 @@ export function storageRows(raw: Raw[], hard: (x: number, z: number) => boolean)
   for (const { o, beside } of rows) if (beside.length >= 2 || beside.some(i => rows[i].beside.length >= 2)) { o.storage = true; o.use = 'works'; }
 }
 
-export function readHouses(raw: Raw[], size: number, region: Region, seed: number, keepOut: (x: number, z: number, rings: number[][]) => boolean, near: boolean, sights: Sight[] = [], tops: (x: number, z: number) => number = () => 0, ways: Way[] = [], historic?: number[][]): House[] {
+export function readHouses(raw: Raw[], size: number, region: Region, seed: number, keepOut: (x: number, z: number, rings: number[][]) => boolean, near: boolean, sights: Sight[] = [], tops: (x: number, z: number) => number = () => 0, ways: Way[] = [], historic?: number[][], tile?: [number, number]): House[] {
   // Chance goes by the place on the map, not by metres: those differ a little with the spot where the ride began, and a house must look the same from everywhere.
   const grid = 8192 / size;
+  const hanok = hanokHomes(raw, region, size, seed, ways, tile);
   const out: House[] = [], edge = (62 / EXT) * size, { likely, usual, small } = neighbours(raw, tops);
+  // A station can be just building=yes. Trust the point inside the building,
+  // never the closest house to a school yard or the name of a business.
+  for (const p of sights) {
+    const kind = civic(p.sub || p.cls);
+    if (!kind || kind === 'hall') continue;
+    const host = raw.find(o => !o.lo && o.use !== 'cover' && o.use !== 'bridge' && o.use !== 'parking' && o.use !== 'small' &&
+      p.x > o.x0 && p.x < o.x1 && p.z > o.z0 && p.z < o.z1 && inPolygon(o.rings, p.x, p.z));
+    if (!host) continue;
+    host.civic ??= kind;
+    if (host.hidden && host.group) for (const o of raw) if (o.group === host.group) o.civic ??= kind;
+  }
   // Houses of prayer that the building data knows and the street map does not.
   const known = [...sights, ...raw.filter((o) => o.faith && !o.lo).map((o) => ({ x: (o.x0 + o.x1) / 2, z: (o.z0 + o.z1) / 2, cls: 'place_of_worship', sub: o.faith }))];
   // An unmeasured wall must reach the walkway at the height we give it below.
@@ -100,6 +114,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
     if (o.storage) return 3.45;
     if (o.floors) return o.floors * (o.use === 'office' ? 3.6 : 3.15) + (steep && o.floors > 2 ? 2.8 : 0.6);
     if (o.lo || cover || o.use === 'small') return o.lo ? o.lo + 3 : cover ? 3.6 : 2.8 + s * 0.6;
+    if (o.civic === 'fire') return area < 600 ? 5.4 : 8.8;
     if (o.civic === 'school') return area < 550 || s < .32 ? 4.5 : 8.2;
     return (o.use === 'house' && area < 260 ? 0 : likely(o, area, s)) || guess(area, s);
   };
@@ -115,6 +130,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
       // A house on the edge is in both tiles; the one that holds its middle draws it. Large ones are cut off instead, and both draw their part.
       const torn = x0 <= -edge || z0 <= -edge || x1 >= size + edge || z1 >= size + edge, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       if (keepOut(mx, mz, rings)) continue;
+      if (o.civic && o.civic !== 'hall' && o.use !== 'cover' && o.use !== 'bridge') o.use = 'public';
       const page = o.book, book = page?.front;
       const grand = book?.top || book?.windows ? undefined : kinds.get(o), cover = o.use === 'cover' && !grand, plain = !grand && !min && !cover;
       const signs = near && plain && page?.signs.length && !['parking', 'stand', 'small', 'house', 'public'].includes(o.use) ? page.signs : undefined;
@@ -141,7 +157,8 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
       // A whole building can stand above the street. Never lower a wing to a parent's roof.
       if (book?.height && page?.outline === o && !grand && !cover && book.height > min) h = book.height;
       if (h - min < 1) h = min + (cover ? 0.4 : 2.5);
-      if (!near && (o.profile?.h ?? h) < 14 && area < 1500) continue;
+      const manner = plain && !o.storage && o.civic !== 'fire' && o.civic !== 'school' && hanok?.get(o);
+      if (!near && !manner && (o.profile?.h ?? h) < 14 && area < 1500) continue;
       const about = quarterOf(usual(o), small(o), region);
       let style = cover ? BLANK : styleOf(o, h, area, s, region, about);
       // Between tall houses a small one is a shop or a pavilion, not a cottage.
@@ -163,7 +180,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
       // Newer ski lodges often face the runs. If the use is missing, look for
       // stepped wings away from old shop rows. Keep surveyed fronts and roofs.
       const finish = book?.wall || o.mat, tall = o.profile?.h ?? h;
-      const lodge = region.alpine && plain && !o.deck && !o.podium && tall >= 5 && tall < 40 &&
+      const lodge = region.alpine && plain && !o.civic && !o.deck && !o.podium && tall >= 5 && tall < 40 &&
         (o.hotel || o.use === 'flats' || ((!o.use || (o.use === 'house' && area > 760)) && area > 450 && area < 5500 && rings[0].length >= 20 && !about.aged)) &&
         (!book?.year || book.year >= 1965) && !book?.windows && !page?.signs.length && book?.top !== 'parapet' && book?.top !== 'cornice' &&
         (!finish || /^(wood|timber|stucco|plaster)$/.test(finish)) && (!!book?.wall || (given !== '#bd8161' && given !== '#5a81a0'));
@@ -179,6 +196,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
         (!book?.year || book.year < 1945) && historic.some(r => inRing(r, mx, mz));
       if (villa && !o.mat && !book?.wall && (s * 71) % 1 < .73) knownSkin = BRICKED;
       // The wide, divided lights of the brick lofts also suit classrooms.
+      if (o.civic && knownSkin !== undefined && knownSkin >= SHINGLED) knownSkin = undefined;
       if (school) knownSkin ??= style === BRICK ? coat(LOFT, CLASSROOM) : coat(PLASTER, SMOOTH + BARE);
       const skin = knownSkin ?? skinOf(style, o.use, o.mat, h, area, s, region, about);
       if (knownSkin !== undefined) style = skin >= SHINGLED ? HOME : Math.floor(skin);
@@ -194,16 +212,9 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
         house.shape = 'flat';
         house.rgb = 0xb9b4a7;
       }
-      if (school) {
-        house.school = true;
-        floors ??= o.floors || undefined;
-        // Prefer a door facing the nearest row of parking to one on a back street.
-        let best = Math.sqrt(area) + 40;
-        if (near && !min) for (const { p, service } of ways) if (service === 'parking_aisle') for (let i = 2; i < p.length; i += 2) {
-          const x = (p[i - 2] + p[i]) * size / (2 * EXT), z = (p[i - 1] + p[i + 1]) * size / (2 * EXT), d = Math.hypot(x - mx, z - mz);
-          if (d < best) { best = d; house.lot = [x, z]; }
-        }
-      }
+      if (o.civic && o.civic !== 'hall' && (!grand || grand.kind === 'civic') && o.use === 'public') house.civic = o.civic;
+      if (school) floors ??= o.floors || undefined;
+      if (near && house.civic && !min) house.paths = approaches(o, ways, size / EXT);
       if (villa && style === HOME) {
         house.villa = true;
         house.shape ||= s * 43 % 1 < .22 ? 'hipped' : 'gabled';
@@ -223,6 +234,10 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
           house.attic = book.top === 'mansard' && h - min > 5;
           house.shape = book.top === 'gable' ? 'gabled' : house.attic ? 'mansard' : 'flat';
         }
+      }
+      if (manner) {
+        house.style = HOME; house.skin = PLASTER;
+        setHanok(house, manner);
       }
       if (near && page?.signs.length && !min) {
         house.fronts = [];
@@ -272,13 +287,13 @@ function through(r: number[], ways: Way[], near: number[], k: number) {
 }
 
 // A path meeting the middle of an end face can split that straight edge in two.
-function corners(r: number[]) {
+function simple(r: number[], most = 8) {
   if (r.length <= 8) return r;
   const q: number[] = [];
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
     const k = (i + 2) % r.length, dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], u = r[k] - r[i], v = r[k + 1] - r[i + 1];
     if (Math.abs(dx * v - dz * u) > 1e-7 || dx * u + dz * v <= 0) q.push(r[i], r[i + 1]);
-    if (q.length > 8) return r;
+    if (q.length > most) return r;
   }
   return q;
 }
@@ -293,7 +308,7 @@ function skywalks(raw: Raw[], ways: Way[], size: number, edge: number, height: (
     if (!b.span || b.hidden || b.book || b.rings.length !== 1 || (b.lo && b.lo < 2.4)) continue;
     // A clipped outline has no reliable ends.
     if (b.x0 <= .5 - edge || b.z0 <= .5 - edge || b.x1 >= size + edge - .5 || b.z1 >= size + edge - .5) continue;
-    const q = corners(b.rings[0]);
+    const q = simple(b.rings[0]);
     if (q.length !== 8) continue;
     const len = (i: number) => Math.hypot(q[i] - q[(i + 2) % 8], q[i + 1] - q[(i + 3) % 8]);
     const first = len(0) < len(2) ? 0 : 2, width = Math.max(len(first), len(first + 4));
@@ -600,7 +615,7 @@ export function houseStreets(named: { name: string; p: number[] }[], lines: { ra
 
 export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, roof: Surf, region: Region, near: boolean, onRoad: Road = () => false, bits: number[] = [], flues?: number[], fits?: number[], walk: Walk = (x, z) => g.height(x, z) + RISE.walk, pavement: Paved = onRoad, towards?: ReturnType<typeof houseStreets>, reservedFront?: ReservedFront) {
   const faces: number[] = [], corners: number[] = [], entrances: number[][] = [];
-  const drives: number[][] = [], aprons: number[][] = [];
+  const drives: number[][] = [], aprons: number[][] = [], lights: number[][] = [], publicWays: number[][] = [];
   const solid: number[] = [], walls: Wall[] = [], size = g.size, trim = new Trim(roof, bits, walk);
   for (let index = 0; index < list.length; index++) {
     const b = list[index];
@@ -625,7 +640,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     // A street survey must leave that step where it was. A relative
     // profile already accounts for the step in its measured footing.
     const height = b.profile && b.profile.base === undefined ? b.profile.h : b.h;
-    const row = near && !b.school && b.style === BRICK && !b.shop && !b.ghost && !b.min && b.area < 420 && height > 7 && height < 24 && (b.seed * 31) % 1 < region.stoops;
+    const row = near && !b.civic && b.style === BRICK && !b.shop && !b.ghost && !b.min && b.area < 420 && height > 7 && height < 24 && (b.seed * 31) % 1 < region.stoops;
     const home = near && b.style === HOME && !b.min && !b.shop && !b.ghost && !b.cover && !b.grand && b.use !== 'small';
     const face = home ? towards?.(b) : undefined;
     // A few steps up under the porch, where the lawn is deep and level.
@@ -648,12 +663,12 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     const plan = near && b.grand && ((b.whole && !b.min) || b.cap) ? gable(b, 1e3, 0) : null, church = plan && b.grand === 'church' && (b.whole ? plan.fill > 0.8 && plan.w < 13 : b.cap === 'ridge');
     const hall = plan && b.grand === 'temple' && plan.fill > 0.6 && plan.w < 30, tall = hall && b.h > 17 && b.h > plan.w * 3.4;
     // A house with corners has a main roof and one over each wing.
-    const homely = near && !b.min && !b.cover && !b.attic && !b.grand && b.style === HOME && b.area > 35, tightest = homely && b.shape !== 'flat' && (b.seed < region.gable || !!b.shape) && b.area < 1100 ? tight(b.rings[0], b.area) : null;
+    const homely = near && !b.hanok && !b.min && !b.cover && !b.attic && !b.grand && b.style === HOME && b.area > 35, tightest = homely && b.shape !== 'flat' && (b.seed < region.gable || !!b.shape) && b.area < 1100 ? tight(b.rings[0], b.area) : null;
     const set = tightest && b.rings.length === 1 ? wings(b.rings[0], b.area, tightest, b.villa ? face : undefined) : [], steep = b.villa || region.alpine ? .68 + ((b.seed * 23.7) % 1) * .28 : region.cc === 'us' || region.cc === 'ca' ? 0.42 + ((b.seed * 23.7) % 1) * 0.3 : 0.62;
     const shaped = near && b.crest ? crestOf(b.rings[0], Math.sign(areaOf(b.rings[0])) || 1, b.seed, region.steps, (x, z) => mask.at(x, z)) : null;
     const chalet = near && b.lodge && !b.shape && b.rings.length === 1 && !b.profile ? gable(b, 16, .83) : null;
     const surveyed = !b.profile && (b.book?.height || b.measured);
-    let pitched = chalet || (near && b.book?.top === 'gable' ? gable(b, 1e3, 0.5) : church ? plan : shaped ? null : set.length && set[0].w < 11 ? set[0] : near && !b.min && !b.cover && b.shape !== 'flat' && !b.attic && ((b.style === HOME && b.area > 35 && (b.seed < region.gable || !!b.shape)) || (['gabled', 'hipped', 'pyramidal', 'half-hipped'].includes(b.shape) && b.h < 24)) ? gable(b, b.shape ? 14 : 9) : null);
+    let pitched = b.hanok ? null : chalet || (near && b.book?.top === 'gable' ? gable(b, 1e3, 0.5) : church ? plan : shaped ? null : set.length && set[0].w < 11 ? set[0] : near && !b.min && !b.cover && b.shape !== 'flat' && !b.attic && ((b.style === HOME && b.area > 35 && (b.seed < region.gable || !!b.shape)) || (['gabled', 'hipped', 'pyramidal', 'half-hipped'].includes(b.shape) && b.h < 24)) ? gable(b, b.shape ? 14 : 9) : null);
     const hip = !!pitched && !church && !chalet && (b.shape ? b.shape !== 'gabled' : (b.seed * 17.9) % 1 < region.hip), loft = b.attic && !shaped ? Math.min(clamp(b.h * 0.2, 2.3, 3.4), surveyed ? Math.max(0, ref + b.h - high - 2.75) : Infinity) : 0;
     let rise = chalet ? Math.min(chalet.w * .48, b.h * .17, 4.2) : church ? Math.min(clamp(plan.w * 1.05, 2.5, 11), (b.h - b.min) * 0.5) : pitched ? b.profile?.rise ?? clamp(pitched.w * (hip ? steep * 0.9 : steep), 1, b.style === HOME && !region.alpine && !b.villa ? 3.7 : 5) : 0;
     if (surveyed && pitched) rise = Math.min(rise, Math.max(0, ref + b.h - high - 2.47));
@@ -669,7 +684,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       const cap = b.deck && !fitted ? b.deck.base + b.deck.h : ref + b.h;
       flat = Math.min(flat, Math.max(0, cap - high - 2.42));
     }
-    let top = chalet || (surveyed && pitched) ? ref + b.h - rise : b.profile ? ref + b.h + (pitched ? -rise : flat) : hall ? ref + (tall ? Math.min(5, b.h * 0.12) : Math.max(2.7, b.h * 0.45)) : church ? ref + (b.whole ? Math.max(4.5, b.h - rise * 0.6) : b.h - rise) : plan && (b.cap === 'dome' || b.cap === 'spire') ? ref + Math.max(b.min + 0.4, b.h - plan.w * (b.cap === 'dome' ? 1.05 : 3.4)) : ref + (pitched ? Math.max(2.6, b.h - rise * 0.55) : shaped ? Math.max(5.4, b.h - shaped.high * 0.6) : b.h - loft);
+    let top = b.hanok ? ref + b.h - hanokRise(b.seed) : chalet || (surveyed && pitched) ? ref + b.h - rise : b.profile ? ref + b.h + (pitched ? -rise : flat) : hall ? ref + (tall ? Math.min(5, b.h * 0.12) : Math.max(2.7, b.h * 0.45)) : church ? ref + (b.whole ? Math.max(4.5, b.h - rise * 0.6) : b.h - rise) : plan && (b.cap === 'dome' || b.cap === 'spire') ? ref + Math.max(b.min + 0.4, b.h - plan.w * (b.cap === 'dome' ? 1.05 : 3.4)) : ref + (pitched ? Math.max(2.6, b.h - rise * 0.55) : shaped ? Math.max(5.4, b.h - shaped.high * 0.6) : b.h - loft);
     // Keep the downhill floor and its steps. Add living space above it
     // only where the ground would swallow the last storey at the back.
     if (lived && !b.profile && !fitted && !surveyed) {
@@ -682,14 +697,17 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         top += more; b.h += more;
       }
     }
+    // A one-storey estimate can be lower than the engines themselves.
+    if (b.civic === 'fire' && !b.min && !b.book?.height) top = Math.max(top, high + 4.75);
     // A tall single storey under a measured gable can otherwise get two short rows of windows.
-    const typical = b.school ? 4.2 : b.profile ? clamp(FLOOR[b.style], 3.2, 3.8) : FLOOR[b.style];
-    const levels = fitted?.levels ?? Math.min(255, b.book?.floors ? Math.max(1, b.book.floors - (loft ? 1 : 0)) : Math.max(1, Math.round((top - ref) / typical))), storey = fitted?.fh ?? (top - ref) / levels;
+    const typical = b.civic === 'fire' ? 4.6 : b.civic === 'school' ? 4.2 : b.profile ? clamp(FLOOR[b.style], 3.2, 3.8) : FLOOR[b.style];
+    const levels = b.hanok ? 1 : fitted?.levels ?? Math.min(255, b.book?.floors ? Math.max(1, b.book.floors - (loft ? 1 : 0)) : Math.max(1, Math.round((top - ref) / typical))), storey = fitted?.fh ?? (top - ref) / levels;
     const ground = b.min ? undefined : b.book?.ground ?? (b.lodge ? { wall: 'stone' as const, color: '#95816e' } : undefined);
     const baseSkin = b.lodge && ground?.wall === 'stone' ? coat(PLASTER, STONE + BARE) : ground && frontOf(ground.wall), baseRGB = ground?.color ? colour(ground.color) : undefined;
     const always = b.style === GLASS || b.style === BANDS, parts: Part[] = [];
-    const spacing = b.school ? 3.6 : b.lodge ? 3.35 + (b.seed * 31 % 1) * .95 : BAY[b.style];
-    b.rings.forEach((r, ri) => {
+    const spacing = b.hanok ? 2.45 : b.civic === 'school' ? 3.6 : b.lodge ? 3.35 + (b.seed * 31 % 1) * .95 : BAY[b.style];
+    const rings = b.hanok ? hanokRoof(b, b.rings.map(r => simple(r, 16)), tight(foot, b.area), top, mask, roof, trim, near) : b.rings;
+    rings.forEach((r, ri) => {
       const turn = Math.sign(areaOf(r)) === (ri ? -1 : 1) ? 1 : -1, first = parts.length;
       for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
         const [ax, az, bx, bz] = turn > 0 ? [r[j], r[j + 1], r[i], r[i + 1]] : [r[i], r[i + 1], r[j], r[j + 1]];
@@ -699,7 +717,8 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         const nx = dz / len, nz = -dx / len, mx = (ax + bx) / 2, mz = (az + bz) / 2;
         const ga = r === foot ? corners[turn > 0 ? j : i] : g.height(ax, az), gb = r === foot ? corners[turn > 0 ? i : j] : g.height(bx, bz);
         const join = b.stepped && i === 0;
-        const hidden = join || near && (!b.grand || b.whole) && (mask.at(mx + nx * 1.7, mz + nz * 1.7) & HOUSE) !== 0 && b.h < 40;
+        const aside = b.hanok ? .68 : 1.7;
+        const hidden = join || near && (!b.grand || b.whole) && (mask.at(mx + nx * aside, mz + nz * aside) & HOUSE) !== 0 && b.h < 40;
         let street = false;
         if (near && !join) for (let d = 1.5; d < (b.villa ? 60 : 15) && !street; d += 1.5) { const m = mask.at(mx + nx * d, mz + nz * d); if (m & ROAD) street = true; else if (d > 2 && m & HOUSE) break; }
         if (!street && b.lettered && !hidden && b.shops?.some((s) => s.listed && Math.abs((s.x - ax) * nx + (s.z - az) * nz) < 5 && Math.abs((s.z - mz) * nx - (s.x - mx) * nz) < len / 2)) street = true;
@@ -730,13 +749,21 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     // Keep surveyed windowless shops solid apart from one main entrance.
     const solidShop = b.style === BLANK && b.book?.windows === 'none' && b.use === 'shop' && !ground;
     const block = !b.use && (b.style === GLASS || b.style === BANDS || b.style >= PIERS || (b.style <= PLASTER && b.area > 420));
-    const lobby = b.school || solidShop || (b.style !== HOME && (b.use === 'flats' || b.use === 'office' || b.style === LOFT || block || (b.use === 'small' && b.area > 900 && levels > 1)));
+    const lobby = !!b.civic || solidShop || (b.style !== HOME && (b.use === 'flats' || b.use === 'office' || b.style === LOFT || block || (b.use === 'small' && b.area > 900 && levels > 1)));
     if (face) for (const p of parts) if (p.outer) {
       if (p.nx * face.x + p.nz * face.z > .7) p.street = true;
       // Formal brick fronts have a complete row of tall windows with stone heads and sills.
       if (b.villa && p.street && Math.floor(p.style) === BRICKED) p.style = b.seed * 31 % 1 < .25 ? coat(BRICK, DARK) : BRICK;
     }
-    const lower = near && (!home || !towards || face) && !b.ghost && !b.min && (!b.shop || solidShop) && !b.grand && (lobby || (b.use !== 'small' && b.style <= PLASTER)) ? doorOf(b, parts, g, ref, onRoad, lobby, mask, pavement, walk, face) : null;
+    const gate = near && b.hanok && !b.ghost ? hanokFront(parts, mask) : undefined;
+    // A model can own the entrance while keeping the map building behind it.
+    const custom = b.paths && reservedFront && parts.some(p => {
+      for (let t = 0; t < p.len; t += 2) if (reservedFront(p.ax - p.nz * t, p.az + p.nx * t, 2)) return true;
+      return false;
+    });
+    if (b.paths && b.civic === 'fire' && !b.ghost && !custom) station(parts, b.paths, mask, top, walk);
+    const entry = b.paths && !b.ghost && !custom ? publicDoor(parts, b.paths, mask, top, walk, b.civic === 'school' && b.area > 1800) : null;
+    const lower: ReturnType<typeof doorOf> = b.civic ? entry : near && (!home || !towards || face) && !b.ghost && !b.min && (!b.shop || solidShop) && !b.grand && (lobby || (b.use !== 'small' && b.style <= PLASTER)) ? doorOf(b, gate ? [gate] : parts, g, ref, onRoad, lobby, mask, pavement, walk, face) : null;
     // The street can be a floor above the back yard. Leave the lower floor
     // visible downhill and put the door, lamp and steps on the uphill floor.
     let landing = lower, upstairs = 0;
@@ -747,30 +774,38 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     const door = landing, floor = ref + upstairs * storey;
     const entrance = door?.sill ?? (door && !lobby && door.ground > floor + RISE.walk ? door.ground : floor);
     const car = homely && !b.villa && !b.shop && !b.ghost && b.use !== 'small' && b.use !== 'office' && (region.cc === 'us' || region.cc === 'ca' || region.cc === 'au') && b.area > 115 ? garage(b, parts, door, g, ref, Math.min(top, ref + storey * 1.32 - .15), trim, mask, drives, aprons, onRoad, face && region.porch >= .5 ? face : undefined) : false;
-    const main = near && b.grand && !b.min ? parts.filter((p) => p.outer && p.street && p.style !== BLANK).sort((p, q) => q.len - p.len)[0] : null;
+    const main = near && b.grand && !b.min && !b.civic ? parts.filter((p) => p.outer && p.street && p.style !== BLANK).sort((p, q) => q.len - p.len)[0] : null;
     for (const p of parts) {
       const { ax, az, bx, bz, nx, nz, len, ga, gb, street, style, bays } = p;
+      const door = p.drop ? { ...p.drop, part: p } : landing;
       const foot = ground && (style !== BLANK || b.style === BLANK) ? baseSkin ?? style : style;
       const ordinary = (foot >= BRICK && foot < SHED) || (foot >= PIERS && foot < SHINGLED);
       const convert = b.shops && b.use !== 'house' && (foot < BRICK || foot === SHED || foot >= SHINGLED || (b.lettered && b.book?.windows === 'none'));
       const shop = b.shop && street && len >= 1.2 && p.outer && !b.min && !b.grand && !b.cover && b.use !== 'parking' && (b.use !== 'small' || b.h > 6) && (ordinary || !!convert);
       const here = door?.part === p, fh = storey, floors = here ? levels - upstairs : levels, ref = here ? entrance : b.ref;
       const threshold = here && lobby ? door.ground : Infinity;
-      const sill = lived && len > g.cell / 2 ? Math.min(bottom, threshold) : threshold;
-      const y0 = b.min ? base : Math.min(ga, sill) - 0.7, y1 = b.min ? base : Math.min(gb, sill) - 0.7;
+      const doorstep = lived && len > g.cell / 2 ? Math.min(bottom, threshold) : threshold;
+      const y0 = b.min ? base : Math.min(ga, doorstep) - 0.7, y1 = b.min ? base : Math.min(gb, doorstep) - 0.7;
       const shopsHere = shop ? shops(wall, p, b, top, ref, fh, floors, baseRGB ?? b.rgb, foot, trim, onRoad, walk, mask) : null;
+      if (b.hanok && !shopsHere) {
+        panel(wall, p, 0, bays, y0, y1, top, ref, fh, b.rgb, BLANK, b.seed, 1);
+        if (!p.outer) {
+          if (near) hanokWall(b, p, top, -1, undefined, mask, roof, trim);
+          continue;
+        }
+      }
       // In a reflection the whole side shares one plane, even where a hill splits it into strips.
       if (near && !b.ghost && !b.cover && len >= 2.4) faces.push(ax, az, bx - ax, bz - az, ref, top, fh, b.min ? base : Math.min(ga, gb), b.rgb, Math.floor(style) + (shopsHere ? 16 : 0), b.seed, bays);
       // Only a lobby needs a pavement offset. A shop has its own floor.
       if (here && lobby) p.lobby = door.ground - ref;
-      const dressed = near && street && p.outer && (foot !== BLANK || b.book?.top);
-      const start = dressed && !b.school && !b.lodge && !b.villa ? projections(b, p, region, floors, here ? door.bay : -1, shop, ref, fh) : -1;
+      const dressed = near && !b.hanok && street && p.outer && (foot !== BLANK || b.book?.top);
+      const start = dressed && !b.civic && !b.lodge && !b.villa ? projections(b, p, region, floors, here ? door.bay : -1, shop, ref, fh) : -1;
       // Lowering the roof can turn a row with window boxes into the top floor.
       const frontSkin = fitted && street && style === MODERN && floors > 1 && floors <= FLOWER_ROWS + 1 ? coat(MODERN, SILLS) : style;
-      if (!shop) for (let upper = ground && floors > 1 ? 1 : 0; upper >= 0; upper--) {
+      if (!shop && !b.hanok) for (let upper = ground && floors > 1 ? 1 : 0; upper >= 0; upper--) {
         const split = ground && !upper, high = split ? ref + fh : top, skin = split ? foot : frontSkin, rgb = split ? baseRGB ?? b.rgb : b.rgb;
         const entry = here && (!upper || lobby) ? door.bay : -1, a = upper ? ref + fh : y0, c = upper ? ref + fh : y1;
-        if (near && skin !== BLANK && skin !== GLASS && skin !== DECKS && (len > g.cell / 2 || Math.max(ga, gb) + RISE.walk > ref + 0.2)) {
+        if (near && skin !== BLANK && skin !== GLASS && skin !== DECKS && (p.engines || len > g.cell / 2 || Math.max(ga, gb) + RISE.walk > ref + 0.2)) {
           windows(wall, p, g, walk, upper || b.min ? a : undefined, high, ref, fh, floors, rgb, skin, b.seed, entry);
         } else panel(wall, p, 0, bays, a, c, high, ref, fh, rgb, skin, b.seed, floors, entry + 1);
       }
@@ -778,12 +813,28 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       if (near && b.min < 2.4 && !b.ghost) {
         solid.push(ax, az, bx, bz);
         if (len > 2.4 || shopsHere) walls.push((front = { ax, az, bx, bz, nx, nz, len, y: (ga + gb) / 2, h: top - (ga + gb) / 2, street, ref, fh, bays: shopsHere?.bays ?? bays, units: shopsHere?.units }));
+        if (front && street && region.street.plate.on === 'wall') {
+          const kind = Math.floor(frontSkin), bare = kind === PLASTER && (Math.round(frontSkin * 16) & 3) === BARE;
+          front.sill = sill(frontSkin, fh, b.seed);
+          front.pier = (kind === GLASS || bays !== front.bays ? 0 : kind === BRICK || (kind === PLASTER && !bare) ? 0.46 : 0.18) * len / bays;
+        }
         if (front && (b.fronts || (shopsHere && b.shops))) (b.fronts ??= []).push(front);
         // A sign over the corner doesn't account for the other doors along the glass.
         if (b.lettered && shopsHere) entrances.push([ax, az, bx, bz]);
-        if (front && shopsHere && !b.lettered && len > 3 && (b.seed * 59) % 1 < 0.75) awnings(front, b.seed, trim, g, reservedFront);
+        if (front && shopsHere && !b.hanok && !b.lettered && len > 3 && (b.seed * 59) % 1 < 0.75) awnings(front, b.seed, trim, g, reservedFront);
       }
-      if (near && b.grand && p.outer && !b.min && len > 2.6) {
+      if (b.hanok) {
+        // A shop has its own door. A front too low for one is a house again.
+        const shops = shopsHere?.units.some(Boolean) ? shopsHere.units : undefined;
+        const bay = p !== gate || shops ? -1 : door?.bay ?? Math.floor(bays / 2);
+        if (near) hanokWall(b, p, top, bay, shops, mask, roof, trim);
+        if (bay >= 0) {
+          const t = (bay + .5) * len / bays;
+          b.front = { x: ax - nz * t, z: az + nx * t, nx, nz, wide: Math.min(2.2, len / bays), out: 0, mid: 0, path: door?.path };
+        }
+        continue;
+      }
+      if (near && b.grand && p.outer && !b.min && !here && len > 2.6) {
         const q: Spot = { x: ax, z: az, tx: (bx - ax) / len, tz: (bz - az) / len, nx, nz }, ground = Math.min(ga, gb), free = !(mask.at((ax + bx) / 2 + nx * 1.7, (az + bz) / 2 + nz * 1.7) & HOUSE);
         if (b.grand === 'temple') { if (free) timber(trim, q, len, ground, ref, top, b.seed); }
         else if (b.grand === 'civic' && style === HALL && b.h > 6) columns(trim, roof, q, len, bays, ground, ref, top, b.rgb, p === main);
@@ -791,7 +842,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       }
       const rises = shaped && Math.hypot((ax + bx) / 2 - shaped.x, (az + bz) / 2 - shaped.z) < 0.01;
       if (rises) crest(shaped, top, bays, fh, floors, b, b.style === BRICK ? 0xcfc7b4 : lighter(b.rgb), region.cc === 'nl', wall, roof, trim);
-      if (fits && near && street && p.outer && style !== BLANK && style !== GLASS && !b.ghost && !b.min && !b.grand && !b.cover && b.use !== 'small') {
+      if (fits && !p.engines && near && street && p.outer && style !== BLANK && style !== GLASS && !b.ghost && !b.min && !b.grand && !b.cover && b.use !== 'small') {
         if (!shopsHere) fits.push(ax, az, bx, bz, ga, gb, ref, top, floors, bays, here ? door.bay : -1, here && lobby ? 4 : b.style === HOME ? 2 : 0, b.seed);
         // The lamps and cables above the glass belong to one shop at a time.
         else for (let c = 0; c < shopsHere.bays; c += 3) {
@@ -810,33 +861,23 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
               roller(trim, { ...q, x, z }, bay - .68, y, b.seed < .5 ? 0x475d64 : 0x854d39);
           }
         }
-      } else if (near && b.school && p.outer && !b.ghost) {
-        if (len > 2 && !pitched) trim.box({ x: ax, z: az, tx: -nz, tz: nx, nx, nz }, 0, len, top - .16, top + .04, -.28, .09, 0x53595a);
-        if (here) {
-          const t = (door.bay + .5) * len / bays, half = Math.min(4.2, t - .1, len - t - .1);
-          const q = { x: ax - nz * t, z: az + nx * t, tx: -nz, tz: nx, nx, nz };
-          entrances.push([q.x, q.z, q.x + 2.8 * nx, q.z + 2.8 * nz]);
-          const y = Math.min(top - .5, threshold + 3.22, ref + fh - .12);
-          if (half > 1.4 && clears(g, q, 2 * half, 2.8, y)) {
-            // A drop-off lot can be lower than the sill, especially on a slope.
-            const edge = { ...q, x: q.x + nx * 1.1, z: q.z + nz * 1.1 };
-            const foot = walk(edge.x + nx * .42, edge.z + nz * .42);
-            if (foot < threshold - .04 && !onRoad(edge.x, edge.z) && !(mask.at(edge.x, edge.z) & HOUSE)) {
-              trim.box(q, -half, half, foot - .5, threshold - .004, 0, 1.1, 0xb6afa1);
-              trim.streetSteps(edge, threshold, foot, 2 * half, 0xb6afa1);
-            }
-            trim.box(q, -half, half, y, y + .38, -.08, 2.8, 0x35565b);
-            trim.box(q, -half, half, y + .38, y + .5, -.08, 2.85, 0xc6bca9);
-            for (const side of [-1, 1]) {
-              const u = side * (half - .42);
-              trim.box(q, u - .18, u + .18, threshold - 1, y, 0, .36, 0xd3c5ae);
-            }
-          }
+        continue;
+      } else if (near && b.civic && p.outer && !b.ghost) {
+        if (!b.grand && len > 2 && !pitched && !(dressed && b.book?.top)) trim.box({ x: ax, z: az, tx: -nz, tz: nx, nx, nz }, 0, len, top - .16, top + .04, -.28, .09, 0x53595a);
+        if (p.engines) engines(trim, p, drives, publicWays, lights);
+        if (here && entry && b.paths) {
+          const q = canopy(trim, p, door.bay, threshold, top, walk, mask, b.paths, b.civic);
+          const d = clamp(p.drop?.reach ?? entry.reach, 3, 26);
+          publicWays.push([q.x, q.z, q.x + d * nx, q.z + d * nz]);
+          lights.push([q.x + nx, threshold + 2.45, q.z + nz]);
         }
-      } else if (near && b.lodge && p.outer && style !== BLANK && !b.ghost) balconies(trim, b, p, ref, top, fh, floors, shop, g, roof, wall, !!pitched);
+        if (b.grand || !(b.book?.trim || b.book?.top)) continue;
+      }
+      if (near && b.lodge && p.outer && style !== BLANK && !b.ghost) balconies(trim, b, p, ref, top, fh, floors, shop, g, roof, wall, !!pitched);
       else if (dressed && home && b.villa) masonry(trim, wall, b, p, here ? door.bay : -1, top, fh, floors, pavement, solid, mask);
       else if (dressed) dress(trim, b, p, parts, region, ref, top, fh, floors, shop, !!pitched || !!rises, here ? door.bay : -1, front, wall, onRoad, start, g, !!fitted);
     }
+    if (b.hanok) continue;
     if (door && !lobby) {
       const ref = entrance;
       const { part: p, bay, ground } = door, w = p.len / p.bays, t = (bay + 0.5) * w, q: Spot = { x: p.ax + ((p.bx - p.ax) * t) / p.len, z: p.az + ((p.bz - p.az) * t) / p.len, tx: (p.bx - p.ax) / p.len, tz: (p.bz - p.az) / p.len, nx: p.nx, nz: p.nz };
@@ -905,9 +946,10 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       if (inRing(r, x, z) && !b.rings.slice(1).some((o) => inRing(o, x, z))) trim.tank(x, z, top - flat, b.seed);
     }
   }
-  return { solid, walls, bits, drives, aprons, faces, entrances };
+  entrances.push(...publicWays);
+  return { solid, walls, bits, drives, aprons, faces, entrances, lights, publicWays };
 }
-interface Part { garage?: number; rollers?: number; lobby?: number; first?: number[]; ax: number; az: number; bx: number; bz: number; nx: number; nz: number; len: number; ga: number; gb: number; street: boolean; style: number; bays: number; outer: boolean; prev: number; next: number }
+export interface Part { engines?: Engine[]; drop?: Omit<Entry, 'part'>; garage?: number; rollers?: number; lobby?: number; first?: number[]; ax: number; az: number; bx: number; bz: number; nx: number; nz: number; len: number; ga: number; gb: number; street: boolean; style: number; bays: number; outer: boolean; prev: number; next: number }
 
 /** The short edges come first and third. Follow their skew with the seams under the floor. */
 function soffit(r: number[], base: number, trim: Trim) {
@@ -995,6 +1037,8 @@ function windows(wall: Surf, p: Part, g: Ground, walk: Walk, base: number | unde
       const limit = ledge + (skip - 1) * fh;
       if (walk(x, z) <= limit && walk(x + dx / 2, z + dz / 2) <= limit && walk(x + dx, z + dz) <= limit && walk(x + dx * 0.12, z + dz * 0.12) <= limit && walk(x + dx * 0.88, z + dz * 0.88) <= limit) skip--;
     }
+    const engine = p.engines?.find(e => e.bay === c);
+    if (engine) skip = Math.max(skip, Math.ceil((engine.head + .24 - ledge) / fh));
     if (c && first !== skip) {
       const bottom = base ?? low - 0.7;
       panel(wall, p, start, c, bottom, bottom, top, ref, fh, rgb, skin, seed, floors, first ? -first : door + 1);
@@ -1042,6 +1086,12 @@ function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: numb
         const score = (mask.at(x + nx * 1.4, z + nz * 1.4) & HOUSE ? 20 : 0) + Math.max(0, 2.9 + level - top) * 10 + high - level + Math.abs(t - (a + d) / 2) * 0.01;
         if (score < best) { door = k; floor = level; ground = y; foot = Math.min(left, right); best = score; }
       }
+    }
+    // The sill spans the door, but the stone step is wider. Keep its uphill corner clear too.
+    if (floor - ground > .045 || floor - foot > .05) {
+      const t = (door + .5) * bay, w = half + .11;
+      const high = Math.max(at(t - w), at(t + w), at(t - w, .42), at(t + w, .42));
+      if (high < floor + .15 && high + 2.95 < top) floor = Math.max(floor, high + .04);
     }
     // Lower the fascia a little when that saves a whole row of upstairs windows.
     const room = Math.min(top - floor, clamp(fh, 3.2, SHOP_HEIGHT)), above = Math.floor((floor + room - ref - ledge) / fh), fit = ref + above * fh + ledge - floor;
@@ -1098,31 +1148,16 @@ function doorOf(b: House, parts: Part[], g: Ground, ref: number, onRoad: Road, l
   const faces = (p: Part) => !face || p.nx * face.x + p.nz * face.z > .7;
   let front: Part | undefined, longest = 0;
   for (const p of parts) {
-    if ((!p.street && !b.school) || !p.outer || !faces(p) || (p.style === BLANK && b.style !== BLANK) || (lobby && p.len < 1.7)) continue;
+    if (!p.street || !p.outer || !faces(p) || (p.style === BLANK && b.style !== BLANK) || (lobby && p.len < 1.7)) continue;
     // Prefer the broad street to an alley behind the building.
     let score = p.len;
-    if (b.school) {
-      // A drop-off loop may lie well beyond the usual narrow pavement.
-      const x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
-      score = Math.min(p.len, 24);
-      if (b.lot && p.len > 5) {
-        const dx = b.lot[0] - x, dz = b.lot[1] - z, d = Math.hypot(dx, dz);
-        if (d < 50 && dx * p.nx + dz * p.nz > .65 * d && !(mask.at(x + 3 * p.nx, z + 3 * p.nz) & HOUSE)) score += 155 - d * 2;
-      }
-      for (let d = 3; d <= 45; d += 2) {
-        const a = x + p.nx * d, c = z + p.nz * d;
-        if (mask.at(a, c) & (HOUSE | WATER)) break;
-        if (onRoad(a, c)) { score += 60 - d; break; }
-        if (pavement(a, c) === true) score = Math.max(score, 30 - d / 2);
-      }
-    } else if (lobby) {
+    if (lobby) {
       const x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
       if (!onRoad(x + p.nx * 9, z + p.nz * 9) && !onRoad(x + p.nx * 13, z + p.nz * 13)) score *= .4;
     }
     if (score > longest) { front = p; longest = score; }
   }
   if (!front) return null;
-  if (b.school) front.street = true;
   let spare: ReturnType<typeof doorOf> = null, worst = 1e9;
   const door = bayOf(front);
   if (door || lobby) return door;
@@ -1367,20 +1402,23 @@ function dormers(trim: Trim, p: Pitch, y: number, rise: number, b: House, roof: 
 
 const LEDGES = [0x8f867a, 0x5d4334, 0x2f3b38, 0xb5ada0, 0x3a3634];
 const CLOTHS = [0x1f4a38, 0x2a3a5e, 0x8a2a22, 0x33363a, 0xa9702a, 0x1f5f66, 0x6d1f33];
+export function awningOf(u: Unit) {
+  const hem = Math.min(0.56, u.h * 0.13), drop = Math.min(0.5, u.h * 0.11 - hem / 2);
+  return { hem, drop, top: u.board + hem / 2 + drop, width: u.wide - 0.35, out: 1.15 };
+}
 /** The valance takes the place of the painted board. Both have the same centre. */
 function awnings(w: Wall, seed: number, trim: Trim, g: Ground, reservedFront?: ReservedFront) {
   const key = Math.floor(seed * 1e6);
   for (let c = 0; c < w.bays; c += 3) {
     const u = w.units?.[c / 3];
     if (!u || hash(key, c) >= 0.62) continue;
-    const { mid, wide, board, h } = u, band = signBand(u), hem = Math.min(0.56, h * 0.13), drop = Math.min(0.5, h * 0.11 - hem / 2);
-    if (wide < 2 || band.y - band.h / 2 > board - hem / 2 || board + hem / 2 + drop > u.clear || !clearsWalk(w, mid, wide, 1.15, board - hem / 2, g)) continue;
+    const { mid, wide, board } = u, band = signBand(u), { hem, drop, top, width, out } = awningOf(u);
+    if (wide < 2 || band.y - band.h / 2 > board - hem / 2 || top > u.clear || !clearsWalk(w, mid, wide, out, board - hem / 2, g)) continue;
     const q = { x: w.ax - w.nz * mid, z: w.az + w.nx * mid, tx: -w.nz, tz: w.nx, nx: w.nx, nz: w.nz };
     // A hand-built shop may cover only part of a long row of bays.
-    const width = wide - 0.35;
     if (reservedFront?.(q.x, q.z, width / 2)) continue;
     u.cloth = true;
-    trim.awning(q, width, board + hem / 2 + drop, CLOTHS[Math.floor(hash(key, c + 7) * CLOTHS.length)], hash(key, c + 3) < 0.5, drop, hem);
+    trim.awning(q, width, top, CLOTHS[Math.floor(hash(key, c + 7) * CLOTHS.length)], hash(key, c + 3) < 0.5, drop, hem, out);
   }
 }
 /** First projecting bay, then every third one. Reserve the rollers beneath them before splitting the wall. */
@@ -1449,14 +1487,16 @@ function dress(trim: Trim, b: House, p: Part, parts: Part[], region: Region, ref
   const tx = (p.bx - p.ax) / p.len, tz = (p.bz - p.az) / p.len, q: Spot = { x: p.ax, z: p.az, tx, tz, nx: p.nx, nz: p.nz }, on = (t: number): Spot => ({ ...q, x: q.x + tx * t, z: q.z + tz * t }), pick = (k: number) => (b.seed * k) % 1;
   const look = Math.round((b.skin % 1) * 16), american = !region.old, raw = b.style === BRICK && look >= RAW, bare = b.style === PLASTER && (look & 3) === BARE;
   const end = b.book?.top, edge = b.book?.trim ? colour(b.book.trim) : undefined;
-  if (edge !== undefined && !b.min && floors > 1 && !shop) trim.box(q, 0, p.len, ref + fh - 0.09, ref + fh + 0.1, -0.03, 0.12, edge);
+  if (edge !== undefined && !b.min && floors > 1 && !shop && !p.engines?.some(e => e.head + .23 > ref + fh - .09)) trim.box(q, 0, p.len, ref + fh - 0.09, ref + fh + 0.1, -0.03, 0.12, edge);
   // Around a corner the ledge of the next side joins on.
   const meets = (o: Part | undefined, s: number) => (o && o.street && o.style !== BLANK && o.outer && (tx * o.nx + tz * o.nz) * s > 0.3 ? 1 : 0), ledge = end ? end === 'cornice' : (b.style === BRICK || b.style === PLASTER || b.style === LOFT || b.style === PIERS) && !raw && !bare && pick(67) < region.cornices;
-  if (p.len > 2.5 && (end ? ledge || end === 'parapet' : !pitched && !raw && b.style !== HOME && b.h > 5.5 && b.h < (b.style === PIERS ? 140 : 60))) {
+  if (p.len > 2.5 && !p.engines?.some(e => e.head + .23 > top - .83) && (end ? ledge || end === 'parapet' : !pitched && !raw && b.style !== HOME && b.h > 5.5 && b.h < (b.style === PIERS ? 140 : 60))) {
     // The dark ones on brackets are American. Elsewhere a brick house ends in a plain band of stone, and a house of today in hardly anything.
     if (ledge) trim.cornice(q, p.len, top, edge ?? (b.style !== BRICK ? lighter(b.rgb) : american ? LEDGES[Math.floor(pick(37) * LEDGES.length)] : 0xc9c1b0), meets(parts[p.prev], -1), meets(parts[p.next], 1), b.style === BRICK && !american ? 0.18 : 0.3 + pick(47) * 0.2, american && b.style === BRICK && pick(41) < 0.7);
     else if (end === 'parapet' || b.style === BRICK || b.style === PLASTER || b.style === MODERN) trim.box(q, -0.04, p.len + 0.04, top - 0.05, top + 0.07, -0.24, 0.05, edge ?? lighter(b.rgb));
   }
+  // Public buildings keep the surveyed trim above their own doors, without residential fittings.
+  if (b.civic) return;
   // A low roof can leave room for a recessed panel but no upper window.
   // Keep the panels level even when the shops step up the hill.
   if (fitted && !ledge && floors === 2 && front?.units && (b.style === PLASTER || b.style === BRICK)) {

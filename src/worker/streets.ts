@@ -4,18 +4,18 @@ import type { Measured } from './local';
 import type { Photo } from './aerial';
 import { LANTERN } from '../../cities/steamboat-springs/lincoln';
 import { hash, clamp, smooth } from '../shared/geo';
-import { standing } from '../shared/street';
+import { blades, standing } from '../shared/street';
 import type { Region } from '../shared/region';
 import { RISE, THING, TREE, type Corner, type Named } from '../shared/types';
 import { ARCS, ASPHALT, BLOCK, COURSES, DIRT, DRIVE, GRASS, Ground, HOUSE, LAWN, Mask, PAINT, PLAIN, ROAD, SETTS, SLABS, Surf, TRACK, WATER, WOOD, YARD, PANELS, PEBBLES, STREET } from './geom';
-import { type Approach, belongs, layPavements, Near, type Plan, planStreets } from './kerbs';
+import { type Approach, belongs, layPavements, Near, type Plan, planStreets, without } from './kerbs';
 import type { Lay } from './highways';
 import { lanesAt, type Highway } from './lanes';
 import type { Near as Posts } from './outside';
 import { layers, madeOf, markLanes, mouths, type Piece, verges as shoulders, whole } from './roadwork';
 import { lengths, Pieces, RAIL, type Way } from './ways';
 
-export interface Cross { s: number; half: number; rank: number; other: number }
+export interface Cross { s: number; half: number; rank: number; other: number; bars?: number }
 /** A street in metres from the corner of its tile. */
 export interface Line { section?: Section; bike?: [number, number]; tunnel?: boolean; service?: Way['service']; pavedAisle?: boolean; measured?: Measured; gravel?: number; p: number[]; s: number[]; len: number; rank: number; half: number; walk: number; /** How much of the pavement, from the kerb on, is lawn. */ verge: number; oneway: number; dirt: boolean; tram: boolean; steps: boolean; cross: Cross[]; piers?: { s: number; off: number }[]; pass?: [number, number]; /** How far from the middle the houses stand, and whether they line most of it on both sides. */ clear: number; lined: boolean; /** Paved with setts or bricks; with slabs of concrete; with a gutter of concrete. */ stone: boolean; slabs: boolean; pan: boolean; /** Of asphalt: ways for bicycles, and paths in parks. */ tar?: boolean; /** Bicycles go both ways on it. */ trail?: boolean; pathLight?: Way['pathLight']; /** Set on the main street of a town. */ main?: Main; /** Leads onto a freeway or off it. */ ramp?: boolean; /** The lanes of a freeway. half is then the widest place. */ lay?: Lay }
 /** What is known about a main street beyond the map, in metres from the corner of the tile: the corners with traffic lights, the bus stops, trees that the city itself plants, and the block paved with bricks, with a point on that side of the street. */
@@ -197,7 +197,7 @@ export function onlyGrass(lines: Line[], mask: Mask) {
   const C = 15, cells = new Map<number, number[]>(), id = (x: number, z: number) => Math.floor(x / C) * 4096 + Math.floor(z / C);
   for (const l of lines) if (l.rank === 0 && !l.steps) for (let s = 1; s < l.len; s += 3) { const q = spot(l, s), c = cells.get(id(q.x, q.z)); if (c) c.push(q.x, q.z, q.dx, q.dz); else cells.set(id(q.x, q.z), [q.x, q.z, q.dx, q.dz]); }
   const seen = new Map<Line, number[]>();
-  for (const l of lines) if (l.rank > 1 && l.rank < 6 && l.walk && l.len > 15) {
+  for (const l of lines) if (l.rank > 1 && l.rank < 6 && (l.walk || (l.rank === 2 && !Number.isFinite(l.clear))) && l.len > 15) {
     let n = 0, on = 0, town = 0, close = 0;
     const away: number[] = [];
     for (let s = 3; s < l.len; s += 5) {
@@ -205,17 +205,24 @@ export function onlyGrass(lines: Line[], mask: Mask) {
       n++;
       // Wide avenues have their fronts farther from the kerb.
       for (let d = l.half + 3; d < l.half + 16; d += 3) if ((mask.at(q.x - q.dz * d, q.z + q.dx * d) | mask.at(q.x + q.dz * d, q.z - q.dx * d)) & BLOCK) { town++; break; }
-      for (let d = l.half + 1; d < l.half + 8.5; d += 1.5) if ((mask.at(q.x - q.dz * d, q.z + q.dx * d) | mask.at(q.x + q.dz * d, q.z - q.dx * d)) & HOUSE) { close++; break; }
+      // Only the through streets use house proximity to decide whether to omit a walk.
+      if (l.rank > 2) for (let d = l.half + 1; d < l.half + 8.5; d += 1.5) if ((mask.at(q.x - q.dz * d, q.z + q.dx * d) | mask.at(q.x + q.dz * d, q.z - q.dx * d)) & HOUSE) { close++; break; }
+      const cell = id(q.x, q.z);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-        const c = cells.get(id(q.x + i * C, q.z + j * C)) ?? [];
+        const c = cells.get(cell + i * 4096 + j);
+        if (!c) continue;
         for (let k = 0; k < c.length; k += 4) {
           const ox = c[k] - q.x, oz = c[k + 1] - q.z, a = ox * q.dx + oz * q.dz, o = oz * q.dx - ox * q.dz, e = +(o > 0);
           if (Math.abs(a) < 3 && Math.abs(o) > 2.5 && Math.abs(o) < 14 && Math.abs(c[k + 2] * q.dx + c[k + 3] * q.dz) > 0.9) side[e] = Math.min(side[e], Math.abs(o));
         }
       }
       if (Math.min(...side) < 12) on++;
-      away.push(...side.filter(Number.isFinite));
+      if (side[0] < Infinity) away.push(side[0]);
+      if (side[1] < Infinity) away.push(side[1]);
     }
+    // At a tile edge the next houses can be out of sight. Two mapped walks
+    // still carry the raised pavement through to the next block.
+    if (!l.walk && away.length < 1.5 * n) continue;
     seen.set(l, [n, on, town, close]);
     if (town >= n * 0.3) continue;
     const far = away.sort((a, b) => a - b)[away.length >> 1] - l.half;
@@ -486,8 +493,10 @@ export function roadbed(lines: Line[], size: number, original?: Map<Line, number
         for (const s of [-p[k] / dx, (size - p[k]) / dx, -p[k + 1] / dz, (size - p[k + 1]) / dz])
           if (s >= 0 && s <= 1 && (u - dx * s) ** 2 + (v - dz * s) ** 2 < (width + pad) ** 2) return true;
       }
+      // Allow for the walk on unsurveyed streets when grading grid cells.
+      // A point test at the end of a footbridge still needs the actual kerb.
+      const extra = avenuePad !== pad && !l.main && l.rank > 2 && l.rank < 6 && (l.section || (pad > 0 && !l.ramp)) ? avenuePad : pad;
       // Along its own kerb a car may stand in the outer strip.
-      const extra = avenuePad !== pad && l.section && !l.main && l.rank > 2 && l.rank < 6 ? avenuePad : pad;
       const r = (h ? h[k / 2] + (h[k / 2 + 1] - h[k / 2]) * t : l.half) + (l === parked ? -1.5 : extra);
       if ((u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r) return true;
     }
@@ -603,18 +612,20 @@ export function paveStreets(lines: Line[], g: Ground, s: StreetSurfs, region: Re
     for (const q of off(p, put === mark ? rgb : undefined)) put(q, rgb, kind, f);
   };
   const crossing = (out: Surf, lift: number): Put => !near ? into(out, lift) : (p, rgb, kind, f) => g.path(out, p, rgb, kind, lift + own, f, true);
-  const surface = street(crossing(s.road, RISE.road)), stripes = street(mark), shoulder = street(crossing(s.curb, edge)), rail = into(s.mark, RISE.road + .028), symbol = street(into(s.mark, RISE.road + .019));
+  const surface = street(crossing(s.road, RISE.road)), stripes = street(mark), shoulder = street(crossing(s.curb, edge)), symbol = street(into(s.mark, RISE.road + .019));
   let nth = 0;
   // A freeway has no pavements, and its lanes and shoulders come from its own plan.
-  const plan = near ? planStreets(lines.map((l) => (l.lay ? { ...l, rank: 1 } : l)), courts) : null, stone = region.setts?.[3] ?? BRICK, setts = region.setts ? SETTS : COURSES;
+  const rail = (p: number[], f: Spot, h: number) => g.drape(s.mark, p, 0x55565a, TRACK, RISE.road + .028 + h, f);
+  const plan = near ? planStreets(lines.map((l) => (l.lay ? { ...l, rank: 1 } : l)), courts, rail) : null, stone = region.setts?.[3] ?? BRICK, setts = region.setts ? SETTS : COURSES;
   if (plan) {
     for (const l of lines) if (l.lay) for (const { roads, edges } of [layers(l), mouths(l, lines)]) { for (const p of roads) plan.roads.add(p); plan.kerbs.push(...edges); }
-    layPavements(plan, g, s.walk, s.curb, PAVE, KERB, s.road);
+    const drain = layPavements(plan, g, s.walk, s.curb, PAVE, KERB, s.road, !!region.snow);
     // Where streets cross, one goes on and the others end at it: asphalt before setts, setts before earth, then the larger one.
     const goes = new Map(lines.map((l) => [l, l.tram ? -1 : (l.dirt ? 0 : l.stone ? 100 : 200) + l.rank * 5 + l.half / 10])), order = (p: Piece) => (p.beside ? 150 : p.of.lay?.ramp ? 201 : goes.get(p.of)!);
     for (const [n, p] of (plan.roads.list as Piece[]).entries()) {
-      const mine = order(p);
+      const mine = order(p), first = s.road.count;
       for (const q of plan.roads.left(p.poly, (o: Piece, id) => { const v = order(o); return v > mine || (v === mine && id < n); })) if (p.of.lay) g.path(s.road, q, ...madeOf(p.of, p.beside), RISE.road, p.f, true); else surface(q, p.of.dirt ? 0x8f7b5e : p.of.stone ? stone : wide(p.of), p.of.dirt ? DIRT : p.of.stone ? setts : p.of.slabs ? PANELS : STREET, p.f);
+      if (p.of.walk && !p.of.dirt && p.of.stone) drain(s.road, first, p.of, p.f, false);
     }
   }
   // The same for lanes, which end at the streets, and for paths: the paved ones first, then the wide ones.
@@ -622,7 +633,19 @@ export function paveStreets(lines: Line[], g: Ground, s: StreetSurfs, region: Re
   const paths = new Near(), lanes = new Near(), verges = new Near();
   // Paint already has its own depth offset. It isn't a step under the wheel.
   const dash: Put = (poly, rgb, kind, f) => g.drape(s.mark, poly, rgb, kind, RISE.foot, f);
-  const foot = once(paths, (poly, rgb, kind, f) => g.path(s.walk, poly, rgb, kind, RISE.foot, f));
+  const path = once(paths, (poly, rgb, kind, f) => g.path(s.walk, poly, rgb, kind, RISE.foot, f));
+  // The path that gave a grass verge its width is already on the raised pavement.
+  // Cut away the lower copy, including its wider shoulders, but keep paths across it.
+  const foot: Put = !lines.some(l => l.verge) ? path : (poly, rgb, kind, f) => {
+    let parts = [poly];
+    if (kind === PLAIN) for (const [{ of, f: q, poly: p }, planes] of plan!.walks.at(poly)) {
+      if (!of.verge || Math.abs(q.dx * f.dx + q.dz * f.dz) < .97) continue;
+      const wide = planes.map((v, i) => i % 3 === 2 && Math.abs(planes[i-2] * q.dz - planes[i-1] * q.dx) > .98 ? v + 1 : v);
+      parts = parts.flatMap(a => without(a, p, wide));
+      if (!parts.length) return;
+    }
+    for (const p of parts) path(p, rgb, kind, f);
+  };
   const lane_ = once(lanes, (poly, rgb, kind, f) => { for (const q of plan!.roads.left(poly, all)) g.path(s.road, q, rgb, kind, RISE.road, f, true); });
   if (near) for (const l of lines.filter((l) => l.rank === 0).sort((a, b) => +a.dirt - +b.dirt || b.half - a.half)) {
     // Ways for bicycles have a line along their middle, but not where a street crosses them.
@@ -645,9 +668,9 @@ export function paveStreets(lines: Line[], g: Ground, s: StreetSurfs, region: Re
     own = (nth++ % 5) * 0.0025;
     if (l.rank === 0) continue;
     if (l.rank === RAIL) {
-      if (!near) continue;
-      if (!l.tram) ribbon(l, 1.9, walk, 0x6d675f, PEBBLES);
-      for (const o of [-0.72, 0.72]) if (l.tram) strip(l, 0, l.len, o, 0.17, rail, 0x55565a, TRACK); else strip(l, 0, l.len, o, 0.1, curb, 0x8c8c8e, PLAIN);
+      if (!near || l.tram) continue;
+      ribbon(l, 1.9, walk, 0x6d675f, PEBBLES);
+      for (const o of [-0.72, 0.72]) strip(l, 0, l.len, o, 0.1, curb, 0x8c8c8e, PLAIN);
       continue;
     }
     if (!near && l.rank < 3) continue;
@@ -757,6 +780,7 @@ function paint(l: Line, put: Put, symbol: Put, post: (q: Spot) => void, region: 
       else zebra(l, Math.min(from + side * 0.9, from + side * 3.7), put);
       const enters = side < 0 || !l.oneway;
       if (enters && l.half > 2.6) {
+        if (side < 0 ? l.len - c.s < 1 : c.s < 1) c.bars = -side;
         const sgn = (side < 0 ? 1 : -1) * (region.left ? -1 : 1);
         const turn = turnAt(l, to);
         let edge = 0;
@@ -934,11 +958,11 @@ function crosswalk(l: Line, s: number, put: Put, width = 3.75) {
 /** Looks up which street a point is on. */
 export class Names {
   private cells = new Map<number, [Named, number][]>();
-  constructor(readonly list: Named[]) {
+  constructor(readonly list: Named[], reach = 14) {
     for (const n of list) for (let k = 0; k + 3 < n.pts.length; k += 2) {
       const [ax, az, bx, bz] = n.pts.subarray(k, k + 4);
-      for (let i = Math.floor((Math.min(ax, bx) - 14) / 64); i <= Math.floor((Math.max(ax, bx) + 14) / 64); i++)
-        for (let j = Math.floor((Math.min(az, bz) - 14) / 64); j <= Math.floor((Math.max(az, bz) + 14) / 64); j++) {
+      for (let i = Math.floor((Math.min(ax, bx) - reach) / 64); i <= Math.floor((Math.max(ax, bx) + reach) / 64); i++)
+        for (let j = Math.floor((Math.min(az, bz) - reach) / 64); j <= Math.floor((Math.max(az, bz) + reach) / 64); j++) {
           const id = i * 65536 + j, c = this.cells.get(id);
           if (c) c.push([n, k]); else this.cells.set(id, [[n, k]]);
         }
@@ -954,6 +978,17 @@ export class Names {
       if (d < best) { best = d; name = n.name; }
     }
     return name;
+  }
+  /** The street of a house. A house at a corner may belong to either one, so it has none. */
+  owner(x: number, z: number, reach: number) {
+    let name = '', best = reach, next = Infinity;
+    for (const [n, k] of this.cells.get(Math.floor(x / 64) * 65536 + Math.floor(z / 64)) ?? []) {
+      const [ax, az, bx, bz] = n.pts.subarray(k, k + 4), ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), d = Math.hypot(ax + ux * t - x, az + uz * t - z);
+      if (n.name === name) best = Math.min(best, d);
+      else if (d < best) { if (name) next = best; name = n.name; best = d; }
+      else next = Math.min(next, d);
+    }
+    return next < best * 1.8 ? '' : name;
   }
 
   /** Named alleys and forks can meet without a crossing in the traffic plan.
@@ -1004,6 +1039,9 @@ function canyon(l: Line, mask: Mask): { gap: number; town: number; shore: [boole
 /** Which palm grows there. In the dry west of America it is the tall fan palm, in its southeast a short one; by a warm sea the one that leans over the beach. */
 const palmOf = (r: Region, shore: boolean, dice: number) => (r.cc === 'us' && (r.dry > 0.3 || (r.dry > 0 && r.dry < 0.2)) ? (dice < 0.85 ? TREE.fan : TREE.palm) : shore && !r.europe && r.dry > 0 && r.dry < 0.6 && dice < 0.75 ? TREE.coco : TREE.palm);
 const palmSize = (r: Region, kind: number, dice: number) => (kind === TREE.fan ? (r.dry > 0.3 ? 0.78 + dice * 0.52 : 0.4 + dice * 0.22) : (r.europe || (r.dry > 0.6 && r.cc !== 'us') || r.dry === 0 ? 0.55 : 0.8) + dice * 0.4);
+export function streetTree(region: Region, palms: boolean, sea: boolean, dice: number) {
+  return palms ? palmOf(region, sea, dice) : TREE.leaf;
+}
 /** How thick a trunk is, for whoever rides into it. */
 export const trunkOf = (kind: number, size: number) => (kind === TREE.fir || kind === TREE.tall ? 0.17 * size : 0.2);
 const word = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
@@ -1011,6 +1049,20 @@ const word = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = 
 /** Everything that stands along the streets. */
 export function furnish(lines: Line[], g: Ground, mask: Mask, names: Names, region: Region, x0: number, z0: number, seed: number, floor: Surf, occupied: Occupied, held: Taken, photo: Photo | null = null, /** Whether there is tar at a point where lawn or a pavement should be. */ tar: (x: number, z: number, lawn: boolean) => boolean = () => false, /** All trees are known, so none is made up here. */ known = false): Props {
   const out: Props = { trees: [], cars: [], lamps: [], signals: [], things: [], posts: [], corners: [] };
+  // A map line can end at the crossing. Its stop bar belongs to the
+  // light on the continuation, across the junction.
+  const bars = new Map<string, Spot[]>(), key = (q: Spot) => Math.round(q.x) + '/' + Math.round(q.z);
+  for (const l of lines) for (const c of l.cross) if (c.bars) {
+    const q = spot(l, c.s), at = key(q);
+    q.dx *= c.bars; q.dz *= c.bars;
+    const list = bars.get(at);
+    if (list) list.push(q); else bars.set(at, [q]);
+  }
+  const continued = (l: Line, c: Cross, dir: number) => {
+    if ((dir > 0 ? c.s : l.len - c.s) >= 1) return false;
+    const q = spot(l, c.s);
+    return bars.get(key(q))?.some(b => dir * (q.dx * b.dx + q.dz * b.dz) > .95);
+  };
   const inside = (q: Spot) => q.x >= 0 && q.z >= 0 && q.x < g.size && q.z < g.size && !(mask.at(q.x, q.z) & HOUSE);
   const put = (list: number[], q: Spot, ...more: number[]) => list.push(q.x + x0, g.height(q.x, q.z) + RISE.walk, q.z + z0, ...more);
   const post = (q: Spot, r: number, h: number) => out.posts.push(q.x + x0, q.z + z0, r, h);
@@ -1099,8 +1151,7 @@ export function furnish(lines: Line[], g: Ground, mask: Mask, names: Names, regi
         // The car is straight even where the kerb turns.
         if ([-2.8, -1.4, 0, 1.4, 2.8].some((e) => occupied(q.x + q.dx * e, q.z + q.dz * e, 1.2, 2, l))) continue;
         const ahead = side === drive || l.oneway ? 1 : -1, yaw = yawOf(q.dx * ahead, q.dz * ahead);
-        const [y, pitch, lean] = g.stand(q.x, q.z, q.dx * ahead, q.dz * ahead);
-        out.cars.push(q.x + x0, y + RISE.road, q.z + z0, yaw + (r(51 + side, s) - 0.5) * 0.05, pitch, r(61 + side, s), lean);
+        out.cars.push(q.x + x0, 0, q.z + z0, yaw + (r(51 + side, s) - 0.5) * 0.05, 0, r(61 + side, s), 0);
       }
     };
     // A street without pavements only gets the lights where it meets the main street.
@@ -1109,7 +1160,7 @@ export function furnish(lines: Line[], g: Ground, mask: Mask, names: Names, regi
     const name = names.at(mid.x, mid.z, mid.dx, mid.dz), same = name ? word(name) : seed + n, dice = (k: number) => hash(same, k);
     const lined = dice(41) < (gap < 15 ? 0 : gap < 18 ? 0.22 : gap < 24 ? 0.6 : 0.88) * region.trees * (1 - region.dry * 0.35), thin = region.cc === 'us' && region.dry > 0.3;
     for (const side of l.walk ? [-1, 1] : []) {
-      const taken: number[] = [], sea = shore[side < 0 ? 0 : 1] && region.palm > 0.1, palms = gap >= 18 && dice(42) < (sea ? 0.9 : region.palm * (l.rank > 2 ? 0.8 : 0.4)), kind = palms ? palmOf(region, sea, dice(43)) : TREE.leaf, step = palms ? 9.5 + dice(44) * 4 : photo ? 8.5 : 8 + dice(44) * 3.5;
+      const taken: number[] = [], sea = shore[side < 0 ? 0 : 1] && region.palm > 0.1, palms = gap >= 18 && dice(42) < (sea ? 0.9 : region.palm * (l.rank > 2 ? 0.8 : 0.4)), kind = streetTree(region, palms, sea, dice(43)), step = palms ? 9.5 + dice(44) * 4 : photo ? 8.5 : 8 + dice(44) * 3.5;
       if (!known && l.walk > 1.5 && (photo ? gap > 10 : lined || palms) && !(!photo && gap < 18 && side === (dice(45) < 0.5 ? 1 : -1))) for (let s = 5 + r(7, side) * (palms ? 2 : 6); s < l.len - 3; s += step + (photo && !palms ? r(8 + side, s) * 4 : 0)) {
         // The heads of palms are too small for the photo.
         const off = l.half + (l.verge ? l.verge / 2 + 0.1 : 0.95), q = spot(l, s, side * off), crown = photo ? photo.wooded(q.x, q.z, 4) : 0;
@@ -1158,7 +1209,7 @@ export function furnish(lines: Line[], g: Ground, mask: Mask, names: Names, regi
       const o = lines[c.other], main = l.main ?? o.main;
       if (main ? lit(main, spot(l, c.s)) : Math.min(l.rank, o.rank) >= 3 || (Math.max(l.rank, o.rank) >= 4 && hash(seed, Math.min(n, c.other), Math.max(n, c.other)) < 0.5)) for (const dir of l.oneway ? [1] : [1, -1]) {
         // Beyond the crossing, or beside the stop line. Where people drive on the left and it stands beside the line, there is a second one beyond.
-        const wait = c.half + (striped(l, i, -dir, held) ? 5.65 : 1), side = dir * drive * (l.half + 0.7), { light } = region.street;
+        const wait = c.half + (striped(l, i, -dir, held) || continued(l, c, dir) ? 5.65 : 1), side = dir * drive * (l.half + 0.7), { light } = region.street;
         for (const far of light !== 'post' ? [true] : region.left ? [false, true] : [false]) {
           const s = c.s + dir * (far ? c.half + 1.6 : -wait - 0.2);
           // A street that ends at the main street has its light on the far side of that.
@@ -1223,6 +1274,7 @@ export function namePosts(out: Props, plan: Plan, g: Ground, mask: Mask, region:
         if (l.verge && !taken(l, s - dir * 1.4, off, 0.3, 1, true)) continue;
         const q = spot(l, s, off);
         if (!feet.every(([dx, dz]) => free(q.x + dx, q.z + dz))) continue;
+        if (!blades(c, q.x - x, q.z - z, (a, b) => !(mask.at(q.x + a, q.z + b) & HOUSE) && !plan.roads.holds(q.x + a, q.z + b))) continue;
         c.px = q.x + x0; c.pz = q.z + z0; c.y = g.height(q.x, q.z) + RISE.walk;
         for (const [dx, dz, h] of feet) { out.posts.push(c.px + dx, c.pz + dz, 0.06, h); posts.add(q.x + dx, q.z + dz, 0.06); }
         continue next;

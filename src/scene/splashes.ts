@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { phone } from '../machine';
-import { WHEELS } from '../manner';
 import type { Rider } from '../rider';
 import { patch } from './materials';
 
@@ -59,13 +58,13 @@ export class Splashes {
       const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), kick = Math.sqrt(Math.min(1, speed / 6));
       const burst = !this.wet && !r.calm;
       this.due += (phone ? .35 : 1) * (r.calm ? .22 : 1) * (dt * Math.min(540, speed * 165) + (burst ? 130 * kick : 0));
-      const front = r.submerged(WHEELS.front) > 0, rear = r.submerged(WHEELS.rear) > 0;
+      const w = r.wheels, front = r.submerged(w.front) > 0, rear = r.submerged(w.rear) > 0;
       while (this.due >= 1) {
         this.due--;
         // Take turns at both wheels and on both sides, even at low speed.
         const i = this.next, d = this.drops[i], side = i & 2 ? 1 : -1;
         this.next = (i + 1) % N;
-        const far = rear && (!front || i % 2) ? WHEELS.rear : WHEELS.front, x = r.x - fx * far, z = r.z - fz * far;
+        const far = rear && (!front || i % 2) ? w.rear : w.front, x = r.x - fx * far, z = r.z - fz * far;
         const sheet = !r.calm && i % 9 === 0, foam = !sheet && Math.random() < (r.calm ? .44 : burst ? .04 : .17);
         const force = kick * (sheet ? .83 + .17 * Math.random() : .44 + .56 * Math.random()) * (r.calm ? .4 : burst ? (sheet ? 1.15 : 1.6) : 1);
         d.seed = Math.random(); d.age = 0; d.kind = foam ? FOAM : sheet ? SHEET : DROP; d.level = r.water; d.yaw = r.yaw + (side < 0 ? Math.PI : 0);

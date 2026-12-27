@@ -117,6 +117,19 @@ const town: Landmark[] = [
   jump(40.48320,-106.84025,43,20,18,17), jump(40.48331,-106.84030,43,8,7,6.7),
 ];
 
+// Short chords round the reading rooms. The back steps away from the house to the north.
+function library(): Landmark {
+  const wall: P2[]=[[27.31,-4.86],[30.73,-.81],[13.79,13.52],[14.35,14.18],[6.11,21.15],[1.15,15.28],[-1.79,17.76],
+    [-15.8,1.18],[-24.05,5.37],[-27.86,-2.04],[-27.62,-6.36],[-25.04,-9.74],[-22.24,-6.42],[-16.2,-9.37],
+    [-9.83,-11.51],[-3.24,-12.82],[3.46,-13.25],[10.17,-12.81],[16.74,-11.52],[23.12,-9.37],[29.16,-6.42]];
+  const plan = { name:'Bud Werner Memorial Library',lat:40.488927,lon:-106.840329,look:204.92,clear:14,
+    body:[wall,rect(.7,.7,-1.58,-16.24),rect(.7,.7,8.5,-16.24)],
+    frontage:{width:0,noParking:0,free:[[3.46,-16.5,6.6]],lights:[[3.46,3,-15,6,6,0,0,1,.7,.43]]} } satisfies Partial<Landmark>;
+  return { ...plan,build:()=>new THREE.Group(),late:{near:850,async load(){
+    return { ...plan,...(await import('./places/library')).library(wall) };
+  }} };
+}
+
 type Details = (o: THREE.Group, p: Parts, front: number) => void;
 function house(name:string, lat:number, lon:number, look:number, w:number, d:number, h:number, tint:number,
     style:keyof typeof STYLE, detail:Details, shop=false, pitch=0):Landmark {
@@ -228,7 +241,7 @@ function iceArena():Landmark {
   // The pavement lies this much below the middle of the lot.
   const w=45, d=88, F=-d/2, g=-1.12, tint=0x944437;
   return {
-    name:'Howelsen Ice Arena',lat:40.481162,lon:-106.831577,look:39,clear:14,spots:[[-15,-54,9],[0,-53,8],[15,-54,9]],body:[rect(w,d)],
+    name:'Howelsen Ice Arena',alias:'Howelson Ice Arena',lat:40.481162,lon:-106.831577,look:39,clear:14,spots:[[-15,-54,9],[0,-53,8],[15,-54,9]],body:[rect(w,d)],
     build(){
       const p:Parts=[], m=new Masonry(p), dark=0x25292b, hall:Hole={x:0,y:g+.04,w:11.4,h:4.05,deep:.3};
       const band=(x:number,y:number,id:number,level:number):Hole=>{
@@ -273,16 +286,20 @@ town.push(
     [37.3,24.3],[40.0,47.5],[34.6,51.1],[33.2,58.4],[11.9,58.4],[12.8,39.8],[1.4,39.3],[1.9,19.8],
     [-58.1,19.3],[-57.6,-17.9],
   ]] }),
-  atBase('grand', { name:'The Steamboat Grand', lat:40.458567, lon:-106.807009, clear:28, body:[[
+  atBase('grand', { name:'The Steamboat Grand', lat:40.458567, lon:-106.807009, clear:28,
+    // Level only the landing. The next row of terrain points carries the uphill drive.
+    frontage:{width:0,noParking:0,level:[1.5,-55.7,4.9,4.4],free:[[8,-57,8],[14,-64,8]],
+      lights:[[6.6,3.6,-55.1,7,7,0,0,1,.69,.4],[13.2,4,-62.6,6,8,0,0,1,.69,.4]]},
+    body:[[
     [10.7,-17.4],[-35.6,-58.8],[-80.1,-32.9],[-93.8,-56.0],[-87.0,-60.1],[-88.3,-62.8],[-86.5,-63.8],[-85.1,-68.7],
     [-80.1,-71.5],[-75.6,-70.1],[-42.4,-89.2],[-42.0,-92.4],[-38.3,-94.2],[-35.2,-93.3],[-33.3,-90.1],[-34.3,-87.4],
     // The mapped projection here is the porte-cochère over the driveway.
-    [-9.3,-65.1],[-7.0,-67.4],[3.5,-58.3],[9.8,-52.4],[20.7,-42.9],[18.5,-40.6],[33.5,-27.4],[33.5,-23.8],[41.6,-23.8],[44.4,-21.5],
+    [-9.3,-65.1],[18.5,-40.6],[33.5,-27.4],[33.5,-23.8],[41.6,-23.8],[44.4,-21.5],
     [44.4,-17.4],[41.6,-15.1],[41.2,18.0],[44.8,18.0],[44.4,27.6],[42.1,27.6],[41.6,46.7],[44.4,46.7],
     [44.4,55.7],[41.6,55.7],[41.6,75.7],[44.8,78.9],[44.4,83.0],[41.2,86.2],[35.7,85.7],[35.7,90.3],
     [21.6,105.3],[18.5,102.5],[13.0,108.5],[8.0,103.5],[3.9,108.0],[-4.3,99.8],[-0.2,95.7],[-3.8,92.6],
     [9.8,78.5],
-  ]] }),
+  ],...[-6.3,6.3].flatMap(u=>[-7,-17.2].map(v=>rect(1,1,4.6+.75*u-.661*v,-52.85+.661*u+.75*v)))] }),
   atBase('one', { name:'One Steamboat Place', lat:40.456702, lon:-106.804739, clear:28, body:[[
     [-3.0,-18.8],[-1.7,-26.5],[11.1,-27.0],[19.7,-21.5],[31.5,-19.3],[29.2,-6.5],[26.5,-6.1],[24.2,6.6],
     [17.0,5.3],[7.4,20.7],[-14.8,33.5],[-18.0,26.6],[-21.2,27.1],[-22.6,24.4],[-26.2,25.3],[-29.8,11.6],
@@ -855,11 +872,7 @@ town.push(
     marquee.material.emissive.setScalar(.72);
     o.add(sign('CHIEF PLAZA',5.79,.87,z-.83,7.23,0x896945),marquee);
   },true),
-  house('Bud Werner Memorial Library',40.488927,-106.840329,227.7,54,32,8.8,0x914733,'loft',(o,p,z)=>{
-    for(let i=-22;i<=22;i+=4)p.push(block(0xd4b990,.5,8.7,.84,i,4.31,z));
-    p.push(block(iron,56,.42,34,0,9),block(timber,18,.54,3,0,4.35,z-1.42));
-    o.add(sign('BUD WERNER MEMORIAL LIBRARY',16,1.05,z-2.96,4.4));
-  }),
+  library(),
 );
 
 // Rabbit Ears, on the motel side of Lincoln. Plain lettering on both faces.
@@ -1938,6 +1951,7 @@ town.push({
 // along the same curb to keep the entrance steps clear.
 town.push({
   name:'Lincoln Avenue bus stops',lat:40.486779,lon:-106.835722,look:38,
+  body:STOPS.flatMap(([x,z])=>[rect(3.56,1.42,x,z),rect(.1,.1,x+Math.sign(z)*2.28,z-Math.sign(z)*.51)]),
   build(){return new THREE.Group();},
   fit(o,land){
     if(o.children.length)return;
@@ -1987,6 +2001,16 @@ town.push({
     return made(lane,'paint');
   },
 });
+
+// Keep the ordinary school buildings and their walks. Only the roofs come on approach.
+function school(name:string,lat:number,lon:number,look:number,roof:'soda'|'high'):Landmark {
+  const plan={name,lat,lon,look};
+  return { ...plan,build:()=>new THREE.Group(),late:{near:850,async load(){
+    return { ...plan,build:(await import('./places/school-roofs'))[roof] };
+  }} };
+}
+town.push(school('Soda Creek Elementary School',40.491,-106.8295,318,'soda'),
+  school('Steamboat Springs High School',40.4856,-106.8231,1.65,'high'));
 
 // Everything else comes when the rider gets near.
 export default [...town,...later];

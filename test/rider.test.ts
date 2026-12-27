@@ -1,11 +1,37 @@
 import { PerspectiveCamera } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Rider } from '../src/rider';
+import { opening } from '../src/landing';
 import { WHEELS } from '../src/manner';
 import { WET } from '../src/shared/types';
 import type { World } from '../src/world';
 
 afterEach(() => { vi.unstubAllGlobals(); });
+
+it('chooses the same clear aisle before the parked cars are drawn, leaving room behind the bike', async ({ onTestFinished }) => {
+  vi.stubGlobal('document', { createElement: () => ({}) });
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  onTestFinished(() => { vi.unstubAllGlobals(); });
+  const { World } = await import('../src/world');
+  // Two cars end to end. The pin is in the gap, with the camera inside the second car.
+  const cars = new Float32Array([0, 0, -4, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0]);
+  const tile = { data: { lod: 0, cars, firm: 0, fixed: 0 }, walls: { get: () => [4, 16] }, posts: { get: () => [] } };
+  const w: World = Object.assign(Object.create(World.prototype), { region: { cc: 'us' }, around: () => [tile], tile: () => tile, canPark: () => true,
+    still: { get: () => [] }, bystanders: [], floor: () => ({ y: 0, deck: false }), land: () => 0, wet: () => false,
+    onPier: () => false, walkway: () => undefined, indoors: () => false, between: () => 0, parked: false });
+  const pin = { x: 0, z: 0, yaw: 0, look: 0 }, q = opening(w, pin), inCar = opening(w, { ...pin, z: 4 });
+  w.parked = true;
+  expect(opening(w, pin)).toEqual(q);
+  expect(opening(w, { ...pin, z: 4 })).toEqual(inCar);
+  for (const p of [q, inCar]) {
+    expect(p.look).toBe(0);
+    expect(Math.abs(p.x)).toBeGreaterThan(1.3);
+    expect(Math.abs(p.x)).toBeLessThan(2);
+    expect(w.push({ ...p, bike: p }, .42)).toBe(0);
+    expect(w.reach(p.x, p.z, p.x - .36, p.z + 3, .27)).toBe(1);
+  }
+  expect(opening(w, q)).toEqual(q);
+});
 
 it('rests tangent to a steep path in both directions', () => {
   const r: Rider = Object.create(Rider.prototype), stand = { y: 0, pitch: 0 };
@@ -119,6 +145,21 @@ it('rolls in, stops quietly, and can hop, turn or back out from rest', async () 
   ride(70, 1, 0, 0, false, true); expect(r.y).toBeCloseTo(-.5, 2);
   ride(120, 0, 1); ride(600); expect(r.surface).toBe('sand');
   r.put(4.99, 0, Math.PI / 2, w); ride(720, 0, 0, 1); expect(r.surface).toBe('sand');
+});
+
+it('slows the scooter on sand and in the shallows, where it can still turn or back out', async () => {
+  const { w, r, ride } = await beach();
+  r.scooter = true;
+  // Along the street and then on the sand beside it, with the throttle open.
+  const steady = (x: number, sprint = false) => { r.put(x, -48, Math.PI, w); ride(420, 1, 0, 0, sprint); return r.v * 2.237; };
+  const street = [steady(-200), steady(-200, true)], sand = [steady(-150), steady(-150, true)];
+  expect(r.surface).toBe('sand');
+  expect(street[0]).toBeGreaterThan(14); expect(sand[0]).toBeLessThan(street[0] * .6); expect(sand[1]).toBeLessThan(street[1] * .6);
+  expect(sand[0]).toBeGreaterThan(4); expect(sand[1]).toBeGreaterThan(sand[0]);
+  r.put(-17, 0, Math.PI / 2, w);
+  ride(1800); expect(r.x).toBeCloseTo(5, 1); expect(r.v).toBe(0); expect(r.splash).toBeGreaterThan(.4);
+  ride(120, 0, 1); ride(900); expect(r.surface).toBe('sand');
+  r.put(4.99, 0, Math.PI / 2, w); ride(900, 0, 0, 1); expect(r.surface).toBe('sand');
 });
 
 it('stops at a quay without sand and cannot wade through a pier', async () => {

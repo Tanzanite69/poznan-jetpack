@@ -16,7 +16,7 @@ export function placement(site: Site, origin: Origin, tx: number, ty: number) {
   const spot = ([x, z, r]: [number, number, number]): [number, number, number] => [east(x), south(z), r];
   const here: Site = {
     ...site, origin, clear: site.clear.map(spot), known: site.known.map(([x, z, ...rest]) => [east(x), south(z), ...rest]),
-    rails: site.rails.map(line), plain: site.plain?.map(line),
+    rails: site.rails.map(line), under: site.under?.map(line), plain: site.plain?.map(line),
     stadiums: site.stadiums?.map(m => ({ ...point(m), outline: line(m.outline) })),
     frontages: site.frontages?.map(m => ({ ...point(m), level: m.level && point(m.level), free: m.free?.map(spot),
       wall: m.wall && line(m.wall), unlit: m.unlit?.map(line), lights: m.lights?.map(([x, y, z, ...l]) => [east(x), y, south(z), ...l]) })),
@@ -56,6 +56,7 @@ export function placement(site: Site, origin: Origin, tx: number, ty: number) {
     move(d.cars, 7); move(d.lamps, 5); move(d.glows, 5); move(d.signals, 5); move(d.things, 6); move(d.floods, 10);
     move(d.solid, 2, 1); move(d.tall, 2, 1); move(d.strewn, 7); move(d.poles, 5); move(d.wires, 7); move(d.wires, 7, 2, 3);
     move(d.courts, 5, 1); move(d.courts, 5, 1, 2);
+    move(d.publicWays, 2, 1);
     for (const r of d.roads) {
       move(r.pts, 3);
       if (r.lanes) r.lanes.ends = r.lanes.ends.map((v, i) => v * k + (i % 2 ? dz : dx));

@@ -1,4 +1,4 @@
-import { clamp, standing } from '../shared/geo';
+import { clamp } from '../shared/geo';
 import { blocks } from '../shared/blocks';
 import type { Mesh } from '../shared/types';
 
@@ -25,8 +25,13 @@ export const ASPHALT = 0, SLABS = 1, GRASS = 2, DIRT = 3, PAINT = 4, GRAVEL = 5,
 /** Kinds within a kind, for the sixteenths between two of them. On a STREET the colour is no colour: green is half its width in eighths of a metre. A GUTTER lies along a kerb, v is how far away that is, and red says whether it is of concrete. */
 export const STREET = 1 / 16, GUTTER = 2 / 16, /** A street of concrete slabs. */ PANELS = 3 / 16, /** Loose stones, and a beach of them. */ PEBBLES = DIRT + 1 / 16, /** Grass that nobody mows, and grass that is mown for games. */ MEADOW = GRASS + 1 / 16, FIELD = GRASS + 2 / 16, STRAND = SAND + 1 / 16, /** Sand that the waves reach. The first pattern number says how many metres from the water it lies. */ WASHED = SAND + 4 / 16, /** Chips of bark. */ MULCH = DIRT + 2 / 16, /** The floor of a wood. */ FOREST = DIRT + 3 / 16, /** Concrete cast between boards. */ FORMED = PLAIN + 1 / 16, /** Cleared boards laid across a trail. */ PLANKS = PLAIN + 3 / 16, /** Bricks as American towns laid them on their streets: across, one row of broad ones and one of narrow ones in turn. */ COURSES = SETTS + 1 / 16;
 /** Concrete out of doors. What hangs measures its second pattern number down from its upper edge, what stands measures it up from the ground. And wire mesh. They are finer kinds of stone and of iron: there is room for such between two whole numbers. */
-export const CAST = 12.25, /** An upright wall with a patch of fresh paint. */ PATCHED = 12.3125, STAND = 12.375, /** The same, overgrown with ivy. */ GROWN = 12.5, MESH = 11.25;
+export const GRANITE = STONE + 1 / 16, CAST = 12.25, /** An upright wall with a patch of fresh paint. */ PATCHED = 12.3125, STAND = 12.375, /** The same, overgrown with ivy. */ GROWN = 12.5, MESH = 11.25;
 export const STRIP_LIGHT = PLAIN + 2 / 16;
+export const GIWA = SHINGLE + 1 / 16, EAVE = SHINGLE + 2 / 16, LATTICE = SHINGLE + 3 / 16, ASHLAR = SHINGLE + 4 / 16, BRICKS = SHINGLE + 5 / 16, SKYLIGHT = SHINGLE + 6 / 16;
+/** A gutter across the mouth of a side street. Only the water is visible. */
+export const CHANNEL = GUTTER + 4 / 16;
+/** Water along an exposed kerb where there is no separate gutter slab. */
+export const RILL = 4 / 16;
 /** Asphalt, paint or a concrete wall beneath a tunnel roof. */
 export const COVERED = 7 / 16;
 
@@ -168,6 +173,15 @@ const FLAT: Frame = { x: 0, z: 0, dx: 1, dz: 0 };
 export class Ground {
   readonly cell: number;
   /** Squares with water in them: what is left of each as flat shapes, none if it is all water. */ readonly dry = new Map<number, number[][]>();
+  /** Where the bank was cut back, even the pavement must stop at its edge. */ cuts?: Set<number>;
+  /** The horizontal pavement uses dry. Its upright edges need the same cuts as intervals. */
+  private banks?: Map<number, Set<ReturnType<typeof sides>>>;
+  cutBank(cell: number, planes: ReturnType<typeof sides>) {
+    const banks = this.banks ??= new Map();
+    if (!banks.has(cell)) banks.set(cell, new Set());
+    banks.get(cell)!.add(planes);
+    (this.cuts ??= new Set()).add(cell);
+  }
   constructor(readonly n: number, readonly size: number, readonly h: Float32Array) { this.cell = size / n; }
 
   /** Keep the outline after cutting away other paving, before splitting at every fold of the hills. */
@@ -213,13 +227,12 @@ export class Ground {
   bare(x: number, z: number) { const g = this.split?.[clamp(Math.floor(z / this.cell), 0, this.n - 1) * this.n + clamp(Math.floor(x / this.cell), 0, this.n - 1)] ? this.fine! : this; return gridHeight(g.h, g.n, x / g.cell, z / g.cell); }
   /** For foundations that cross the edge of the tile. */
   beyond?: (x: number, z: number) => number;
+  /** The same smoothed hills on either side of a tile edge, up to forty metres beyond it. */
+  around?: (x: number, z: number) => number;
   fill?: (x: number, z: number, y: number) => number;
   /** Paving left on the ground after carrying the street and its paint up a bank. */
   offBank?: (poly: number[], paint?: number) => number[][];
   height(x: number, z: number) { const y = this.bare(x, z); return this.fill ? y + this.fill(x, z, y) : y; }
-
-  /** How a car stands on its four wheels, heading (dx, dz): its height, its pitch and its lean. */
-  stand(x: number, z: number, dx: number, dz: number): [number, number, number] { return standing((a, b) => this.height(x + dx * a - dz * b, z + dz * a + dx * b)); }
 
   // Roads, paint and pavements all interpolate the same slopes. Wait until the heights are final.
   private slopes?: Float64Array;
@@ -272,6 +285,19 @@ export class Ground {
   keeps(e: { ax: number; az: number; bx: number; bz: number }) {
     const parts: [number, number][] = [];
     for (const k of this.kept) { const t = inside(e, k.planes, -0.12); if (t) parts.push(t); }
+    if (this.banks) {
+      const cell = (v: number) => Math.min(this.n - 1, Math.max(0, Math.floor(v / this.cell)));
+      const seen = new Set<ReturnType<typeof sides>>();
+      for (let j = cell(Math.min(e.az, e.bz)); j <= cell(Math.max(e.az, e.bz)); j++)
+        for (let i = cell(Math.min(e.ax, e.bx)); i <= cell(Math.max(e.ax, e.bx)); i++) {
+          const cuts = this.banks.get(j * this.n + i);
+          if (cuts) for (const planes of cuts) if (!seen.has(planes)) {
+            seen.add(planes);
+            const t = inside(e, planes, 0);
+            if (t) parts.push(t);
+          }
+        }
+    }
     return parts;
   }
   private gradients() {
@@ -323,8 +349,9 @@ export class Ground {
         if (z0 < j * cell) box = cut(box, 0, 1, -j * cell);
         if (box.length > 4 && z1 > (j + 1) * cell) box = cut(box, 0, -1, (j + 1) * cell);
         if (box.length < 6) continue;
+        const clip = ashore || (kind !== LAND && this.cuts?.has(j * n + i));
         if (this.split?.[j * n + i]) {
-          const parts = ashore && dry.get(j * n + i);
+          const parts = clip && dry.get(j * n + i);
           if (parts) for (const part of parts) this.fine!.drape(out, within(box, part), rgb, kind, lift, f);
           else this.fine!.drape(out, box, rgb, kind, lift, f);
           continue;
@@ -337,7 +364,7 @@ export class Ground {
           side = Math.sign(c - (box[0] + box[1]));
           for (let k = 2; k < box.length; k += 2) if (Math.sign(c - (box[k] + box[k + 1])) !== side) { side = 0; break; }
         }
-        const parts = ashore ? dry.get(j * n + i) : undefined;
+        const parts = clip ? dry.get(j * n + i) : undefined;
         for (let s = side || 1; s >= (side || -1); s -= 2) {
           const whole = side ? box : cut(box, -s, -s, s * c);
           if (whole.length < 6) continue;

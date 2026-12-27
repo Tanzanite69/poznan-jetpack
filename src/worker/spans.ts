@@ -310,6 +310,19 @@ export function buildSpans(ways: Span[], site: Site): Spans {
     }
     const across: [number, number][] = [];
     for (let i = 0; i < n; i++) { if (w.lay) { across.push([w.lay.nx[i], w.lay.nz[i]]); continue; } const a = Math.max(0, i - 1), c = Math.min(n - 1, i + 1), dx = x[c] - x[a], dz = z[c] - z[a], l = Math.hypot(dx, dz) || 1; across.push([-dz / l, dx / l]); }
+    // A turning lane can bend exactly at the bridge joint. Give its bank the
+    // same end face as the deck or the walk will poke through the outside bend.
+    if (w.frontage && w.transverse && w.rank && !w.lay) for (const i of [0, n - 1]) {
+      for (const b of near_(x[i], z[i], x[i], z[i])) {
+        const o = local[b.way].w;
+        if (o.bank || !o.frontage || !!o.oneway !== !!w.oneway || o.rank !== w.rank || half !== b.half) continue;
+        const d = b.ax === x[i] && b.az === z[i] ? -1 : b.bx === x[i] && b.bz === z[i] ? 1 : 0;
+        const s = i ? -d : d;
+        if (s * (b.dx * across[i][1] - b.dz * across[i][0]) < .9 || Math.abs(y[i] - (d > 0 ? b.yb : b.ya)) > .05) continue;
+        across[i] = [-s * b.dz, s * b.dx];
+        break;
+      }
+    }
     // Turn the first cross section of an approach to the exact edge of its deck.
     let skew = 0;
     if (w.bank && w.rank && !w.lay && !w.crossing) for (const b of near_(x[0], z[0], x[0], z[0])) {
@@ -530,7 +543,7 @@ export function buildSpans(ways: Span[], site: Site): Spans {
     const b = bits[i];
     for (let j = 0; j <= b.len; j++) mask.disc(b.ax + b.dx * j, b.az + b.dz * j, b.half + 1.6, ROAD);
   }
-  out.posts.push(...buildFrames({ tx, ty, k, size, near, deck, below, decks }));
+  out.posts.push(...buildFrames({ tx, ty, k, size, near, deck, below, wet, decks }));
   // The street below a raised approach still carries its traffic and furniture.
   // Place both on the new surface, leaving the freeway and its ramps alone.
   const ground = ways.find((w) => w.approaches)?.crossing?.g;
@@ -623,14 +636,17 @@ export function buildSpans(ways: Span[], site: Site): Spans {
     const at = (t: number): [number, number, number] => [mix(e.ax, e.bx, t), mix(e.az, e.bz, t), mix(b.ya, b.yb, t)];
     // At a skew crossing the side street cuts the two sides of a strip at
     // different stations. Cut the entire strip once, from the road side.
-    const join: [number, number][] = w.crossing ? w.rank && !w.transverse ? [[0, 1]] : [] : free.reduce(minus, bare);
+    // A short walk across the bank still has to meet a turning lane that flares away from it.
+    const walk = w.crossing && w.transverse && !w.rank;
+    const join: [number, number][] = !w.crossing || walk ? free.reduce(minus, bare) : w.rank && !w.transverse ? [[0, 1]] : [];
     for (const [t0, t1] of join) {
       if ((t1 - t0) * len < 0.1) continue;
       const [ax, az, ay] = at(t0), [bx, bz, by] = at(t1), mx = (ax + bx) / 2, mz = (az + bz) / 2;
       // As wide as the gap is here.
       let far = WIDE + 0.3, dull = look.guide;
       for (const o of others) { if (Math.abs(o.dx * b.dx + o.dz * b.dz) < 0.8) continue; const d = ((o.ax - mx) * -o.dz + (o.az - mz) * o.dx), on = (mx - o.ax) * o.dx + (mz - o.az) * o.dz, g = Math.abs(d) - mix(o.ha, o.hb, clamp(on / o.len, 0, 1)); if (on > -3 && on < o.len + 3 && g > -0.3 && g < Math.min(far, joins(b, o) + 0.3) && ((o.ax + o.dx * on - mx) * e.nx + (o.az + o.dz * on - mz) * e.nz) > 0) { far = Math.max(0, g); dull ||= looks[o.way].guide; } }
-      far = (far > WIDE ? JOIN : far) + (w.crossing ? 0.45 : 0.06);
+      // Cover the full gap at the splayed end of the walk. The adjoining decks cut off the excess below.
+      far = walk ? WIDE : (far > WIDE ? JOIN : far) + (w.crossing ? .45 : .06);
       const band = turned([ax, az, bx, bz, bx + e.nx * far, bz + e.nz * far, ax + e.nx * far, az + e.nz * far]);
       let rest = [band];
       for (const o of others) if (rest.length) rest = rest.flatMap((q) => without(q, o.poly, o.planes));
@@ -638,14 +654,28 @@ export function buildSpans(ways: Span[], site: Site): Spans {
       if (!rest.length) continue;
       // From the height of this deck to that of the other.
       const y = (x: number, z: number) => { const own = yOf(b, x, z), off = (x - e.ax) * e.nx + (z - e.az) * e.nz; if (off < 0.06) return own; const o = others.find((q) => holds(q.planes, x, z, 0.08)); return o ? yOf(o, x, z) : own; };
+      // The walk and the infill beside a turn on the same landing are one slab.
+      const foot = walk ? b : w.frontage && others.find(o => !local[o.way].w.rank && local[o.way].w.frontage && beyond(e, o) > 0);
+      const slab = foot && looks[foot.way], up = w.crossing || slab ? .08 : .1;
+      // Keep the landing square to the walk out to the corner of the
+      // turning lane. Beyond that corner the wedge belongs to the street.
+      const turn = walk && others.find(o => !local[o.way].w.bank && local[o.way].w.oneway && looks[o.way].kind === STREET && beyond(e, o) > 0 && Math.abs(o.dx * b.dx + o.dz * b.dz) > .8);
       for (const q of rest) {
-        sheet(deck, q, b, w.crossing ? 0.08 : 0.1, 1, dull || poured ? PALE : w.rank ? LIGHT : 0xb3aea3, dull || poured ? CAST : PLAIN, y);
+        let top = q;
+        if (turn) {
+          const off = (i: number) => turn.poly[i] * e.nx + turn.poly[i + 1] * e.nz;
+          const d = Math.max(Math.min(off(0), off(6)), Math.min(off(2), off(4))), road = cut(q, e.nx, e.nz, -d);
+          if (road.length >= 6) {
+            sheet(deck, road, turn, up, 1, looks[turn.way].top, STREET, y);
+            top = cut(q, -e.nx, -e.nz, d);
+          }
+        }
+        if (top.length >= 6) sheet(deck, top, b, up, 1, slab ? slab.top : dull || poured ? PALE : w.rank ? LIGHT : 0xb3aea3, slab ? slab.kind : dull || poured ? CAST : PLAIN, y);
         if (!(b.float && b.float < 5)) sheet(deck, q, b, -look.slab, -1, SHADE, CAST, y);
         // Close the exposed edges of the walk where it reaches past a bank.
-        if (site.ground.fine && w.rank && w.rank < 6) for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) {
+        if (site.ground.fine && (w.rank || walk) && w.rank < 6) for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) {
           const x = q[j], z = q[j + 1], X = q[i], Z = q[i + 1], a = y(x, z), c = y(X, Z);
           if (Math.hypot(X - x, Z - z) < 0.01 || ((x + X) / 2 - ax) * e.nx + ((z + Z) / 2 - az) * e.nz < 0.02) continue;
-          const up = w.crossing ? 0.08 : 0.1;
           wall(deck, x, z, a - look.slab, a + up, X, Z, c - look.slab, c + up, Z - z, x - X, b.s, CONCRETE, CAST);
         }
       }
@@ -722,6 +752,13 @@ export function buildSpans(ways: Span[], site: Site): Spans {
         hash(Math.round((ax + bx) / (2 * k)), Math.round((az + bz) / (2 * k))) < .12;
       wall(deck, ax, az, fa, ay - h, bx, bz, fb, by - h, nx, nz, u, look.side, paint ? PATCHED : STAND, from);
     } else wall(deck, ax, az, fa, ay + ka, bx, bz, fb, by + kb, nx, nz, u, look.side, look.body);
+    // At an open underpass the end of a retaining wall is visible from both sides.
+    if (bank && solid && w.transverse && Math.max(ay - fa, by - fb) > 2) {
+      const x = nx * .48, z = nz * .48;
+      wall(deck, ax - x, az - z, fa, ay - .1, bx - x, bz - z, fb, by - .1, -nx, -nz, u, CONCRETE, STAND);
+      if (b.id === local[b.way].from) wall(deck, ax, az, fa, ay, ax - x, az - z, fa, ay, -b.dx, -b.dz, 0, CONCRETE, STAND);
+      if (b.id === local[b.way].to - 1) wall(deck, bx, bz, fb, by, bx - x, bz - z, fb, by, b.dx, b.dz, 0, CONCRETE, STAND);
+    }
     if (b.float) hull(b, ax, az, bx, bz, nx, nz, u, Math.min(ay, by) - look.thick);
     rims.push({ ax, az, ay, bx, bz, by, nx, nz, bank, s: u, rank: w.rank, way: b.way, side, tall: low });
     if (w.footbridge) {
@@ -868,7 +905,7 @@ export function buildSpans(ways: Span[], site: Site): Spans {
   /** Piers below a way and whatever lies beside it. They stand beside the streets below, not in them. */
   function carry(way: number) {
     const { w, from, to } = local[way], look = looks[way], apart = look.steel ? 16 : look.guide ? 36 : w.rank ? 32 : 20;
-    if (w.bank || w.tram || to === from) return;
+    if (w.bank || w.tram || w.clear || to === from) return;
     const all = bits[to - 1], end = all.s + all.len;
     for (let next = Math.min(apart / 2, end / 2), tries = 0, i = from; next < end; ) {
       while (i < to - 1 && bits[i].s + bits[i].len < next) i++;

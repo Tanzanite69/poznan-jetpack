@@ -13,7 +13,7 @@ const icon = (name: string) => { const s = document.createElementNS(SVG, 'svg'),
 const swap = (id: string, name: string) => $(id).querySelector('use')!.setAttribute('href', `#i-${name}`);
 /** The little picture that goes with a kind of place. */
 export const symbol = (k: Kind | ''): SVGElement | null => (k ? icon(ICONS[k]) : null);
-const SKIES: Record<string, string> = { 'October afternoon': 'sun', 'Wet night': 'moon', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
+const SKIES: Record<string, string> = { 'October afternoon': 'sun', 'Wet night': 'moon', 'Rainy afternoon': 'rain', 'Rainy night': 'rain', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
 
 export interface Actions {
   at(): MapRide | null;
@@ -24,10 +24,11 @@ export interface Actions {
   /** Shows or hides the name tags, and says which it is now. */ names(): boolean;
   /** Changes between the view from behind and the one from the saddle; true for the first. */ view(): boolean;
   /** On with the jetpack, or down again. */ pack(): void;
+  /** From the bicycle to the scooter, or back. */ trade(): void;
 }
 
 /** The pictures are the ones on the buttons. On a keyboard the key itself takes their place. */
-function lessons(skiing: boolean) {
+function lessons(skiing: boolean, scooter: boolean) {
   $('lessons').querySelectorAll('section').forEach(s => s.remove());
   const group = (title: string, rows: [string, string][]) => {
     const section = el('section'), list = el('ul');
@@ -47,17 +48,22 @@ function lessons(skiing: boolean) {
     ['search', 'Find a street or place by name'],
     phone ? ['pin', 'Tap Landmarks to visit a sight'] : ['L', 'Visit a landmark'],
     phone ? ['down', 'Tap the city name to switch cities'] : ['C', 'Search all cities'],
-    phone ? ['more', 'Tap Time of day in the menu'] : ['T', 'Switch between day and night'],
+    phone ? ['more', 'Tap Time and weather in the menu'] : ['T', 'Change the time of day and the weather'],
   ]);
   if (skiing) group('On skis', phone ? [
     ['hold', 'Hold to glide'], ['slide', 'Slide left or right to carve'], ['brake', 'Slide down to brake'], ['fast', 'Slide up to tuck'], ['Jump', 'Tap Jump'], ['pack', 'Double-tap to fly uphill'],
   ] : [
     ['W', 'Glide or push on the flat'], ['A D', 'Carve left or right'], ['S', 'Brake, hold to stop'], ['Shift', 'Tuck'], ['Space', 'Jump'], ['J', 'Fly uphill'],
   ]);
-  else group('On the bike', phone ? [
-    ['hold', 'Hold anywhere to pedal'], ['slide', 'Slide left or right to steer'], ['brake', 'Slide down to brake'], ['pack', 'Double-tap to fly'],
+  else if (scooter) group('On the scooter', phone ? [
+    ['hold', 'Hold anywhere to kick off and ride'], ['slide', 'Slide left or right to steer'], ['brake', 'Slide down to brake'], ['bike', 'Tap Bike in the menu to switch back'], ['pack', 'Double-tap to fly'],
   ] : [
-    ['W', 'Pedal'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Sprint'], ['Space', 'Hop'], ['J', 'Take off'],
+    ['W', 'Kick off and ride'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Go past the speed limit'], ['Space', 'Hop'], ['K', 'Back to the bike'], ['J', 'Take off'],
+  ]);
+  else group('On the bike', phone ? [
+    ['hold', 'Hold anywhere to pedal'], ['slide', 'Slide left or right to steer'], ['brake', 'Slide down to brake'], ['scooter', 'Tap Scooter in the menu to switch'], ['pack', 'Double-tap to fly'],
+  ] : [
+    ['W', 'Pedal'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Sprint'], ['Space', 'Hop'], ['K', 'Ride a scooter'], ['J', 'Take off'],
   ]);
   group('With the jetpack', phone ? [
     ['hold', 'Hold anywhere to fly forward'], ['slide', 'Slide left or right to steer'], ['Up', 'Hold Up to climb'],
@@ -91,7 +97,7 @@ export class Ui {
     $('help').onmousedown = (e) => e.preventDefault();
     $('help').onclick = () => {
       if (this.busy) return;
-      lessons(this.onSkis);
+      lessons(this.onSkis, this.onScooter);
       act.opened(true); how.showModal(); $('lessons').scrollTop = 0;
     };
     $('howclose').onclick = () => how.close();
@@ -118,6 +124,7 @@ export class Ui {
     $('names').onclick = $('tags').onclick = () => { const on = act.names(); this.names(on); this.say(on ? 'Labels are on' : 'Labels are off'); };
     $('seat').onclick = () => this.view(act.view());
     $('pack').onclick = () => act.pack();
+    $('trade').onclick = () => act.trade();
     $('again').onclick = () => act.again();
     $('share').onclick = () => {
       const url = act.share();
@@ -309,18 +316,28 @@ export class Ui {
   }
   riding(on: boolean) { if (!on) { this.big?.close(true); this.how.close(); } else $('note').classList.remove('on'); document.body.classList.toggle('riding', on); }
   names(on: boolean) { $('names').setAttribute('aria-pressed', String(on)); $('tags').setAttribute('aria-checked', String(on)); }
-  private onSkis = false;
+  private onSkis = false; private onScooter = false;
+  /** Some keys have other names on skis and on the scooter. */
+  private words() {
+    for (const e of document.querySelectorAll<HTMLElement>('[data-ski], [data-kick]')) {
+      e.dataset.bike ??= e.lastChild!.textContent!;
+      e.lastChild!.textContent = (this.onSkis && e.dataset.ski) || (this.onScooter && e.dataset.kick) || e.dataset.bike;
+    }
+  }
+  /** The button shows what it changes to. */
+  scooter(on: boolean, outside: boolean) {
+    this.onScooter = on; this.words(); swap('trade', on ? 'bike' : 'scooter');
+    $('trade').dataset.tip = on ? 'Bike' : 'Scooter'; $('trade').setAttribute('aria-label', on ? 'Ride the bike' : 'Ride a scooter');
+    this.view(outside);
+  }
   skiing(on: boolean, outside: boolean) {
     if (on === this.onSkis) return;
     this.onSkis = on; document.body.classList.toggle('skiing', on);
-    for (const e of document.querySelectorAll<HTMLElement>('[data-ski]')) {
-      e.dataset.bike ??= e.lastChild!.textContent!;
-      e.lastChild!.textContent = on ? e.dataset.ski! : e.dataset.bike;
-    }
+    this.words();
     $('view').setAttribute('aria-label', on ? 'Skiing down the mountain' : 'The city from the saddle of a bike');
     this.view(outside); this.keys(true);
   }
-  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : 'bike' : 'eye'); $('seat').setAttribute('aria-label', outside ? 'View: from behind' : this.onSkis ? 'View: on skis' : 'View: from the saddle'); }
+  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : this.onScooter ? 'scooter' : 'bike' : 'eye'); $('seat').setAttribute('aria-label', outside ? 'View: from behind' : this.onSkis ? 'View: on skis' : this.onScooter ? 'View: on the scooter' : 'View: from the saddle'); }
   /** With the jetpack on, keys and buttons mean something else. */
   flying(on: boolean) {
     document.body.classList.toggle('aloft', on); $('pack').setAttribute('aria-pressed', String(on)); $('pack').setAttribute('aria-label', on ? 'Land' : 'Jetpack'); $('pack').dataset.tip = on ? 'Land' : 'Jetpack';

@@ -17,10 +17,13 @@ export interface Raw {
   /** Shared ground outline of a measured podium and the storeys on it. */ podium?: number[];
   /** Number of storeys, 0 if nobody knows. */ floors: number;
   given: string; hidden: boolean; use: Use; hotel?: boolean; storage?: boolean; mat: string; shape: string; tile: string;
+  roofMaterial?: string; name?: string;
+  /** Street-tile hints for recognition only, not surveyed heights or finishes. */
+  hints?: Pick<Raw, 'shape' | 'tile' | 'mat' | 'floors' | 'use' | 'faith' | 'span'>;
   /** Shared by an outline and all its parts. */ group?: string; book?: Page;
   /** May be a connector. Even a positive level gives no clearance in metres. */ span?: boolean;
   /** Public buildings with classroom or hall windows, even at cottage size. */
-  civic?: 'school' | 'hall';
+  civic?: 'school' | 'fire' | 'public' | 'hall';
   /** Christian, muslim and so on for a house of prayer. */ faith: string;
 }
 
@@ -38,9 +41,12 @@ const USES: Record<string, Use> = {
 /** What is never large. An outline of more than 500 square metres that claims to be one of these is a mistake in the map. */
 const TINY = new Set(['cabin', 'hut', 'toilets', 'guardhouse', 'kiosk', 'static_caravan']);
 const KINDS: Record<string, Use> = { residential: 'flats', commercial: 'office', industrial: 'works', outbuilding: 'small', agricultural: 'works', education: 'public', medical: 'public', civic: 'public', religious: 'public', entertainment: 'public', transportation: 'public' };
-function civic(cls: unknown): Raw['civic'] {
+export function civic(cls: unknown): Raw['civic'] {
   if (cls === 'school' || cls === 'kindergarten') return 'school';
-  if (cls === 'library' || cls === 'fire_station' || cls === 'clinic' || cls === 'church' || cls === 'chapel') return 'hall';
+  if (cls === 'fire_station') return 'fire';
+  if (cls === 'police' || cls === 'police_station' || cls === 'prison' || cls === 'jail' || cls === 'courthouse' ||
+      cls === 'townhall' || cls === 'town_hall' || cls === 'hospital' || cls === 'library') return 'public';
+  if (cls === 'clinic' || cls === 'church' || cls === 'chapel') return 'hall';
 }
 const FAITH: Record<string, string> = { church: 'christian', cathedral: 'christian', chapel: 'christian', monastery: 'christian', presbytery: '', mosque: 'muslim', temple: 'buddhist', shrine: 'shinto', synagogue: 'jewish' };
 export const useOf = (cls: string, sub: string): Use => USES[cls] ?? (cls ? 'public' : (KINDS[sub] ?? ''));
@@ -52,14 +58,27 @@ export const box = (r: number[]) => {
 };
 
 /** Buildings from the street map. It knows outlines, some heights and some colours. */
-export function fromStreets(layer: VectorTileLayer | undefined, size: number): Raw[] {
+export function fromStreets(layer: VectorTileLayer | undefined, size: number, korean = false): Raw[] {
   const out: Raw[] = [];
   if (layer) for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i), q = f.properties, high = Number(q.render_height ?? 5), lo = Number(q.render_min_height ?? 0);
     if (f.type !== 3 || (lo && high <= lo)) continue;
     // Five metres is what this map says when it does not know. One entry holds hundreds of houses that happen to have the same height and colour.
-    const kind = q.building ?? q.class, hall = civic(kind), span = kind === 'bridge' || (!kind && (lo > 0 || Number(q.layer) > 0 || (q.layer === undefined && high === 5)));
-    for (const rings of polygons(f.loadGeometry(), size / layer.extent)) out.push({ rings, ...box(rings[0]), street: address(q), lo, hi: high === 5 && !lo ? 0 : high, floors: 0, given: String(q.colour ?? ''), hidden: !!q.hide_3d, use: hall ? 'public' : '', civic: hall, mat: '', shape: '', tile: '', faith: '', span });
+    const kind = q.building ?? q.class, hall = civic(q.amenity) ?? civic(kind) ?? civic(q.class), span = kind === 'bridge' || (!kind && (lo > 0 || Number(q.layer) > 0 || (q.layer === undefined && high === 5)));
+    for (const rings of polygons(f.loadGeometry(), size / layer.extent)) {
+      const o: Raw = { rings, ...box(rings[0]), street: address(q), lo, hi: high === 5 && !lo ? 0 : high, floors: 0, given: String(q.colour ?? ''), hidden: !!q.hide_3d, use: hall ? 'public' : '', civic: hall, mat: '', shape: '', tile: '', faith: '', span };
+      if (korean) {
+        o.name = text(q.name); o.roofMaterial = text(q.roof_material ?? q['roof:material']);
+        o.hints = {
+          shape: text(q.roof_shape ?? q['roof:shape']), tile: text(q.roof_color ?? q['roof:colour']),
+          mat: text(q.facade_material ?? q['building:material']), floors: number(q.num_floors ?? q['building:levels']),
+          use: USES[text(kind)] ?? '', faith: FAITH[text(kind)] ?? '',
+          // An unknown height alone doesn't make a house a connector here.
+          span: kind === 'bridge' || lo > 0 || Number(q.layer) > 0,
+        };
+      }
+      out.push(o);
+    }
   }
   return out;
 }
@@ -82,7 +101,7 @@ export function fromOverture(tile: VectorTile, size: number): Raw[] {
     const floors = clamp(Math.round(number(q.num_floors)), 0, 160), min = number(q.min_height), first = min ? 0 : number(q.min_floor), lo = min || first * 3.3, hi = clamp(number(q.height), 0, 830);
     if (lo && (hi || floors * 3.3) && (hi || floors * 3.3) <= lo) continue;
     const span = q.class === 'bridge' || (layer === whole && !kind && !floors && (number(q.level) > 0 || lo > 0));
-    for (const rings of polygons(f.loadGeometry(), size / layer.extent)) if (!TINY.has(text(q.class)) || Math.abs(areaOf(rings[0])) < 500) out.push({ rings, ...box(rings[0]), street: address(q) ?? parent?.street, lo, hi, first, floors, given: text(q.facade_color), group: id || undefined, hidden: layer === whole && split.has(id), use: kind, civic: hall, hotel, mat: text(q.facade_material), shape: text(q.roof_shape), tile: text(q.roof_color), faith: FAITH[text(q.class)] ?? '', span });
+    for (const rings of polygons(f.loadGeometry(), size / layer.extent)) if (!TINY.has(text(q.class)) || Math.abs(areaOf(rings[0])) < 500) out.push({ rings, ...box(rings[0]), street: address(q) ?? parent?.street, lo, hi, first, floors, given: text(q.facade_color), group: id || undefined, hidden: layer === whole && split.has(id), use: kind, civic: hall, hotel, mat: text(q.facade_material), shape: text(q.roof_shape), tile: text(q.roof_color), roofMaterial: text(q.roof_material), name: text(q.name ?? q.names_primary ?? q['names.primary'] ?? q.names), faith: FAITH[text(q.class)] ?? '', span });
   }
   return out;
 }

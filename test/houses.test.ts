@@ -195,6 +195,42 @@ describe('what a building is', () => {
     expect(late(52.37, 4.89)).toBeLessThan(0.1);
     expect(late(51.92, 4.48)).toBeGreaterThan(0.3);
   });
+  it('recognises an unclassified jail but leaves the house across the courtyard alone', () => {
+    const town = regionFor(40.49, -106.84, 'us'), wing = raw(100, 100, 40, { hi: 8,
+      rings: [[100,100,140,100,140,140,130,140,130,125,120,125,120,140,110,140,110,125,100,125], box(105,105,10)] });
+    const houses = readHouses([wing, raw(150, 100, 10, { use: 'house' })], 1800, town, 7, () => false, true,
+      [{ x: 110, z: 110, cls: 'school', sub: '' }, { x: 130, z: 110, cls: 'prison', sub: '' }]);
+    expect(houses[0]).toMatchObject({ civic: 'public', use: 'public' });
+    expect(houses[0].lodge).toBeFalsy();
+    expect(houses[1].civic).toBeUndefined();
+  });
+  it('keeps a connected walk ahead of the drop-off, and both ahead of a parking aisle', () => {
+    const region = regionFor(47.61, -122.33, 'us'), size = 4096;
+    const paths = [
+      { p: [98, 90, 98, 130], rank: 1, service: 'parking_aisle' },
+      { p: [90, 135, 130, 135], rank: 1, service: 'driveway' },
+      { p: [120, 109, 132, 109], rank: 0 },
+    ] as import('../src/worker/ways').Way[];
+    const door = (n: number) => {
+      const houses = readHouses([raw(100, 100, 20, { civic: 'school' })], size, region, 7, () => false, true, [], undefined, paths.slice(0, n));
+      return buildHouses(houses, new Ground(8, size, new Float32Array(81)), new Mask(size), new Surf(true), new Surf(), region, true).entrances[0];
+    };
+    expect(door(3)[0]).toBe(120);
+    expect(door(2)[1]).toBe(120);
+    expect(door(1)[0]).toBe(100);
+  });
+  it('reserves engine lanes all the way to the curb and leaves room for the office', () => {
+    const region = regionFor(42.33, -83.05, 'us'), size = 4096;
+    const ways = [
+      { p: [90, 139, 135, 139], rank: 1, half: 2.3, service: 'parking_aisle' },
+      { p: [102.5, 120, 102.5, 138], rank: 0, half: .8 },
+    ] as import('../src/worker/ways').Way[];
+    const houses = readHouses([raw(100, 100, 20, { civic: 'fire', hi: 3.5 })], size, region, 7, () => false, true, [], undefined, ways);
+    const { drives, entrances } = buildHouses(houses, new Ground(8, size, new Float32Array(81)), new Mask(size), new Surf(true), new Surf(), region, true);
+    expect(drives).toHaveLength(3);
+    expect(entrances.filter(([, z, , end]) => z === 120 && end > 136)).toHaveLength(3);
+    expect(entrances).toContainEqual([102.5, 120, 102.5, 123]);
+  });
   it('only infers an outdoor field where the centre is open', () => {
     const ring = box(0, 0, 180, 150), field = box(32, 47, 116, 56);
     const arena = { ring, kind: 'stadium', tag: '' }, roof = raw(0, 0, 180, { rings: [ring], hidden: true });
