@@ -3,7 +3,7 @@ import { latOf, lonOf, TILES } from '../src/shared/geo';
 import { WARES } from '../src/shared/locals';
 import { emblemsOf, readBook } from '../src/worker/book';
 import { regionFor } from '../src/shared/region';
-import { BANDS, BRICK, buildHouses, DECKS, GLASS, HOME, houseStreets, MODERN, PLASTER, readHouses, SHED } from '../src/worker/buildings';
+import { BANDS, BRICK, buildHouses, DECKS, GLASS, HOME, houseStreets, MODERN, PLASTER, readHouses, SHED, storageRows } from '../src/worker/buildings';
 import { fromOverture, neighbours, type Raw, useOf } from '../src/worker/facts';
 import { grandOf } from '../src/worker/grand';
 import { directory, find, tileId } from '../src/worker/overture';
@@ -39,6 +39,14 @@ describe('the file with all buildings', () => {
 
 describe('what a building is', () => {
   const layer = (list: object[]) => ({ extent: 4096, length: list.length, feature: (i: number) => ({ type: 3, properties: list[i], loadGeometry: () => [[[100, 100], [200, 100], [200, 200], [100, 200], [100, 100]].map(([x, y]) => ({ x, y }))] }) });
+  it('needs three parallel rows on hard ground and never converts a house', () => {
+    const rows = [20, 35, 50, 65].map(z => raw(10, z, 55, { z1: z + 8, rings: [box(10, z, 55, 8)] }));
+    rows[3].use = 'house';
+    storageRows(rows, (_, z) => z > 30);
+    expect(rows.some(o => o.storage)).toBe(false);
+    storageRows(rows, () => true);
+    expect(rows.map(o => o.use)).toEqual(['works', 'works', 'works', 'house']);
+  });
   it('knows its use from its class, and otherwise from the wider kind', () => {
     expect([useOf('parking', ''), useOf('', 'residential'), useOf('library', 'education'), useOf('', '')]).toEqual(['parking', 'flats', 'public', '']);
   });
@@ -76,6 +84,17 @@ describe('what a building is', () => {
     expect(house.front?.path?.d).toBeGreaterThan(0);
     const i = fits.findIndex((v, i) => i % 13 === 10 && v >= 0);
     expect(fits[i - 4]).toBeCloseTo(house.ref + 3.3);
+  });
+  it('starts the path at a supported step when a full flight would end in midair', () => {
+    const region = { ...regionFor(47.63, -122.36, 'us'), porch: 0 }, g = new Ground(1, 100, new Float32Array(4));
+    g.fill = x => (x - 40) / 2;
+    const [house] = readHouses([raw(40, 40, 9, { use: 'house', hi: 6.6, shape: 'flat' })], 100, region, 7, () => false, true);
+    const face = houseStreets([{ name: 'Oak', p: [27, 0, 27, 100] }], []), fits: number[] = [];
+    buildHouses([house], g, new Mask(100), new Surf(true), new Surf(), region, true, x => x < 31, [], undefined, fits, (x, z) => g.height(x, z) + .035, x => x < 34, face);
+    const f = house.front!, i = fits.findIndex((v, i) => i % 13 === 10 && v >= 0);
+    expect(f.path?.d).toBeGreaterThan(0);
+    expect(f.out).toBeGreaterThan(0);
+    expect(fits[i - 4] - g.height(f.x + f.nx * f.out, f.z + f.nz * f.out)).toBeLessThan(.5);
   });
   it('puts the mapped trade behind a painted sign even when its name suggests something else', () => {
     const size = 1024, g = new Ground(1, size, new Float32Array(4)), mask = new Mask(size);
@@ -175,6 +194,42 @@ describe('what a building is', () => {
     const late = (lat: number, lon: number) => readHouses(block, 1800, regionFor(lat, lon, 'nl'), 7, () => false, true).filter((o) => [GLASS, BANDS, MODERN].includes(o.style)).length / 400;
     expect(late(52.37, 4.89)).toBeLessThan(0.1);
     expect(late(51.92, 4.48)).toBeGreaterThan(0.3);
+  });
+  it('recognises an unclassified jail but leaves the house across the courtyard alone', () => {
+    const town = regionFor(40.49, -106.84, 'us'), wing = raw(100, 100, 40, { hi: 8,
+      rings: [[100,100,140,100,140,140,130,140,130,125,120,125,120,140,110,140,110,125,100,125], box(105,105,10)] });
+    const houses = readHouses([wing, raw(150, 100, 10, { use: 'house' })], 1800, town, 7, () => false, true,
+      [{ x: 110, z: 110, cls: 'school', sub: '' }, { x: 130, z: 110, cls: 'prison', sub: '' }]);
+    expect(houses[0]).toMatchObject({ civic: 'public', use: 'public' });
+    expect(houses[0].lodge).toBeFalsy();
+    expect(houses[1].civic).toBeUndefined();
+  });
+  it('keeps a connected walk ahead of the drop-off, and both ahead of a parking aisle', () => {
+    const region = regionFor(47.61, -122.33, 'us'), size = 4096;
+    const paths = [
+      { p: [98, 90, 98, 130], rank: 1, service: 'parking_aisle' },
+      { p: [90, 135, 130, 135], rank: 1, service: 'driveway' },
+      { p: [120, 109, 132, 109], rank: 0 },
+    ] as import('../src/worker/ways').Way[];
+    const door = (n: number) => {
+      const houses = readHouses([raw(100, 100, 20, { civic: 'school' })], size, region, 7, () => false, true, [], undefined, paths.slice(0, n));
+      return buildHouses(houses, new Ground(8, size, new Float32Array(81)), new Mask(size), new Surf(true), new Surf(), region, true).entrances[0];
+    };
+    expect(door(3)[0]).toBe(120);
+    expect(door(2)[1]).toBe(120);
+    expect(door(1)[0]).toBe(100);
+  });
+  it('reserves engine lanes all the way to the curb and leaves room for the office', () => {
+    const region = regionFor(42.33, -83.05, 'us'), size = 4096;
+    const ways = [
+      { p: [90, 139, 135, 139], rank: 1, half: 2.3, service: 'parking_aisle' },
+      { p: [102.5, 120, 102.5, 138], rank: 0, half: .8 },
+    ] as import('../src/worker/ways').Way[];
+    const houses = readHouses([raw(100, 100, 20, { civic: 'fire', hi: 3.5 })], size, region, 7, () => false, true, [], undefined, ways);
+    const { drives, entrances } = buildHouses(houses, new Ground(8, size, new Float32Array(81)), new Mask(size), new Surf(true), new Surf(), region, true);
+    expect(drives).toHaveLength(3);
+    expect(entrances.filter(([, z, , end]) => z === 120 && end > 136)).toHaveLength(3);
+    expect(entrances).toContainEqual([102.5, 120, 102.5, 123]);
   });
   it('only infers an outdoor field where the centre is open', () => {
     const ring = box(0, 0, 180, 150), field = box(32, 47, 116, 56);

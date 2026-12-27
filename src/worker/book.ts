@@ -1,4 +1,4 @@
-import { clamp, mercX, mercY, TILES } from '../shared/geo';
+import { clamp, gap, mercX, mercY, TILES } from '../shared/geo';
 import { waresOf } from '../shared/locals';
 import { RISE, type Emblem, type Named } from '../shared/types';
 import { clearsWalk, signBand, type House, type Unit, type Wall } from './buildings';
@@ -21,11 +21,6 @@ export interface Page {
 }
 
 const inside = (o: Raw, x: number, z: number) => inRing(o.rings[0], x, z) && !o.rings.some((r, i) => i && inRing(r, x, z));
-/** Distance to a segment, including its ends. */
-export function gap(x: number, z: number, ax: number, az: number, bx: number, bz: number) {
-  const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
-  return Math.hypot(ax + dx * t - x, az + dz * t - z);
-}
 function find(raw: Raw[], x: number, z: number) {
   let best: Raw | undefined, least = 6;
   for (const o of raw) {
@@ -287,6 +282,11 @@ export function emblemsOf<T extends Shop>(pages: Page[], streets: Named[], pois:
       if (!tenant && (shape === 'painted' || shape === 'roof')) continue;
       const trade = tenant?.wares || waresOf('', '', name) || waresOf('', '', text);
       if (trade) behind(page, emblem, trade, windows);
+      // A single shop in an otherwise blank shell can have glass around the corner too.
+      if (trade && onBoard(shape) && page.front?.windows === 'none' && page.signs.length === 1 &&
+          !pois.some(p => p.shop && !signed.has(p) && inside(page.outline, p.x, p.z))) {
+        for (const b of page.built) for (const w of b.fronts ?? []) for (const u of w.units ?? []) if (u) windows.set(u, trade);
+      }
     }
     for (const e of taken) { e.x += x0; e.z += z0; emblems.push(e); }
   }
