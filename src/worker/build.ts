@@ -467,11 +467,16 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const lips: [number, number, number][][] = [];
   if (sand) strand(ground, water, mask, (x, z) => beach.at(x, z) !== 0, (p, far) => {
     // How far it is from the water, as a plane through the three corners.
-    const [ax, az, bx, bz, cx, cz] = p, d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az), u = far[1] - far[0], v = far[2] - far[0];
+    const [ax, az, bx, bz, cx, cz] = p, d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
     if (Math.abs(d) < 0.01) return;
     sand.fill([p], 2);
-    const gx = (u * (cz - az) - v * (bz - az)) / d, gz = (v * (bx - ax) - u * (cx - ax)) / d;
-    hills.drape(green, p, strandRgb, region.pebbles ? STRAND : WASHED, 0.03, (x, z) => [far[0] + gx * (x - ax) + gz * (z - az), 0], true);
+    const plane = (a: number, b: number, c: number) => {
+      const u = b - a, v = c - a, gx = (u * (cz - az) - v * (bz - az)) / d, gz = (v * (bx - ax) - u * (cx - ax)) / d;
+      return (x: number, z: number) => a + gx * (x - ax) + gz * (z - az);
+    };
+    // Come down to the beach at the inland edge. In a low sun even a step of a centimetre draws a line along the sand.
+    const from = plane(far[0], far[1], far[2]), inland = plane(+(far[0] > 0), +(far[1] > 0), +(far[2] > 0));
+    hills.drape(green, p, strandRgb, region.pebbles ? STRAND : WASHED, (x, z) => 0.03 - 0.009 * inland(x, z), (x, z) => [from(x, z), 0], true);
   }, (row) => lips.push(row));
   // Smaller patches win. Only a lawn on top of a beach cuts through the strip.
   if (sand) for (const { sheet, sand: soft, ring, a } of shores.sort((a, b) => b.a - a.a)) {
