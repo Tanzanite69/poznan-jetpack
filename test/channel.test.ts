@@ -91,6 +91,14 @@ describe('a stream between lower walks', () => {
     }
     expect(reach({ room: 2.25 })!.world.land(x, right + .2) - y).toBeCloseTo(.5);
   });
+  it('rounds the turn where the steps reach the minimum river width', () => {
+    const { sections } = reach({ half: 2 })!;
+    for (const side of ['left', 'right'] as const) {
+      const angles = sections.slice(1).map((q, i) => Math.atan2(q[side] - sections[i][side], q.x - sections[i].x));
+      const turns = angles.slice(1).map((a, i) => Math.abs(a - angles[i]) * 180 / Math.PI);
+      expect(Math.max(...turns), side).toBeLessThan(5);
+    }
+  });
   it('runs straight at the bridge, the stairs on their bank and the stepping stones', () => {
     const { sections } = reach({ crossings: true })!;
     for (const q of sections) {

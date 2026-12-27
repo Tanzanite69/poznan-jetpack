@@ -8,6 +8,7 @@ import { world as shared } from './materials';
 import { Act, Crowd, dress, type Dress, unlike } from './people';
 import { type Doing, KID, STRIDE } from './poses';
 import type { Props } from './props';
+import { keepClear, Sitting } from './sitting';
 import type { Station } from './skiwear';
 import { band, type Path, pivot, sideOf, type Streets, turnTo, yawTo } from './streets';
 import { bit } from './wear';
@@ -15,7 +16,7 @@ import { bit } from './wear';
 /** job: walks, runs, stands somewhere, or stands in a group and talks. */
 interface Walker { on: Path | null; job: 'walk' | 'run' | 'stand' | 'talk'; /** How they walk, and how they stand when they have to wait. */ way: Doing; rest: Doing; s: number; dir: number; x: number; y: number; z: number; yaw: number; v: number; want: number; off: number; seed: number; /** How far they still step to the side, out of your way. */ aside: number; halt: boolean; act: Act; dress: Dress; more: number; look: number; /** On which side they pass the cyclist, and for how many seconds they have found no way. */ side: number; stuck: number; /** How the ground slopes to the front and to the right. */ slope: [number, number]; slab?: number; /** Whom they stand with, and which one of them they are. */ mates: Walker[] }
 /** Somebody on a bench or a chair. They come with the seat, and go with it. */
-interface Sitter { x: number; y: number; z: number; yaw: number; act: Act; dress: Dress; more: number; look: number; seen: number; /** Who sits across the table. */ to?: Sitter; table: boolean; seed: number }
+interface Sitter { x: number; y: number; z: number; yaw: number; act: Act; dress: Dress; more: number; look: number; seen: number; fade: number; /** Who sits across the table. */ to?: Sitter; table: boolean; seed: number }
 /** A place where people wait for something, and what they look at. */
 export interface Spot { x: number; z: number; yaw: number; many: number }
 export interface Me { x: number; y: number; z: number; yaw: number; v: number; /** On a bridge. */ deck?: boolean }
@@ -35,13 +36,14 @@ export class Walkers {
   private tick = 0; private here = 0; private many = 0; private wait = 0; private time = 0;
   /** Where people wait: src/scene/transit.ts puts its stops here. */ spots: Spot[] = [];
   private snow?: typeof import('./skiwear'); private lifts: Station[] = []; private paths: Path[] = [];
-  private banks: { p: Path; i: number }[] = []; private places = 0;
+  private banks: { p: Path; i: number }[] = []; private places = 0; private sitting: Sitting;
   private queue: Omit<Spot, 'many'>[] = [];
   private night = false; private lastX = 0; private lastZ = 0;
   constructor(private streets: Streets, private props: Props, eye: Eye, private most: number, /** How many wear a jacket. */ readonly chill: number) {
     const winter = !!streets.world.region.snow;
     if (winter && most) void import('./skiwear').then(s => { this.snow = s; this.lifts = s.stations(streets.world.origin); });
     this.crowd = new Crowd(most + 120, eye, () => { for (let i = 0; i < most; i++) this.all.push(this.blank(i)); }, winter);
+    this.sitting = new Sitting(streets, this.crowd, chill, most);
     this.group.add(this.crowd.group, this.dogs.mesh, this.prams.mesh);
   }
   private blank(i: number): Walker { const seed = hash(i, 77); return { on: null, job: 'walk', way: 'walk', rest: 'standL', s: 0, dir: 1, x: 0, y: 0, z: 0, yaw: 0, v: 0, want: 0, off: 0, seed, aside: 0, halt: false, side: 0, stuck: 0, act: new Act(hash(i, 78)), dress: dress(seed, this.crowd.cast[i % this.crowd.cast.length], i % this.crowd.cast.length, this.chill), more: 0, look: 0, slope: [0, 0], mates: [] }; }
@@ -53,6 +55,7 @@ export class Walkers {
   }
   /** How many there should be: once a second, when the streets have been counted. */
   count(busy: number, x: number, z: number) {
+    this.sitting.find(x, z);
     this.paths = this.streets.walks;
     // At small hills the last stretch from the car park is a service lane without a sidewalk.
     if (this.snow && !phone && !this.paths.length && this.resort(x, z)) {
@@ -81,7 +84,7 @@ export class Walkers {
         this.banks.push({ p, i }); length += p.s[i] - p.s[i - 1];
       }
     }
-    const share = 1 - smooth(24, 105, closest), limit = this.most * (.5 + .5 * busy);
+    const share = 1 - smooth(24, 105, closest), limit = Math.min(this.most - this.sitting.count, this.most * (.5 + .5 * busy));
     this.places = Math.floor(share * Math.min(limit * .7, length / 7.2) * (shared.night.value > .5 ? .36 : 1));
     this.many = this.paths.reduce((a, p) => a + Math.min(p.len, 260) / (p.road.verge ? 45 : p.road.rank === 1 && !p.road.walk ? 18 : p.road.walk > 2.4 || !p.road.rank ? 5 : 9), 0) * (0.7 + 2.3 * busy);
   }
@@ -92,7 +95,7 @@ export class Walkers {
       const friend = go === 0 ? pair : null, on = friend?.on ?? p;
       const s = friend?.s ?? p.s[i - 1] + (.1 + .8 * Math.random()) * (p.s[i] - p.s[i - 1]);
       const dir = friend?.dir ?? (Math.random() < .5 ? 1 : -1);
-      const rest = !friend && b[k - 1] && b[k + 3] && Math.random() < .12;
+      const rest = !friend && !this.sitting.count && b[k - 1] && b[k + 3] && Math.random() < .12;
       const room = Math.min(1.2, Math.min(b[k - 2], b[k + 2]) - .55);
       const off = friend ? (friend.off > 0 ? Math.min(-.24, friend.off - .74) : Math.max(.24, friend.off + .74))
         : rest ? .23 : (Math.random() * 2 - 1) * room;
@@ -302,17 +305,20 @@ export class Walkers {
       }
     }
     this.tick++; this.time += dt; this.dogs.n = 0; this.prams.n = 0;
+    this.sitting.show(dt, me);
     if (cast.length && this.paths.length) this.here++;
     const mx = Math.sin(me.yaw), mz = -Math.cos(me.yaw), riding = Math.abs(me.v) > 1.5;
     /** People look at whoever comes riding along, some longer than others. */
     const glance = (f: { x: number; z: number; yaw: number; seed: number }, away: number) => { if (away > 11 || (f.seed * 7) % 1 > 0.7) return 0; const t = -turnTo(f.yaw, yawTo(me.x - f.x, me.z - f.z)); return Math.abs(t) < 1.75 ? clamp(t, -1.15, 1.15) : 0; };
+    const available = this.most - this.sitting.count - this.sitters.size;
     this.all.forEach((f, i) => {
       const bx = f.x - me.x, bz = f.z - me.z;
+      if (i >= available && (!f.on || !crowd.sees(f.x, f.y, f.z))) { f.on = null; return; }
       // Whoever you have left behind turns up again farther ahead.
       const bank = i < this.places;
       if (!f.on || bank !== !!f.on.bank || Math.hypot(bx, bz) > (bank ? 150 : bx * mx + bz * mz < 0 ? 85 : 135)) {
         // Bring both members of a pair out on the same tick.
-        f.on = null; if (i >= Math.min(this.many + this.places, this.most * (0.5 + 0.5 * busy)) || (this.tick + (bank ? i >> 1 : i)) % 7) return;
+        f.on = null; if (i >= Math.min(available, this.many + this.places, this.most * (0.5 + 0.5 * busy)) || (this.tick + (bank ? i >> 1 : i)) % 7) return;
         const o = this.all[i - 1], least = this.here < 60 ? 6 : 62;
         if (bank) this.stroll(f, i, me);
         else if (!(i % 2 && f.seed < 0.45 && o.on && Math.hypot(o.x - me.x, o.z - me.z) > least && this.join(f, o))) this.spawn(f, i, me, least, i % 3 && busy > 0.2 && this.here < 60 ? 70 : 125, busy);
@@ -383,7 +389,7 @@ export class Walkers {
         else if (f.way === 'push' && !this.prams.full) { const x = f.x + Math.sin(f.yaw) * 0.86, z = f.z - Math.cos(f.yaw) * 0.86; const n = this.prams.add(x, streets.ground(x, z), z, f.yaw, Math.atan(f.slope[0])); this.prams.follow(n, f, f.yaw, 1); this.prams.tint(n, PRAM[Math.floor(f.seed * 97) % PRAM.length]); }
       }
     });
-    if (cast.length) this.sit(dt, me, busy, glance);
+    if (this.most && cast.length) this.sit(dt, me, busy, glance);
     this.dogs.done(); this.prams.done();
   }
   /** Those on the benches and at the tables. */
@@ -391,32 +397,36 @@ export class Walkers {
     if ((this.wait -= dt) < 0) {
       this.wait = 0.7; const rain = shared.wet.value > 0.8, night = shared.night.value > 0.5;
       this.props.seatsNear(me.x, me.z, 90, (kind, x, y, z, yaw, seed) => {
-        const bench = kind === THING.bench.id, share = bench ? (rain ? 0.05 : 0.22 + 0.3 * busy) : (rain ? 0.12 : night ? 0.45 : 0.3 + 0.5 * busy), pair: Sitter[] = [];
+        const bench = kind === THING.bench.id, share = bench ? this.sitting.share(x, z, 'bench', .22 + .3 * busy) : (rain ? 0.12 : night ? 0.45 : 0.3 + 0.5 * busy), pair: Sitter[] = [];
         for (const e of [-1, 1]) {
-          const k = `${x.toFixed(1)},${z.toFixed(1)},${e}`, h = (n: number) => hash(Math.floor(Math.abs(x * 13.7 + z * 7.3)) + (e > 0 ? 7919 : 0), n); let s = this.sitters.get(k);
+          const k = `${x.toFixed(1)},${z.toFixed(1)},${e}`, h = (n: number) => hash(Math.floor(seed * 1e7), e, n); let s = this.sitters.get(k);
           if (h(1) > share) continue;
           if (!s) {
-            const lx = e * (bench ? 0.44 : 0.715), lz = bench ? 0.03 : 0, i = Math.floor(h(2) * this.crowd.cast.length), doing = one<Doing>(bench ? ['sit', 'sit', 'sitText', 'sitText'] : ['sitCup', 'sitCup', 'sitText']);
-            s = { x: x + Math.cos(yaw) * lx - Math.sin(yaw) * lz, y, z: z + Math.sin(yaw) * lx + Math.cos(yaw) * lz, yaw: yaw + (bench ? 0 : (-e * Math.PI) / 2), act: new Act(h(3)), dress: dress(h(4) + seed * 1e-3, this.crowd.cast[i], i, this.chill), more: HOLDS[doing] ?? 0, look: 0, seen: 0, table: !bench, seed: h(5) };
+            if (this.sitters.size >= this.most - this.sitting.count) continue;
+            const lx = e * (bench ? 0.44 : 0.715), lz = bench ? 0.03 : 0, i = Math.floor(h(2) * this.crowd.cast.length), doing = h(6) < .18 ? 'sitText' : !bench || h(7) < .25 ? 'sitCup' : 'sit';
+            s = { x: x + Math.cos(yaw) * lx - Math.sin(yaw) * lz, y, z: z + Math.sin(yaw) * lx + Math.cos(yaw) * lz, yaw: yaw + (bench ? 0 : (-e * Math.PI) / 2), act: new Act(h(3), doing), dress: dress(h(4) + seed * 1e-3, this.crowd.cast[i], i, this.chill), more: HOLDS[doing] ?? 0, look: 0, seen: 0, fade: 1, table: !bench, seed: h(5) };
             // Nobody leans back against their bag.
-            s.dress.kit &= ~(bit('pack') | bit('purse')); s.act.to(doing, h(3)); this.sitters.set(k, s);
+            s.dress.kit &= ~(bit('pack') | bit('purse')); this.sitters.set(k, s);
           }
           s.seen = this.tick; pair.push(s);
         }
         if (pair.length === 2 && !bench) { pair[0].to = pair[1]; pair[1].to = pair[0]; } else for (const s of pair) s.to = undefined;
       });
-      for (const [k, s] of this.sitters) if (s.seen !== this.tick) this.sitters.delete(k);
+      for (const s of this.sitters.values()) if (s.seen !== this.tick) s.seen = 0;
     }
-    for (const s of this.sitters.values()) {
+    for (const [key, s] of this.sitters) {
+      s.fade = clamp(s.fade + (s.seen ? -dt : dt) * 1.5, 0, 1);
+      if (!s.seen && s.fade === 1) { this.sitters.delete(key); continue; }
       const away = Math.hypot(s.x - me.x, s.z - me.z), g = glance(s, away);
       if (s.to) { const first = s.seed > s.to.seed, now = Math.floor(this.time / 6.5 + (first ? s.seed : s.to.seed) * 9) % 2 === (first ? 0 : 1); s.act.to(now ? 'sitTalk' : 'sitCup', s.seed); }
       s.act.step(dt, 0); s.look += clamp(g - s.look, -2.2 * dt, 2.2 * dt);
-      this.crowd.put(s.dress, s.act, s.x, s.y, s.z, s.yaw, away, s.look, s.act.doing === 'sitTalk' ? bit('cup') : s.more);
+      this.crowd.put(s.dress, s.act, s.x, s.y, s.z, s.yaw, away, s.look, s.to ? bit('cup') : s.more, 0, 0, undefined, 0, s.fade);
     }
   }
   /** Keeps a point out of people. */
   push(p: { x: number; z: number }, r: number, y: number): number {
-    let hit = 0;
+    let hit = this.sitting.push(p, r, y);
+    for (const s of this.sitters.values()) if (s.fade < .5 && Math.abs(s.y - y) < 1.2 && Math.abs(s.x - p.x) < 2 && Math.abs(s.z - p.z) < 2) hit = Math.max(hit, keepClear(p, r, s, s.act.doing));
     for (const f of this.all) {
       const dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz), k = 0.24 + r * 0.6 - d;
       if (!f.on || k <= 0 || Math.abs(f.y - y) > 1.2) continue;
@@ -424,6 +434,6 @@ export class Walkers {
     }
     return hit;
   }
-  close() { this.crowd.close_(); for (const m of [this.dogs, this.prams]) { m.mesh.geometry.dispose(); (m.mesh.material as THREE.Material).dispose(); m.mesh.dispose(); } }
+  close() { this.sitting.close(); this.crowd.close_(); for (const m of [this.dogs, this.prams]) { m.mesh.geometry.dispose(); (m.mesh.material as THREE.Material).dispose(); m.mesh.dispose(); } }
 }
 const PRAM = [0x22262b, 0x3a4a5c, 0x5b5f62, 0x4a3a34, 0x2f4a44].map((c) => new THREE.Color(c));

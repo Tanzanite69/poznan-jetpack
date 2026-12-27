@@ -23,8 +23,8 @@ import { disc } from './kerbs';
 import { blocks } from './blocks';
 import { type Flights, stairs } from './stairs';
 import { sink, Terraces } from './terraces';
-import { parkLamps } from './park';
 import { ARCS, BLOCK, DIRT, DRIVE, FIELD, GRASS, HOUSE, LAND, LAWN, MEADOW, MULCH, PAINT, PLAIN, ROAD, ROCK, SAND, SLABS, STAND, STRAND, WATER, WOOD, YARD, Ground, Mask, Surf } from './geom';
+import { lawns, parkLamps } from './park';
 import { openStands, stands } from './stands';
 import { paint, pitches, type Plot, type Sport } from './pitches';
 import { level, reserved } from './grounds';
@@ -497,14 +497,14 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     }
   }
   if (near) washes(ground, water, mask, region.sea, wet, stream?.covers);
-  const rims: number[] = [];
+  const rims: number[] = [], ledges: number[] = [];
   stream?.draw(wet, deck, trim, rims, spans.over, near);
   // Keep the lip of the quay under low road decks without moving the land or water.
   const shore = spans.landings.length ? new Ground(n, size, g.h) : g;
   // The railing follows a riverside trail down under the bridge.
   if (shore !== g && g.lowered) { shore.fine = g.fine; shore.split = g.split; }
   if (shore !== g) shore.fill = (x, z, y) => (g.fill?.(x, z, y) ?? 0) - (spans.landings.some((p) => Math.hypot(x - p.x, z - p.z) < p.half + 7) ? 0.5 : 0);
-  quays({ ...ground, g: shore }, water, mask, deck, trim, near, region.old, rims, spans.over, lines, stream?.covers);
+  quays({ ...ground, g: shore }, water, mask, deck, trim, near, region.old, rims, spans.over, lines, stream?.covers, ledges);
   for (const p of piers) pierSides(ground, p, trim, mask);
 
   // Names and shops.
@@ -867,8 +867,11 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   if (trails && finish) trails.paint(finish);
   // Keep the ground and paving for the late job when sending the buffers to the rider.
   const ride = g.fine ?? g, bank = hills !== g ? hills.fine?.h : undefined;
+  const seats = near && parks.length && !region.snow ? lawns(parks, dark.concat(shared, wild.filter(w => w.every < 10).map(w => w.rings), houses.filter(b => b.min >= 2.4).map(b => b.rings)), lines, mask, hills, seed,
+    (x, z) => !!paved?.(x, z) || under(x, z) || closed(x, z) || posts.hit(x, z, .65)) : undefined;
   return {
     faces: near ? f32(faces) : undefined,
+    ...seats && { lawns: seats }, ...ledges.length && { ledges: f32(ledges) },
     ...stream && { channel: f32(stream.floors), abutments: world(stream.under), promenades: near ? stream.promenades : undefined },
     publicWays: publicWays.length ? world(publicWays.flat()) : undefined,
     key: `${tx}/${ty}`, tx, ty, lod, x: x0, z: z0, size, cells: ride.n, heights: pending ? ride.h.slice() : ride.h, banks: pending ? bank?.slice() : bank, cover: finish, paving: (photo ? 0 : region.europe ? 2 : 1) + (trails && finish ? 3 : 0), relief: reliefOf(houses, mask, props.trees, x0, z0, size, forms),
