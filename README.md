@@ -1,6 +1,6 @@
 # Jetpack City
 
-Ride a bike or fly a jetpack through a real city, right in your browser. Start in Seattle, or search for any other city or address and ride there. Nothing to install, no account. It works on computers and phones, and looks best on a computer.
+Ride a bike or an electric scooter, or fly a jetpack, through a real city, right in your browser. Start in Seattle, or search for any other city or address and ride there. Nothing to install, no account. It works on computers and phones, and looks best on a computer.
 
 **[Start riding in Seattle](https://jetpackcity.com)** &nbsp;·&nbsp; **[Add your own city](#add-your-own-city)**
 
@@ -45,6 +45,7 @@ New York and Detroit have early versions. Everywhere else, the game builds the s
 | `Shift` | Sprint |
 | `Space` | Hop |
 | `J` | Jetpack on, and again to come straight down onto whatever is below: a street, a field, a roof. `Space` climbs, `Q` sinks, `Shift` flies faster |
+| `K` | Swap the bike for an electric scooter, or back. It kicks off with one foot and keeps to 15 mph; `Shift` takes the limit off |
 | `L` | List of landmarks. Pick one to go there |
 | `T` | Day or night |
 | `V` | See the rider, or ride from the saddle |
