@@ -113,6 +113,8 @@ type Local = Entry & { source: string; sure: number; address?: string };
 const books = import.meta.glob<Local[]>('../../cities/*/book.json', { import: 'default' });
 function localBook(tx: number, ty: number) {
   const lat = latOf((ty + .5) / TILES), lon = lonOf((tx + .5) / TILES), here = nearby(books, { lat, lon });
+  // Insadong has models but no city folder of its own. Its corrections lie beside them.
+  if (Math.hypot(lat - 37.5725, lon - 126.988) < .06) here.push(() => import('../landmarks/seoul/book.json').then(m => m.default as unknown as Local[]));
   if (!here.length) return;
   const pad = 40 / tileSize(originAt(lat, lon));
   return Promise.all(here.map((load) => load())).then((lists) => lists.flat().filter(({ at: [a, b] }) =>
