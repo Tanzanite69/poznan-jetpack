@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { Landmark } from '../../../src/landmarks';
-import { Facade, flood, lights, shine } from '../../../src/landmarks/kit';
-import { beam, block, cornice, dye, face, gable, helm, hip, Kit, lancet, lathe, ngon, outset, plate, post, prism, rect, steps, wall, type P2, type Win } from '../kit';
+import type { Landmark } from '../index';
+import { Facade, flood, lights, shine } from '../kit';
+import { beam, block, cornice, dye, face, gable, helm, hip, Kit, lancet, lathe, ngon, outset, plate, post, prism, rect, steps, wall, type P2, type Win } from './kit';
 
 // ---- Cathedral on Ostrów Tumski. Brick towers, green copper helms, a ring of cream chapels.
 function cathedral() {

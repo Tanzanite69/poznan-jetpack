@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { Landmark } from '../../../src/landmarks';
-import { Facade, flood, lights, shine } from '../../../src/landmarks/kit';
-import { balustrade, beam, block, column, cornice, dye, face, gable, hip, Kit, lathe, ngon, outset, plate, post, prism, rect, steps, wall, type P2, type Win } from '../kit';
+import type { Landmark } from '../index';
+import { Facade, flood, lights, shine } from '../kit';
+import { balustrade, beam, block, column, cornice, dye, face, gable, hip, Kit, lathe, ngon, outset, plate, post, prism, rect, steps, wall, type P2, type Win } from './kit';
 
 /** Pediment facing north: triangle, raking mouldings and dentils. */
 function pediment(k: Kit, w: number, h: number, x: number, y: number, z: number, deep: number, c: number, q = 0) {

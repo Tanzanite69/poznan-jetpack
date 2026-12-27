@@ -1,6 +1,6 @@
 // A bench for the models, without the map: open /models.html with npm run dev. Used by tools/poznan/shoot.mjs.
 import * as THREE from 'three';
-import list from '../../cities/poznan/landmarks';
+import list from '../../src/landmarks/poznan';
 const canvas = document.getElementById('c') as HTMLCanvasElement, r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.5; r.shadowMap.enabled = true;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, .5, 3000), sun = new THREE.DirectionalLight(0xfff0d8, 4.2), sky = new THREE.HemisphereLight(0xbcd3ee, 0x9a9083, 1.6);

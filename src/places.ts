@@ -29,7 +29,9 @@ const existing: Place[] = [
 
 export const FOLDERS = readCities(existing, import.meta.glob<{ default: City }>('../cities/*/city.ts', { eager: true }));
 const added = [...FOLDERS.values()];
-export const READY: Place[] = [HOME, ...added.filter((c) => c.state === 'ready').map((c) => c.start)];
+/** Where this copy of the game opens without a link. */
+export const START: Place = FOLDERS.get('poznan')?.start ?? HOME;
+export const READY: Place[] = [HOME, ...added.filter((c) => c.state === 'ready' && c.start !== START).map((c) => c.start), ...(START === HOME ? [] : [START])];
 /** The menu promises only what is really next. The others stay in the search, with their good corner and their places to see. */
 const NEXT = ['New York'];
 export const SOON: Place[] = [...existing.filter((c) => NEXT.includes(c.name)), ...added.filter((c) => c.state === 'soon').map((c) => c.start)];

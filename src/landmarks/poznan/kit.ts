@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bar, box, copies, dye, group, lathe, made, ngon, plate, prism, rect, rod, type Made, type P2, type Parts } from '../../src/landmarks/kit';
+import { bar, box, copies, dye, group, lathe, made, ngon, plate, prism, rect, rod, type Made, type P2, type Parts } from '../kit';
 
 // Shared parts for the models of Poznań. Metres, y up. The models keep x roughly east and z roughly south.
 type G = THREE.BufferGeometry;

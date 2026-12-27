@@ -10,7 +10,7 @@ import { bodiesOf, clearingsOf, floorsOf, frontagesOf, Landmarks, landmarksNear,
 import { blend, say, sightsNear, type Kind } from './guide';
 import { Labels, type Pin } from './labels';
 import { countCity, countVisit } from './count';
-import { CITIES, HOME, readHash, stopsNear, stopsOf, writeHash, type Place, type Stop } from './places';
+import { CITIES, readHash, START, stopsNear, stopsOf, writeHash, type Place, type Stop } from './places';
 import { inSteamboat } from './shared/region';
 import { Flurries, capLandmark } from './scene/snow';
 import { Rider, type Input } from './rider';
@@ -110,7 +110,7 @@ const ui = new Ui({
   reset,
   opened: (open) => { if (open) letGo(); },
   firstMap: () => tips.firstMap(),
-  again: () => void load(readHash(location.hash) ?? HOME),
+  again: () => void load(readHash(location.hash) ?? START),
   here: () => { if (!city) return null; const [lat, lon] = toLatLon(city.world.origin, rider.x, rider.z); return { lat, lon, miles: city.world.region.mph }; },
   guide: () => void findPlaces(asked()),
   view: () => { seat(!rider.outside); return rider.outside; },
@@ -119,7 +119,7 @@ const ui = new Ui({
   names: () => { labels.on = !labels.on; try { localStorage.setItem('names', labels.on ? '1' : '0'); } catch { /* not allowed here */ } return labels.on; },
 });
 /** The city on show, or the one that could not be shown. */
-function asked(): Place { return city?.place ?? readHash(location.hash) ?? HOME; }
+function asked(): Place { return city?.place ?? readHash(location.hash) ?? START; }
 /** The very spot where the rider is now, up on a bridge or below it. */
 function spot({ place, world: w }: City): Place {
   const { x, y, z, yaw } = rider, [lat, lon] = toLatLon(w.origin, x, z), f = w.floor(x, z, Infinity);
@@ -967,7 +967,7 @@ function showHud(c: City) {
 
 // A new version of the page is not a death of the old one: see machine.ts.
 addEventListener('city:leave', () => { stage(''); closeCity(); });
-addEventListener('hashchange', () => { dropped = false; const p = location.hash.length > 1 ? readHash(location.hash) : HOME; if (p) void load(p); });
+addEventListener('hashchange', () => { dropped = false; const p = location.hash.length > 1 ? readHash(location.hash) : START; if (p) void load(p); });
 size();
 ui.lightName(lightFor(0).name);
 ui.machine(tells(), eased, less, () => { anew(); location.reload(); });
@@ -975,7 +975,7 @@ ui.machine(tells(), eased, less, () => { anew(); location.reload(); });
 if ('rideRobot' in window && typeof window.rideRobot === 'function') window.rideRobot({ World, Cells, WHEELS, Ray: THREE.Ray, pack });
 dispatchEvent(new Event('city:started'));
 countVisit();
-if (stuck) { stage(''); ui.city(asked()); stopped('The page has stopped twice, even with the least detail. Close other tabs and apps, then try again.', () => void load(asked())); } else void load(readHash(location.hash) ?? HOME);
+if (stuck) { stage(''); ui.city(asked()); stopped('The page has stopped twice, even with the least detail. Close other tabs and apps, then try again.', () => void load(asked())); } else void load(readHash(location.hash) ?? START);
 requestAnimationFrame(frame);
 
 // For the checks in test/ride.mjs.

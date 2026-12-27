@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { Landmark } from '../../../src/landmarks';
-import { dye, flood, group, lights, made, plate, shine, type Made } from '../../../src/landmarks/kit';
-import { block } from '../kit';
+import type { Landmark } from '../index';
+import { dye, flood, group, lights, made, plate, shine, type Made } from '../kit';
+import { block } from './kit';
 
 // The market square of "Poznań After Hours", by the owner of this project. tools/poznan/rynek.cjs packs it.
 async function load(file: string): Promise<THREE.Group> {

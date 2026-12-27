@@ -1,7 +1,7 @@
 // The models on their own, to turn around in any browser: npx vite build --config tools/poznan/show/vite.config.ts
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import list from '../../../cities/poznan/landmarks';
+import list from '../../../src/landmarks/poznan';
 import { shine } from '../../../src/landmarks/kit';
 import { world } from '../../../src/scene/materials';
 import { loadMaterials, sendLayers, SLATE, TILES, want } from '../../../src/scene/textures';

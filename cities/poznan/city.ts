@@ -1,8 +1,8 @@
 import type { City } from '../../src/city';
 
 export default {
-  state: 'soon',
-  author: 'TODO', // Public name. Ask for it at the very end.
+  state: 'ready',
+  author: 'Tanzanite69',
   start: { name: 'Poznań', cc: 'pl', lat: 52.407807, lon: 16.934294, look: 343, exact: true },
   stops: [
     { name: 'Ratusz', kind: 'Landmark', lat: 52.408445, lon: 16.934574, look: 287, exact: true, up: 20 },

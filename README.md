@@ -1,3 +1,13 @@
+# Poznań Jetpack
+
+Полёт на джетпаке и поездки на велосипеде по Познани, прямо в браузере: **[открыть](https://tanzanite69.github.io/poznan-jetpack/)**
+
+Это личная версия игры [Jetpack City](https://github.com/dannomayernotabot/jetpack-city) (MIT). Движок, велосипед и джетпак взяты оттуда. Здесь добавлены модели Познани: Старый Рынок из «Poznań After Hours», Фара, собор, Императорский замок, Опера, стадион, Старый Бровар, Окронгляк, Bałtyk, Иглица и другие. Модели, источники и список недоделок: [cities/poznan/NOTES.md](cities/poznan/NOTES.md). Стенд для моделей без карты: `npm run dev`, затем `/models.html`.
+
+---
+
+Ниже описание оригинального проекта.
+
 # Jetpack City
 
 Ride a bike or an electric scooter, or fly a jetpack, through a real city, right in your browser. Start in Seattle, or search for any other city or address and ride there. Nothing to install, no account. It works on computers and phones, and looks best on a computer.

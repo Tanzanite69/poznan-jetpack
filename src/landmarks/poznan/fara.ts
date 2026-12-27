@@ -1,6 +1,6 @@
-import type { Landmark } from '../../../src/landmarks';
-import { flood } from '../../../src/landmarks/kit';
-import { balustrade, block, column, cornice, face, gable, helm, Kit, lathe, opening, plate, prism, rect, steps, wall, type P2, type Win } from '../kit';
+import type { Landmark } from '../index';
+import { flood } from '../kit';
+import { balustrade, block, column, cornice, face, gable, helm, Kit, lathe, opening, plate, prism, rect, steps, wall, type P2, type Win } from './kit';
 import * as THREE from 'three';
 
 const RED = 0xc96a52, WHITE = 0xebe5d8, DARK = 0x4a4038, ROOF = 0x8c4a35, Z = -28.3;
