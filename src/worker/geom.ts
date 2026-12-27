@@ -27,6 +27,7 @@ export const STREET = 1 / 16, GUTTER = 2 / 16, /** A street of concrete slabs. *
 /** Concrete out of doors. What hangs measures its second pattern number down from its upper edge, what stands measures it up from the ground. And wire mesh. They are finer kinds of stone and of iron: there is room for such between two whole numbers. */
 export const GRANITE = STONE + 1 / 16, CAST = 12.25, /** An upright wall with a patch of fresh paint. */ PATCHED = 12.3125, STAND = 12.375, /** The same, overgrown with ivy. */ GROWN = 12.5, MESH = 11.25;
 export const STRIP_LIGHT = PLAIN + 2 / 16;
+export const GIWA = SHINGLE + 1 / 16, EAVE = SHINGLE + 2 / 16, LATTICE = SHINGLE + 3 / 16, ASHLAR = SHINGLE + 4 / 16, BRICKS = SHINGLE + 5 / 16, SKYLIGHT = SHINGLE + 6 / 16;
 /** Asphalt, paint or a concrete wall beneath a tunnel roof. */
 export const COVERED = 7 / 16;
 

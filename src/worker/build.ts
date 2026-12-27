@@ -303,7 +303,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       if (cls === 'pitch' || cls === 'stadium' || cls === 'track') sports.push({ x, z, kind: cls, tag: String(q.sport ?? sub) });
     }
   });
-  const more = await facts, raw = more ? fromOverture(more, size) : fromStreets(layers.building, size);
+  const more = await facts, raw = more ? fromOverture(more, size) : fromStreets(layers.building, size, region.cc === 'kr' || region.cc === 'kp');
   const games = pitches(plotsOfSport, sports, region.cc === 'us', inside, raw);
   const entries = await book ?? (missing & BOOK ? await site.survey.local(tx, ty) : null);
   const fronts = entries && readBook(raw, entries, tx, ty, size);
@@ -333,9 +333,9 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     return [x - x0, z - z0];
   }));
   if (near) storageRows(raw, (x, z) => !!(soil.at(x, z) & HARD));
-  const houses = readHouses(raw, size, region, seed, kept, near, sights, (x, z) => site.elev.tops((tx + x / size) / TILES, (ty + z / size) / TILES), ways, historic);
+  const houses = readHouses(raw, size, region, seed, kept, near, sights, (x, z) => site.elev.tops((tx + x / size) / TILES, (ty + z / size) / TILES), ways, historic, [tx, ty]);
   const photo = await above;
-  if (photo) for (const b of houses) { const c = photo.colour(b.rings[0], (x, z) => inRing(b.rings[0], x, z)); if (c !== null) b.roof = lit(c); }
+  if (photo) for (const b of houses) if (!b.hanok) { const c = photo.colour(b.rings[0], (x, z) => inRing(b.rings[0], x, z)); if (c !== null) b.roof = lit(c); }
   const risen = near ? (region.terraces ?? []).flatMap((t) => { const [x, z] = toLocal(origin, t.lat, t.lon); return x > x0 && z > z0 && x < x0 + size && z < z0 + size ? [new Terraces(t, x - x0, z - z0)] : []; }) : [];
   // Seen from the air, land that was built looks like a house.
   if (risen.length) for (let i = houses.length - 1; i >= 0; i--) { const r = houses[i].rings[0], n = r.length / 2; let on = 0; for (let k = 0; k < n; k++) if (risen.some((t) => t.top(r[k * 2], r[k * 2 + 1]) > -Infinity)) on++; if (on > n * 0.5) houses.splice(i, 1); }
@@ -1126,7 +1126,7 @@ function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number) {
 export function tradesIn(houses: House[], pois: { x: number; z: number; shop: boolean }[], locals: { x: number; z: number; shop: boolean; kind: string }[], paved: ((x: number, z: number) => boolean) | null, mask: Mask, region: Region): House[] {
   const out: House[] = [], shops = pois.filter((p) => p.shop), others = locals.filter((l) => !l.shop && !l.kind);
   for (const b of houses) {
-    if (b.style !== HOME || b.book || b.grand || b.cover || b.min > 0 || b.use === 'house' || b.use === 'small' || b.area < 70) continue;
+    if (b.style !== HOME || b.hanok || b.book || b.grand || b.cover || b.min > 0 || b.use === 'house' || b.use === 'small' || b.area < 70) continue;
     const r = b.rings[0], x = (r[0] + r[(r.length >> 2) * 2]) / 2, z = (r[1] + r[(r.length >> 2) * 2 + 1]) / 2, full = b.shop || others.some((l) => Math.abs(l.x - x) < 60 && Math.abs(l.z - z) < 60 && inRing(r, l.x, l.z));
     if (!full && !paved) continue;
     let busy = 0; for (const p of shops) if (Math.hypot(p.x - x, p.z - z) < 75) busy++;

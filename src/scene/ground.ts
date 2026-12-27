@@ -375,6 +375,33 @@ const SURFACE = /* glsl */ `
   #endif
   } else if (kind < 5.5) { // flat roofs
     if (close_) s = skinFree(3, vGrid, 3.); c *= mix(vec3(1.), s.rel, .6) * (.78 + .36 * fbm(at * .4)); slope = s.n * .6;
+  #ifdef DOUBLE_SIDED
+  } else if (kind == 6. && sub > 0.) {
+    vec2 m = vGrid;
+    if (sub == 1.) { // Giwa: the caps run downhill, with a short overlap between tiles.
+      float u = m.x / .27, v = m.y / .38, rib = fract(u + .5) - .5, seen = (1. - smoothstep(.035, .11, pp.x)) * (1. - smoothstep(45., 110., dist));
+      float roll = 1. - smoothstep(.04, .31, abs(rib)), joint = 1. - smoothstep(.01, .06 + pp.y, abs(fract(v + .24 * step(.3, abs(rib))) - .5));
+      c *= (.85 + .29 * big) * (1. + seen * (.78 * roll - .32 - .34 * joint + .25 * h21(floor(vec2(u + .5, v)))));
+      slope = normalize(vec2(-gUp.z, gUp.x) + 1e-5) * rib * roll * seen * 4.;
+      sRough = mix(.78, .37, uWet);
+    } else if (sub == 2.) { // Mortar plugs above a darker row of rafter ends.
+      vec2 d = abs(fract(vec2(m.x / .27, m.x / .36) + .5) - .5) * vec2(.27, .36);
+      float r = min(length(vec2(d.x, m.y - .07)), length(vec2(d.y, m.y - .202)) * 1.32);
+      c = mix(c * (m.y < .14 ? 1. : .52), vec3(.77, .72, .62), fine * (1. - smoothstep(.052, .068 + pp.x, r)));
+    } else if (sub == 3.) {
+      vec2 d = abs(fract(m / vec2(.105, .135)) - .5) * vec2(.105, .135);
+      c = mix(c, vec3(.105, .049, .022), fine * (1. - smoothstep(.005, .012 + pp.x, min(d.x, d.y))));
+    } else if (sub == 6.) {
+      vec2 d = abs(fract(m / vec2(.85, 1.6)) - .5);
+      c *= 1. - .72 * fine * (1. - smoothstep(.012, .036, min(d.x, d.y))); sRough = .14;
+    } else {
+      vec2 size_ = sub == 4. ? vec2(.32, .3) : vec2(.235, .088), g = m / size_;
+      g.x += .5 * mod(floor(g.y), 2.);
+      vec2 d = (.5 - abs(fract(g) - .5)) * size_;
+      c *= .77 + .43 * h21(floor(g)) + .18 * (vnoise(m * 55.) - .5);
+      c = mix(c, vec3(.78, .75, .68), fine * (1. - smoothstep(.003, (sub == 4. ? .022 : .009) + pp.x, min(d.x, d.y))));
+    }
+  #endif
   } else if (kind < 6.5) { // pitched roofs: clay, slate-grey tiles or shingles
     float red = step(c.g * 1.7, c.r), k = uOld * (1. + red);
     if (close_) s = skinOf(k > 1.5 ? 12 : k > .5 ? 11 : 14, vGrid, k > 1.5 ? 2.6 : 2.2);
