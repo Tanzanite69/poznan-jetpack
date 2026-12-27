@@ -239,15 +239,14 @@ export class Sound {
   /** The bicycle is back under you. */
   clack() { if (!this.ac) return; this.knock(0.06, 210, 0.05); this.rattle(0.45); }
 
-  /** The scooter wakes up: five rising notes from a small loudspeaker in its neck, the last one a chord. Measured from a scooter in the street and played by oscillators: start, pitch, length, loudness. */
+  /** The scooter wakes up: three quick notes that fall and climb again, and a soft open chord. A tune of our own, not that of any scooter for hire: start, pitch, length, loudness. */
   chime() {
     this.awake = true;
     for (const [at, hz, long, loud] of [
-      [0, 588, 1.1, 0.1], [0, 1178, 0.35, 0.045], [0, 1768, 0.9, 0.01], [0, 3580, 0.22, 0.016],
-      [0.28, 700, 1.4, 0.065], [0.28, 1403, 0.5, 0.032], [0.28, 2110, 0.4, 0.013],
-      [0.425, 1770, 0.75, 0.085], [0.425, 884, 0.8, 0.034], [0.425, 2655, 0.2, 0.008],
-      [0.7, 990, 1.3, 0.036], [0.7, 1995, 0.4, 0.045], [0.7, 495, 1.5, 0.02], [0.7, 1488, 1.2, 0.012], [0.7, 1179, 0.9, 0.026],
-      [0.98, 2113, 0.55, 0.06], [0.98, 1323, 0.75, 0.04], [0.98, 524, 1.5, 0.042], [0.98, 1576, 0.9, 0.009], [0.98, 1049, 1.1, 0.009],
+      [0, 784, 0.5, 0.075], [0, 1568, 0.2, 0.018],
+      [0.13, 587, 0.5, 0.07], [0.13, 1175, 0.2, 0.016],
+      [0.26, 880, 0.7, 0.075], [0.26, 1760, 0.25, 0.018],
+      [0.46, 440, 1.6, 0.034], [0.46, 659, 1.4, 0.034], [0.46, 988, 1.1, 0.026],
     ]) this.blip(hz, long, loud * 1.7, 'sine', at);
   }
   /** In the air the scooter waits below, so it says hello on the next ride. */ later() { this.awake = false; }
