@@ -2,7 +2,11 @@
 
 ## Sources
 
+- Checked parking rows against USGS aerials (PD, https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer).
+- Parked SUV stance compared with w_lemay, https://commons.wikimedia.org/wiki/File:Carlton_Lofts,_John_R_Street,_Park,_Midtown,_Detroit,_MI.jpg (CC BY-SA 2.0).
 - Checked labels against OSM (ODbL) 58897794, 382924779 and photos by TracieMichelle https://commons.wikimedia.org/?curid=72842642, Michael Barera https://commons.wikimedia.org/?curid=46008451, Coreyfein01 https://commons.wikimedia.org/?curid=149223220 (CC BY-SA 4.0) and P199 https://commons.wikimedia.org/?curid=20284594 (CC BY-SA 3.0), estimating Midtown’s reach from the Woodward photo below.
+- Estimated mirror shape and reflections compared with [Storm clouds in mirror view](https://commons.wikimedia.org/wiki/File:Storm_clouds_in_mirror_view_%2852353810984%29.jpg) by Joshua Tree National Park (public domain).
+- Tree cover comparison at Boston Boulevard, w_lemay https://commons.wikimedia.org/?curid=159511856 (CC BY-SA 2.0).
 - Arena bays, roofs & heights est. OSM (ODbL) 526548805 656158232–316 656344532–5 110555611 110555613–4 559288135, USGS (PD), https://commons.wikimedia.org/?curid=186448217 US Gov (PD), 76146679 182017846 185400468 Michael Barera & 118451717 JJonahJackalope (CC BY-SA 4.0), 2578806 2589171 Mikerussell (CC BY-SA 3.0), 69882786 Ed, 160007806 Tony Webster & 110127194 Barbara Eckstein (CC BY 2.0).
 
 - District edges, bays, porches and roofs estimated from the street and building data below and Commons photos 4556018, 5993734 and 7802817, with 202569254 for skyline contrast (credits and licences below).
@@ -46,6 +50,8 @@
 - Wall dates © OpenStreetMap contributors (ODbL, above) and https://wikidata.org contributors (CC0), district via https://npgallery.nps.gov (NPS 09001067, PD), https://data.detroitmi.gov parcels skipped (unclear licence), heights and finishes estimated from storeys and Commons links in book.json (PD, CC0, CC BY, CC BY-SA, viewing only), including Chris Woodrich (171095567, CC BY-SA 4.0).
 - Bridge heights, grades, widths, bank slopes and retaining wall heights estimated from © OpenStreetMap contributors osm.org/copyright (ODbL) via OpenFreeMap 8740459 443535726 443535731 443535729 30259903 455536785 455536799 89413703 747431052 377273644 1434815562 168177942, USGS 3DEP mapterhorn.com/attribution & USDA/USGS basemap.nationalmap.gov (PD), banks checked vs Jason Zhang commons.wikimedia.org/?curid=75792295 (CC BY-SA 3.0), Ab5602 commons.wikimedia.org/?curid=116986766 (CC BY-SA 4.0) & formulanone commons.wikimedia.org/?curid=149818317 (CC BY-SA 2.0).
 - Views, heights & details estimated from © OpenStreetMap contributors (ODbL) 4898838 330839648 742989450 735053634 107458391 & book.json, Antony-22 commons.wikimedia.org/?curid=168326540, Michael Barera commons.wikimedia.org/?curid=114596132 & Monroe above, JJonahJackalope commons.wikimedia.org/?curid=118450682 (CC BY-SA 4.0), Andrew Jameson commons.wikimedia.org/?curid=8955230 (CC BY-SA 3.0).
+
+- © OpenStreetMap contributors (ODbL, link above) 107622364, 107622380, 107339858, 8745237, 500362790 for Parc’s one storey, the lawn and street names, with roof height, finishes and edging estimated from the lawn photo above.
 
 ## What I checked
 

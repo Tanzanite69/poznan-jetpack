@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mercX, mercY, TILES } from '../src/shared/geo';
 import { regionFor } from '../src/shared/region';
-import { gap } from '../src/worker/book';
+import { gap } from '../src/shared/geo';
 import { buildHouses, readHouses } from '../src/worker/buildings';
 import { box, fromOverture, fromStreets, type Raw } from '../src/worker/facts';
 import { ASHLAR, EAVE, GIWA, Ground, HOUSE, LATTICE, Mask, PLANKS, ROAD, Surf } from '../src/worker/geom';

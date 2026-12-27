@@ -1,7 +1,6 @@
 import earcut from 'earcut';
-import { hash, mercX, mercY, mix, TILES } from '../shared/geo';
+import { gap, hash, mercX, mercY, mix, TILES } from '../shared/geo';
 import type { Region } from '../shared/region';
-import { gap } from './book';
 import type { House, Unit } from './buildings';
 import { box, type Raw } from './facts';
 import { ASHLAR, BRICKS, cut, EAVE, GIWA, GRAVEL, HOUSE, LATTICE, type Mask, PLAIN, PLANKS, ROAD, SKYLIGHT, type Surf } from './geom';
@@ -97,6 +96,8 @@ export function hanokHomes(raw: Raw[], region: Region, size: number, seed: numbe
 const TILES_GREY = [0x3f4246, 0x494c51, 0x505357, 0x504e48, 0x5a5c5d, 0x474949, 0x44474a];
 export function setHanok(b: House, manner: Manner) {
   b.hanok = manner;
+  // A small public hall in a hanok keeps the house's own front and door.
+  b.civic = b.paths = undefined;
   b.h = 2.7 + .4 * b.seed + hanokRise(b.seed);
   b.rgb = 0xeee6d6;
   b.roof = TILES_GREY[Math.floor(b.seed * 73) % TILES_GREY.length];

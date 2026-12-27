@@ -3,19 +3,20 @@ import { parkedLines } from '../shared/cars';
 import type { Aerial, Photo } from './aerial';
 import earcut from 'earcut';
 import type { VectorTile } from '@mapbox/vector-tile';
-import { hash, lonOf, mix, smooth, tileCorner, tileSize, TILES, toLocal, type Origin, tint } from '../shared/geo';
+import { gap, hash, lonOf, mix, smooth, tileCorner, tileSize, TILES, toLocal, type Origin, tint } from '../shared/geo';
 import { runsNear } from '../shared/ski';
 import { inSteamboat, type Region } from '../shared/region';
 import { sizeOf } from '../shared/street';
-import { BOOK, BUSY, forFeet, LANES, LATE, RISE, SURVEY, WET, type Board, type Hang, type Stadium, type Frontage, type Known, type Late, type Named, type Road, type Setup, type Shop, type TileData } from '../shared/types';
-import { emblemsOf, gap, readBook } from './book';
+import { BOOK, BUSY, DOOR_CLEARANCE, forFeet, LANES, LATE, RISE, SURVEY, WET, type Board, type Hang, type Stadium, type Frontage, type Known, type Late, type Named, type Road, type Setup, type Shop, type TileData } from '../shared/types';
+import { emblemsOf, readBook } from './book';
 import { Bustle, hangMore, hangPlates, screens } from './boards';
-import { type Door, Near, outside } from './outside';
+import { Access, type Door, Near, outside } from './outside';
 import { wire } from './wires';
 import { sortBits, Trim } from './trim';
-import { buildHouses, houseStreets, clearsWalk, HOME, PIERS, readHouses, SHED, shopAt, signBand, type Unit, type Sight, trade, yards, type House, type Wall } from './buildings';
+import { buildHouses, houseStreets, clearsWalk, HOME, PIERS, readHouses, SHED, storageRows, shopAt, signBand, type Unit, type Sight, trade, yards, type House, type Wall } from './buildings';
 import { shoreline } from './shore';
 import { bushes, patches, vacant, type Strew } from './yards';
+import { pads } from './hillside';
 import { gradeBanks, retainBanks } from './embankments';
 import { banks } from './banks';
 import { disc } from './kerbs';
@@ -33,7 +34,7 @@ import { floorsIn, layBed, layFloor } from './floor';
 import { mapTags, type Elevation, type MapTiles } from './sources';
 import { along, BRICKS, LANTERN, LIGHTS, NARROW, NINTH, STOPS, TRUNKS } from '../../cities/steamboat-springs/lincoln';
 import { type Exit, furnishFreeways, type Mouth, type Route } from './freeway';
-import { baysOf, mixParking } from './lots';
+import { baysOf, mixParking, Walks } from './lots';
 import { reliefOf } from './relief';
 import { approachFill, BRICK, clearCorners, courtsOf, fitWidth, levelJunctions, onlyGrass, findCrossings, furnish, halfAt, lineOf, mainStreet, Names, namePosts, paveStreets, plant, settle, SLAB_GREY, spot, trunkLanes, trunkOf, underRail, type Line, roadbed, roadways, WHITE } from './streets';
 import { readBank, readGround, readHeights } from './heights';
@@ -317,6 +318,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     const [x, z] = toLocal(origin, lat, lon);
     return [x - x0, z - z0];
   }));
+  if (near) storageRows(raw, (x, z) => !!(soil.at(x, z) & HARD));
   const houses = readHouses(raw, size, region, seed, kept, near, sights, (x, z) => site.elev.tops((tx + x / size) / TILES, (ty + z / size) / TILES), ways, historic, [tx, ty]);
   const photo = await above;
   if (photo) for (const b of houses) if (!b.hanok) { const c = photo.colour(b.rings[0], (x, z) => inRing(b.rings[0], x, z)); if (c !== null) b.roof = lit(c); }
@@ -415,6 +417,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const trodden = near ? lines.filter((l) => !l.rank && l.dirt).flatMap((l) => Array.from({ length: Math.ceil(l.len / 15) }, (_, i) => spot(l, i * 15))) : [];
   if (locks) for (const s of sheets) if (s.kind === MEADOW && locks.mown(s.rings[0])) { s.kind = GRASS; s.rgb = lawn; }
   const walksAt = highways ? roadbed(lines.filter((l) => !l.rank).map((l) => ({ ...l, rank: 1 })), size) : null;
+  if (near) pads(houses, g, occupied);
   const hills = gradeBanks(g, occupied, walksAt);
   // The finer banks get their own ground. Lawns laid on it still stop at a landmark's paving.
   if (hills !== g && paving.length) hills.keep(paving);
@@ -426,9 +429,10 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     // Nobody mows a large piece of grass that people only cross on trodden paths.
     if (near && kind === GRASS && a > 25000 && !locks?.mown(r) && trodden.filter((q) => inRing(r, q.x, q.z)).length > 5) { wild.push({ rings, every: 260 }); spread(green, rings, meadow, MEADOW, 0.02, true, hills); continue; }
     if (kind !== SLABS) spread(green, rings, rgb, kind, squares.some((q) => q.a > a && inRing(q.ring, r[0], r[1])) ? 0.032 : 0.02, true, hills);
-    else if (bricks.length && bricked(r[0], r[1])) spread(green, rings, BRICK, ARCS, 0.026);
-    else if (region.setts && old[cellOf(r[1]) * C + cellOf(r[0])]) spread(green, rings, region.setts[3], ARCS, 0.026);
-    else spread(green, rings, rgb, kind, 0.026);
+    // A paved square beside a bank follows the same finished slope as the shop doors and wheels.
+    else if (bricks.length && bricked(r[0], r[1])) spread(green, rings, BRICK, ARCS, 0.026, true, hills);
+    else if (region.setts && old[cellOf(r[1]) * C + cellOf(r[0])]) spread(green, rings, region.setts[3], ARCS, 0.026, true, hills);
+    else spread(green, rings, rgb, kind, 0.026, true, hills);
   }
   if (near && site.rails.length) underRail(lines, site.rails, x0, z0, size);
   findCrossings(lines);
@@ -569,18 +573,35 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   };
   const wall = new Surf(true);
   const flues: number[] | undefined = near && region.snow ? [] : undefined, fits: number[] = [];
-  const walkAt = (x: number, z: number) => g.height(x, z) + (pavedRoad(x, z) ? RISE.road : streetsPlan?.walks.holds(x, z) ? RISE.walk : RISE.foot);
+  const walkAt = (x: number, z: number) => {
+    // A doorstep can be across the tile edge or on the cut side of a raised street.
+    if (g.beyond && (x < 0 || z < 0 || x > size || z > size)) return g.beyond(x, z) + RISE.foot;
+    if (pavedRoad(x, z)) return g.height(x, z) + RISE.road;
+    if (streetsPlan?.walks.holds(x, z)) return g.height(x, z) + RISE.walk;
+    return hills.height(x, z) + RISE.foot;
+  };
   // End a driveway at the service lane on the bank, before the drop to the street below.
-  const access = raised ? (x: number, z: number) => onRoad(x, z) || (!!raised[Math.floor(z / g.cell) * n + Math.floor(x / g.cell)] && lanes.holds(x, z)) : onRoad;
-  const shopFronts = near ? site.frontages?.flatMap(({ wall }) => wall ? [wall.map((v, i) => v - (i % 2 ? z0 : x0))] : []) : undefined;
+  const driveway = raised ? (x: number, z: number) => onRoad(x, z) || (!!raised[Math.floor(z / g.cell) * n + Math.floor(x / g.cell)] && lanes.holds(x, z)) : onRoad;
+  const shopFronts = near ? site.frontages?.flatMap(({ wall }) => wall && Math.max(wall[0], wall[2]) >= x0 - 10 && Math.min(wall[0], wall[2]) < x0 + size + 10 &&
+    Math.max(wall[1], wall[3]) >= z0 - 10 && Math.min(wall[1], wall[3]) < z0 + size + 10 ? [wall.map((v, i) => v - (i % 2 ? z0 : x0))] : []) : undefined;
   const reservedFront = shopFronts?.length ? (x: number, z: number, half: number) => shopFronts.some(([a, b, c, d]) => gap(x, z, a, b, c, d) < half) : undefined;
-  const { solid, walls, drives, aprons, faces } = buildHouses(houses, g, mask, wall, roof, region, near, access, bits, flues, fits, walkAt, pavement, near && region.cc === 'us' ? houseStreets(addresses, lines) : undefined, reservedFront);
+  const { solid, walls, drives, aprons, faces, entrances, lights, publicWays } = buildHouses(houses, g, mask, wall, roof, region, near, driveway, bits, flues, fits, walkAt, pavement, near && region.cc === 'us' ? houseStreets(addresses, lines) : undefined, reservedFront);
+  const doorways = publicWays.length ? beside(publicWays, DOOR_CLEARANCE) : undefined;
+  for (const [x, z, a, b] of publicWays) {
+    const n = Math.ceil(Math.hypot(a - x, b - z));
+    for (let i = 0; i < n; i++) mask.disc(x + (a - x) * i / n, z + (b - z) * i / n, 1.8, DRIVE);
+  }
+  for (const [x, y, z] of lights) floods.push(x + x0, y, z + z0, 38, 8, 0, 0, 1, .76, .49);
+  // Leave room for the far corner of a pickup and a 1.5 m walk along the doors.
+  if (shopFronts) entrances.push(...shopFronts);
+  const pathsIn = entrances.length ? beside(entrances, 4.75) : undefined;
+  const noBay = pathsIn || spots ? (x: number, z: number) => keptOpen(x, z) || !!pathsIn?.(x, z) : undefined;
   if (near) for (const d of [...drives, ...aprons]) mask.fill([d], DRIVE);
   const bookSigns = near && fronts ? emblemsOf(fronts, streets, pois, g, x0, z0, trades) : null;
   const names = new Names(streets), { shops, hangs, doors } = near ? hangSigns(pois, walls, wall, g, lines, x0, z0, trim, region, mask, bustle, under, bookSigns?.signed) : { shops: [], hangs: [], doors: [] };
   if (bookSigns) fillWindows(bookSigns.signed, bookSigns.windows, wall);
   const paths = near ? roadways(lines, true) : null;
-  const props = paths ? furnish(lines, g, mask, names, region, x0, z0, seed, walk, occupied, paths, photo, (x, z, grass) => keptOpen(x, z) || onRoad(x, z) || (grass && !!paved?.(x, z)), listed) : { trees: [], cars: [], lamps: [], signals: [], things: [], posts: [], corners: [] };
+  const props = paths ? furnish(lines, g, mask, names, region, x0, z0, seed, walk, occupied, paths, photo, (x, z, grass) => keptOpen(x, z) || onRoad(x, z) || !!doorways?.(x, z) || (grass && !!paved?.(x, z)), listed) : { trees: [], cars: [], lamps: [], signals: [], things: [], posts: [], corners: [] };
   const shares = custom?.parked;
   for (const { name, lat, lon, reach } of custom?.areas ?? []) {
     const [x, z] = toLocal(origin, lat, lon);
@@ -594,7 +615,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const { poles, wires } = paths ? wire(automatic, g, mask, names, region, walls, props.posts, occupied, paths, under, x0, z0, seed) : { poles: [], wires: [] };
   if (measured) for (const m of measured) kit!.power(m, g, x0, z0, (x, z) => site.elev.at((tx + x / size) / TILES, (ty + z / size) / TILES), props, poles, wires);
   for (let i = 0; i < poles.length; i += 5) props.posts.push(poles[i], poles[i + 2], 0.17, 9);
-  if (near) outside(lines, doors, walls, g, mask, region, free.length ? (x, z) => keptOpen(x, z) || onRoad(x, z) : onRoad, props, x0, z0, seed);
+  const access = new Access(lines, g, mask, walk, lanes, mark);
+  if (near) outside(lines, doors, walls, g, mask, region, free.length ? (x, z) => keptOpen(x, z) || onRoad(x, z) : onRoad, props, x0, z0, seed, access);
   // Reserve the spots that must stay clear even when the survey comes late.
   const avoid = near && listed ? new Near() : undefined;
   const growsNot = free.length ? (x: number, z: number) => keptOpen(x, z) || !!paved?.(x, z) : paved;
@@ -641,7 +663,10 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   if (avoid) for (let i = signsAt; i < props.posts.length; i += 4) avoid.add(props.posts[i] - x0, props.posts[i + 1] - z0, 1.35);
 
   // Car parks.
-  if (measured) for (const m of measured) kit!.park(m, g, x0, z0, use, props);
+  // A street stop on a sidewalk can be closer to the centre of a narrow parking aisle.
+  if (near) access.stops(sights, (x, z) => !streetsPlan?.walks.holds(x, z) && (paved ? paved(x, z) : !!parking?.holds(x, z)), pavedRoad);
+  const clearWalks = new Walks(lines, access.strips);
+  if (measured) for (const m of measured) kit!.park(m, g, x0, z0, use, props, clearWalks);
   if (paved || parking) {
     // Reserve the crossing where a shared footway connects two stretches of trail.
     const ends = new Set<string>();
@@ -649,21 +674,20 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     const walks = ways.filter(({ bikes, p }) => bikes === 'footway' && [0, p.length - 2].every(i => ends.has(`${p[i]},${p[i + 1]}`)));
     const shared = walks.length ? roadbed(walks.map(w => lineOf({ ...w, rank: 1 }, k)), size) : null;
     const open = (x: number, z: number) => (paved ? paved(x, z) : parking!.holds(x, z) && !footways.holds(x, z)) && !occupied(x, z, 0.4) && !(mask.at(x, z) & (HOUSE | WATER | WOOD | LAWN)) && !posts.hit(x, z, 0.8) && !shared?.(x, z, 0.3, 1);
-    const { bays, marks } = baysOf(lines, open, taken!, seed);
+    const { bays, marks } = baysOf(lines, open, taken!, seed, noBay, clearWalks);
     if (cleared) for (const b of bays) cleared.keep(disc(b.x, b.z, 3.2, 8));
     for (const [ax, az, bx, bz] of marks) { const l = Math.hypot(bx - ax, bz - az), px = (-(bz - az) / l) * 0.05, pz = ((bx - ax) / l) * 0.05; g.drape(use, [ax + px, az + pz, ax - px, az - pz, bx - px, bz - pz, bx + px, bz + pz], WHITE, PAINT, 0.018); }
     const from = props.cars.length;
     for (const b of bays) if (b.car >= 0) {
       if (avoid) for (const d of [-1, 1]) avoid.add(b.x + b.dx * d, b.z + b.dz * d, 1.35);
-      const [y, pitch, lean] = g.stand(b.x, b.z, Math.sin(b.yaw), -Math.cos(b.yaw));
-      props.cars.push(b.x + x0, y + 0.01, b.z + z0, b.yaw, pitch, b.car, lean);
+      props.cars.push(b.x + x0, 0, b.z + z0, b.yaw, 0, b.car, 0);
     }
     if (region.cc === 'us') mixParking(props.cars, shares, from);
   }
 
   for (const [i, d] of drives.entries()) g.drape(walk, d, [0xa9a69d, 0x9d9a92, 0x5f6062][i % 7 ? 0 : 1], PLAIN, 0.03);
 
-  for (const a of aprons) g.drape(curb, a, 0xa39f96, PLAIN, RISE.walk + 0.026);
+  for (const a of aprons) g.path(curb, a, 0xa39f96, PLAIN, RISE.walk + 0.026, undefined, true);
 
   const lying: number[] = [];
   if (near) {
@@ -691,7 +715,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
         if (ends.has(key(x, z))) mouths.push({ x, z, dx: dx / l, dz: dz / l, half: Number(q.ramp ?? 0) ? 3.4 : q.oneway ? 6.8 : 10 });
       }
     });
-    const f = furnishFreeways({ lines, bridges, rims: spans.rims, spans, exits, routes, mouths, names, g, mask, tx, ty, k, x0, z0, size, seed, deck, roof, use, props, freeways });
+    const f = furnishFreeways({ lines, bridges, rims: spans.rims, spans, exits, routes, mouths, names, g, mask, tx, ty, k, x0, z0, size, seed, deck, roof, use, props, freeways, walks: clearWalks });
     boards = f.boards; solid.push(...f.solid);
   }
 
@@ -703,7 +727,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   }
   for (const t of risen) { t.lift(props.trees, 6, x0, z0); t.lift(plots, 8, x0, z0); t.lift(props.lamps, 5, x0, z0); }
   // Street furniture can be set down from either side of a street. Check its final place.
-  if (fields.length || free.length || trails || cuts.length) {
+  if (fields.length || trails || cuts.length || noBay) {
     const clear = (list: number[], n: number, z = 2, shut = closed) => {
       let to = 0;
       for (let i = 0; i < list.length; i += n) if (!shut(list[i] - x0, list[i + z] - z0)) {
@@ -712,7 +736,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       }
       list.length = to;
     };
-    clear(streetCars, 7); clear(props.cars, 7); clear(props.lamps, 5); clear(props.things, 6); clear(props.posts, 4, 1);
+    const blocked = noBay ? (x: number, z: number) => playing(x, z) || noBay(x, z) : closed;
+    clear(streetCars, 7, 2, blocked); clear(props.cars, 7, 2, blocked); clear(props.lamps, 5); clear(props.things, 6); clear(props.posts, 4, 1);
     clear(props.signals, 5, 2, playing); clear(plots, 8, 2, playing); clear(poles, 5, 2, playing);
   }
   if (trails) clearBelow((x, z) => trails.open(x, z) ? -Infinity : Infinity, { ...props, forms }, x0, z0);
@@ -745,6 +770,9 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       if (x >= x0 && x < x0 + size && z >= z0 && z < z0 + size) locals.push({ name: name.text, x, z, kind: '', shop: false, up: name.up });
     }
     if (radius > 0) for (const cars of [streetCars, props.cars]) for (let i = cars.length - 7; i >= 0; i -= 7) if (Math.hypot(cars[i] - x, cars[i + 2] - z) < radius) cars.splice(i, 7);
+  }
+  for (let i = streetCars.length - 7; i >= 0; i -= 7) {
+    if (clearWalks.car(streetCars[i] - x0, streetCars[i + 2] - z0, streetCars[i + 3])) streetCars.splice(i, 7);
   }
   if (region.cc === 'us' && streetCars.length) mixParking(streetCars, shares);
   const kerb = region.cc === 'us' ? streetCars.length : 0;
@@ -785,19 +813,10 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       const j = b.count && b.reversed ? pts.length - 3 - i * 3 : i * 3;
       pts[j] = (b.p[i * 2] - tx * EXT) * k + x0; pts[j + 1] = b.y![i]; pts[j + 2] = (b.p[i * 2 + 1] - ty * EXT) * k + z0;
     }
-    // Narrow paths normally ride on bare ground. At a landing both
-    // wheels need the paving height, including the one still on the path.
-    if (b.footbridge) for (const r of roads) if (!r.rank && !r.bridge && !r.dirt && !forFeet(r)) {
-      const p = r.pts, end = p.length - 3;
-      for (const i of [0, pts.length - 3]) {
-        if (p[0] === pts[i] && p[2] === pts[i + 2]) (r.drive ??= []).push(0);
-        if (p[end] === pts[i] && p[end + 2] === pts[i + 2]) (r.drive ??= []).push(end - 3);
-      }
-    }
     roads.push({ ...b.count && { count: b.count }, ...b.frontage && { frontage: true }, pts, rank: b.rank, half: b.half, walk: 0, verge: 0, oneway: b.oneway, bridge: true, lanes: b.lay && laid(b.p.map((v, i) => (v - (i % 2 ? ty : tx) * EXT) * k), b.lay, pts, x0, z0) });
   }
   for (const { pts, half, raised, frontage } of spans.joints) roads.push({ ...frontage && { frontage }, ...raised && { raised }, pts: new Float32Array(pts.map((v, i) => v + (i % 3 === 0 ? x0 : i % 3 === 2 ? z0 : 0))), rank: 0, half, walk: 0, verge: 0, oneway: 0, bridge: true });
-  for (const { pts, half } of flights.ways) roads.push({ pts: new Float32Array(pts.map((v, i) => v + (i % 3 === 0 ? x0 : i % 3 === 2 ? z0 : 0))), rank: 0, half, walk: 0, verge: 0, oneway: 0, bridge: true });
+  for (const { pts, half } of flights.ways) roads.push({ pts: new Float32Array(pts.map((v, i) => v + (i % 3 === 0 ? x0 : i % 3 === 2 ? z0 : 0))), rank: 0, half, walk: 0, verge: 0, oneway: 0, bridge: true, steps: true });
   if (map) {
     if (trails) piste!.draw(map.g, x0, z0, 768/size, 768, 768);
     for (const b of houses) if (b.min < 2.4) map.area(b.rings, '#d5cfc3');
@@ -820,7 +839,13 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   } : townAt(mask, soil, region.europe);
   const pending = !known && (missing & LATE) && late;
   if (known || pending) {
-    const bare: Bare = { tx, ty, lod, locks, cut, x0, z0, size, seed, region, mask, g: hills, open: fields.concat(plazas), houses, planted, onRoad, playing: closed, paved: growsNot, fronts: shopFronts, avoid, over: bridges.length || risen.length ? over : null, lift: risen.length ? (list, n) => { for (const t of risen) t.lift(list, n, x0, z0); } : undefined };
+    const bare: Bare = { tx, ty, lod, locks, cut, x0, z0, size, seed, region, mask, g: hills, open: fields.concat(plazas), houses, planted, onRoad, playing: doorways ? (x, z) => closed(x, z) || doorways(x, z) : closed, paved: growsNot, fronts: shopFronts, avoid, over: bridges.length || risen.length ? over : null, lift: risen.length ? (list, n) => { for (const t of risen) t.lift(list, n, x0, z0); } : undefined };
+    // A tree beside a storage row needs a patch of open soil in the asphalt.
+    const rows = houses.filter(b => b.storage);
+    if (rows.length) {
+      const aisle = beside(rows.map(b => b.rings[0].concat(b.rings[0].slice(0, 2))), 7);
+      bare.aisle = (x, z) => aisle(x, z) && coverAt(x, z) > 150;
+    }
     if (measured?.some(m => m.grove)) bare.local = (out, forms) => kit!.plantLocal(measured, g, mask, out, forms, x0, z0);
     if (known) {
       const add = grow(known, bare, walk);
@@ -835,13 +860,14 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const ride = g.fine ?? g, bank = hills !== g ? hills.fine?.h : undefined;
   return {
     faces: near ? f32(faces) : undefined,
+    publicWays: publicWays.length ? world(publicWays.flat()) : undefined,
     key: `${tx}/${ty}`, tx, ty, lod, x: x0, z: z0, size, cells: ride.n, heights: pending ? ride.h.slice() : ride.h, banks: pending ? bank?.slice() : bank, cover: finish, paving: (photo ? 0 : region.europe ? 2 : 1) + (trails && finish ? 3 : 0), relief: reliefOf(houses, mask, props.trees, x0, z0, size, forms),
     meshes: {
       land: surface, use: use.mesh(size), green: green.mesh(size), woods: blanket?.mesh(size), water: wet.mesh(size), walk: walk.mesh(size), curb: curb.mesh(size),
       fields: region.snow ? ink?.mesh() : paint(g, games, ink), road: road.mesh(size), mark: mark.mesh(size), deck: deck.mesh(size), roof: roof.mesh(size), wall: wall.mesh(size),
     },
     fields, floods: f32(floods), trees: f32(props.trees), forms: forms.length ? f32(forms) : undefined, yard: f32(plots), kerb, cars: f32(props.cars), lamps: f32(props.lamps), glows: f32(glowsOf(walls, x0, z0)), signals: f32(props.signals), things: f32(props.things), strewn: f32(lying), posts: f32(props.posts), corners: props.corners,
-    fits: f32(fits), drifts, tall: uncut.length ? f32(uncut) : undefined, flues: flues?.length ? f32(flues) : undefined, ...sortBits(bits, size), solid: world(solid), firm, fixed, wet: wetGrid, level: ground.level ?? undefined, roads, courts: f32(yard), shops, hangs, boards, emblems: bookSigns?.emblems ?? [], streets, areas, grounds, locals, busy: bustle.bytes(), poles: f32(poles), wires: f32(wires), map: map?.done(), missing,
+    fits: f32(fits), paths: g.pathData(), drifts, tall: uncut.length ? f32(uncut) : undefined, flues: flues?.length ? f32(flues) : undefined, ...sortBits(bits, size), solid: world(solid), firm, fixed, wet: wetGrid, level: ground.level ?? undefined, roads, courts: f32(yard), shops, hangs, boards, emblems: bookSigns?.emblems ?? [], streets, areas, grounds, locals, busy: bustle.bytes(), poles: f32(poles), wires: f32(wires), map: map?.done(), missing,
   };
 }
 
@@ -892,6 +918,18 @@ export async function localsAround(site: Site, tx: number, ty: number, reach: nu
 function each(layers: VectorTile['layers'], name: string, fn: (q: Record<string, unknown>, geo: Geo, extent: number, type: number, id: number | undefined) => void) {
   const l = layers[name];
   if (l) for (let i = 0; i < l.length; i++) { const f = l.feature(i); fn(mapTags(f.properties), f.loadGeometry(), l.extent, f.type, f.id); }
+}
+/** Keep only the nearby pieces of long shop fronts or storage rows in the search. */
+function beside(lines: number[][], pad: number) {
+  const pieces = new Pieces(lines.map(p => ({ p })), pad, 32);
+  return (x: number, z: number) => {
+    const near = pieces.at(x, z);
+    for (let i = 0; i < near.length; i += 2) {
+      const p = lines[near[i]], j = near[i + 1];
+      if (gap(x, z, p[j], p[j + 1], p[j + 2], p[j + 3]) < pad) return true;
+    }
+    return false;
+  };
 }
 const G = 28;
 /** Estimate the ground beside the streets from the photo and the surrounding buildings. */
@@ -1009,7 +1047,7 @@ function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number) {
   }
   const at = (x: number, z: number, pad: number) => (cells.get(id(x, z)) ?? []).filter((b) => { const q = box.get(b)!; return x > q[0] - pad && z > q[1] - pad && x < q[2] + pad && z < q[3] + pad; });
   // On the map a shop often lies a little beside its house. Every house around it gets windows, the signs come later.
-  for (const p of pois) if (p.shop) for (const b of at(p.x, p.z, 1)) if ((b.style < SHED ? b.style > HOME : b.style >= PIERS) && !b.min && !b.grand && !b.cover && b.use !== 'stand' && b.use !== 'parking' && (b.use !== 'small' || b.h > 6)) b.shop = true;
+  for (const p of pois) if (p.shop) for (const b of at(p.x, p.z, 1)) if ((b.style < SHED ? b.style > HOME : b.style >= PIERS) && !b.min && !b.grand && !b.civic && !b.storage && !b.cover && b.use !== 'stand' && b.use !== 'parking' && (b.use !== 'small' || b.h > 6)) b.shop = true;
   // An address can be just outside its outline. Keep it in that building even if the next one has more room.
   for (const p of pois) if (p.shop || p.kind === 'Stage') {
     let best: House | undefined, far = 4;
@@ -1022,7 +1060,7 @@ function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number) {
         if (d < far) { best = b; far = d; }
       }
     }
-    if (!best || best.grand || best.use === 'stand' || best.use === 'parking' || (best.use === 'small' && best.h <= 6)) continue;
+    if (!best || best.grand || best.civic || best.storage || best.use === 'stand' || best.use === 'parking' || (best.use === 'small' && best.h <= 6)) continue;
     best.shop = true; p.house = best; (best.shops ??= []).push({ x: p.x, z: p.z });
   }
   for (const l of lines) if (l.rank > 1 && l.rank !== RAIL) for (let s = 0; s < l.len; s += 3) {
