@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Познань в 3D</title>
+<meta name="claude:search" content="Познань в 3D: тринадцать зданий и площадей города, которые можно повернуть и приблизить. Старый Рынок с Ратушей, собор, Императорский замок, Опера, стадион и другие. День и ночь, отдельный вид центра с высоты. Модели для полёта на джетпаке.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b9cfe4,#101722);--ink:light-dark(#17202b,#eef2f6);--bar:light-dark(rgba(255,255,255,.9),rgba(18,25,35,.9));--on:#b3452f;--soft:light-dark(#4b5967,#b4c0cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.panel{position:fixed;background:var(--bar);border-radius:10px;padding:12px 16px}
+header{top:16px;left:16px;max-width:min(420px,calc(100vw - 32px))}
+h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:650}#text{margin:0;color:var(--soft);font-size:15px}
+nav{left:16px;right:16px;bottom:16px;display:flex;gap:8px;overflow-x:auto;padding:10px;scrollbar-width:thin}
+[hidden]{display:none!important}nav button{flex:none}button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer}
+button:hover{background:light-dark(#0001,#fff2)}button[aria-pressed=true]{background:var(--on);color:#fff}button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#light,#light[aria-pressed=true]{position:fixed;top:16px;right:16px;background:var(--bar);color:var(--ink)}
+#wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:18px}
+@media(max-width:640px){header{right:16px;top:72px;max-width:none}h1{font-size:22px}#light{top:16px}}
+</style></head><body>
+<canvas id="c" aria-label="Модель здания. Тяните, чтобы повернуть, крутите колесо, чтобы приблизить"></canvas>
+<header class="panel"><h1 id="name">Познань</h1><p id="text">Загружаю модели…</p></header>
+<button id="light" aria-pressed="false">Ночь</button>
+<nav class="panel" id="list" aria-label="Места"></nav><div id="wait">Загружаю…</div>
+<script type="module" src="./main.ts"></script></body></html>

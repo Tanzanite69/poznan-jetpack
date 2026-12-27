@@ -3,7 +3,9 @@
 ## Sources
 
 - Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL 1.0), read through https://overpass-api.de/api/interpreter on 27 December 2026. Used for outlines, streets, the pins in city.ts and the counts below.
-- TODO Photos are candidates only. None has been opened or compared yet. Copy the ones really used here with author, URL and licence.
+- The market square (`public/poznan/*.bin`, `rynek-plan.ts`) comes from "Poznań After Hours", a 3D walk published by the owner of this project. Its building outlines are © OpenStreetMap contributors (ODbL 1.0). Its credits say that heights, fronts and interiors are partly estimated.
+- Outlines, floors and tower heights of the other models © OpenStreetMap contributors (ODbL 1.0): ways 365954906, 169874406, 246117826, 343867710, 490881244, 239060359, 199048095, 279545051, 430104877, 27950513, 363747422, relation 1483520 and their building parts.
+- Looks and proportions estimated by eye from Wikimedia Commons, https://commons.wikimedia.org/wiki/File: plus the name. Diego Delso, Castillo_Imperial,_Poznan,_Polonia,_2014-09-18,_DD_47.jpg and Teatr_Wielki,_Poznan,_Polonia,_2014-09-18,_DD_53.jpg (CC BY-SA 4.0). Magda Felis, Poznań_-_Ostrów_Tumski,_Katedra_-_MF-IMG_1456.JPG (CC BY-SA 3.0 pl). Four.mg, Wieżowiec_Bałtyk,_Poznań.jpg (CC BY-SA 4.0). A.Savin, Poznan_10-2013_img19_Old_Brewery.jpg (CC BY-SA 3.0). Axe, Widok_panoramiczny_na_stadion_miejski_-_Poznań.JPG and Koefbac, Ulica_Bułgarska,_stadion_Inea,_lodowisko_Ligawa_w_Poznaniu.jpg (CC BY-SA 4.0). MTP Sp. z o.o., Dziś_Iglica_-_kiedyś_wieża_górnośląska.jpg (CC BY-SA 4.0). Historia3012, Biblioteka_Raczyńskich_w_Poznaniu.jpg (CC BY-SA 4.0). Tadeusz Rudzki, POL_Poznań_Okrąglak.jpg (CC BY-SA 3.0). Fara_Poznan_Fasada.jpg (CC BY-SA 3.0).
 
 ## Ordinary streets
 
@@ -28,24 +30,32 @@ The same eight every round. All are `lat,lon,look`.
 - Start: from the north-west corner of Stary Rynek the tower of the Ratusz stands free. An earlier pin on Wielka cut it off and faced the sun.
 - OpenStreetMap inside the city limits: 86,008 buildings, 64,035 with storeys, 290 with a height, 51 with a wall material, 166 with a start date. 16,477 ways paved in stone, 7,759 with lane counts, 816 tram ways, 59,492 single trees.
 
+## Models
+
+Seen on the bench only (`npm run dev`, /models.html), never yet in the city with its streets and ground.
+
+| Model | Certain | Estimated |
+| --- | --- | --- |
+| Stary Rynek, Ratusz | plan | heights, details |
+| Fara | plan, front from a photo | heights |
+| Katedra | plan, towers 62 m and 44 m | chapels simplified |
+| Zamek Cesarski | plan, tower and west wing from a photo | tower 49 m, courts, east wing |
+| Teatr Wielki | plan, front from a photo | back |
+| Raczyńskich, Okrąglak, Bałtyk | plan, floors, fronts from photos | details |
+| Targi, Iglica | plan of hall 11, photo by night | heights |
+| Stary Browar | outline of the Atrium only | blocks, roofs, chimney place |
+| Stadion | outline, pitch | roof shape and heights |
+| Zamek Królewski | plan, tower 30 m on the map | all fronts: no photo was found |
+| Cytadela | plan, 23 m | steps |
+
 ## Work list
 
-Seen in the pictures, most visible first.
-
-- [ ] Ratusz: a plain white tower. Needs the loggia, attic and clock tower. OSM w30611684, tags say 16 m and 4 floors.
-- [ ] Stary Rynek: the houses around it are red brick or plain. The merchants' houses need their own colours. One block south of the Ratusz overhangs the square on nothing (52.407783,16.934122,355).
-- [ ] Katedra: bright red block. OSM w279545051 has height 0.1, an obvious mistake.
-- [ ] Teatr Wielki: OSM w343867710 has height 1, an obvious mistake. Portico and steps missing.
-- [ ] Zamek Cesarski: no tower, just low arcades. OSM r1483520.
-- [ ] Stadion: a closed grey box without a roof or a bowl. OSM w27950513.
-- [ ] Targi: the Iglica does not exist. Hall below it is OSM w239060359. Find a better public view once it is modelled.
-- [ ] Cytadela: the obelisk (OSM w430104877, 23 m) is not in view.
-- [ ] Biblioteka Raczyńskich: the colonnade is missing, a kiosk stands in front.
-- [ ] Stary Browar: ordinary shop fronts.
-- [ ] Fara: a pointed spire on a tower. Compare with photos.
-- [ ] Święty Marcin at the pin is asphalt with parked cars. OSM says paving stones.
-- [ ] Bałtyk and Okrąglak: right outline, own fronts missing.
-- [ ] Malta: pale strips on the water. Look from a second angle.
+- [ ] See every model in the city: does it stand on the ground, do map buildings poke through, are the approaches free? The Royal Castle and the obelisk stand on hills.
+- [ ] Cold start under five seconds with the square loaded late.
+- [ ] Zamek Królewski: find a free photo and correct the tower, which is modelled higher than the map says.
+- [ ] Stary Browar: the Pasaż wing (way 181129696) and the old brewery house.
+- [ ] Districts: Jeżyce, Łazarz, Wilda, Rataje, Sołacz. Colours and roofs through book.json.
+- [ ] Streets, paving and trees for the whole city through data.json.
 
 ## What is missing
 
