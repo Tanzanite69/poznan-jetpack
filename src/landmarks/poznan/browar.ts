@@ -55,8 +55,8 @@ export function brewery() {
   return k.done(lights([lathe([[0, 32.6], [1.1, 32.6], [1.1, 38.2], [0, 38.2]], 0xffe2b0, 10).translate(X, 0, Z)], 0xffcf8a));
 }
 
-/** Length and width of the Pasaż. ESTIMATED from the perspective of one photo: put the outline of way 181129696 here. */
-export const PASAZ = { L: 256, W: 66 };
+/** Length and width of the Pasaż. After the outline of way 181129696. */
+export const PASAZ = { L: 220, W: 66 };
 // ---- Stary Browar, the Pasaż: grey woven front between two towers (-x), long brick side to the park (-z) with rippled steel around a glass entrance, two drums at the end by the Atrium (+x).
 export function passage() {
   const k = new Kit(), { L, W } = PASAZ, w = W / 2, x0 = -L / 2, x1 = L / 2, h = 19, at = (f: number) => x0 + 7 + (L - 20) * f;

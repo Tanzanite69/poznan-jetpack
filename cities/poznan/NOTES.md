@@ -6,6 +6,9 @@
 - The market square (`public/poznan/*.bin`, `src/landmarks/poznan/rynek-plan.ts`) comes from "Poznań After Hours", a 3D walk published by the owner of this project. Its building outlines are © OpenStreetMap contributors (ODbL 1.0). Its credits say that heights, fronts and interiors are partly estimated.
 - Outlines, floors and tower heights of the other models © OpenStreetMap contributors (ODbL 1.0): ways 365954906, 169874406, 246117826, 343867710, 490881244, 239060359, 199048095, 279545051, 430104877, 27950513, 363747422, relation 1483520 and their building parts.
 - Looks and proportions estimated by eye from Wikimedia Commons, https://commons.wikimedia.org/wiki/File: plus the name. Diego Delso, Castillo_Imperial,_Poznan,_Polonia,_2014-09-18,_DD_47.jpg and Teatr_Wielki,_Poznan,_Polonia,_2014-09-18,_DD_53.jpg (CC BY-SA 4.0). Magda Felis, Poznań_-_Ostrów_Tumski,_Katedra_-_MF-IMG_1456.JPG (CC BY-SA 3.0 pl). Four.mg, Wieżowiec_Bałtyk,_Poznań.jpg (CC BY-SA 4.0). A.Savin, Poznan_10-2013_img19_Old_Brewery.jpg (CC BY-SA 3.0). Axe, Widok_panoramiczny_na_stadion_miejski_-_Poznań.JPG and Koefbac, Ulica_Bułgarska,_stadion_Inea,_lodowisko_Ligawa_w_Poznaniu.jpg (CC BY-SA 4.0). MTP Sp. z o.o., Dziś_Iglica_-_kiedyś_wieża_górnośląska.jpg (CC BY-SA 4.0). Historia3012, Biblioteka_Raczyńskich_w_Poznaniu.jpg (CC BY-SA 4.0). Tadeusz Rudzki, POL_Poznań_Okrąglak.jpg (CC BY-SA 3.0). Fara_Poznan_Fasada.jpg (CC BY-SA 3.0).
+- Trams: lines and stops from OpenStreetMap, fetched when the site is built. Cars after photos of the Moderus Gamma by Msz2001 and the Solaris Tramino by Szczecinolog (CC BY-SA 4.0).
+- Second round of looks, all from Wikimedia Commons unless said otherwise. Districts: Kamil Czaiński, MOs810. Zamek Królewski, Stary Browar, stadium: Jakub Hałun, Koefbac, Adrian Grycuk (CC BY-SA 3.0 pl), A.Savin, Radomil, Axe, and fotopolska.eu 173915. Bridges and streets of the centre: Koefbac (Most Jordana), Аимаина хикари (Most św. Rocha, CC0), Gorofil (Fontanna Wolności), Diego Delso, Henryk Borawski, MOs810 (Alfa), Borzpoz (św. Marcin, CC0), Hotel_Bazar_Poznań_RB1.JPG (author not named). Only looked at, no photo is part of the game.
+- Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
 
 ## Ordinary streets
 
@@ -32,33 +35,27 @@ The same eight every round. All are `lat,lon,look`.
 
 ## Models
 
-Seen on the bench only (`npm run dev`, /models.html), never yet in the city with its streets and ground.
-
 | Model | Certain | Estimated |
 | --- | --- | --- |
 | Stary Rynek, Ratusz | plan | heights, details |
-| Fara | plan, front from a photo | heights |
-| Katedra | plan, towers 62 m and 44 m | chapels simplified |
-| Zamek Cesarski | plan, tower and west wing from a photo | tower 49 m, courts, east wing |
-| Teatr Wielki | plan, front from a photo | back |
-| Raczyńskich, Okrąglak, Bałtyk | plan, floors, fronts from photos | details |
-| Targi, Iglica | plan of hall 11, photo by night | heights |
-| Stary Browar | outline of the Atrium only | blocks, roofs, chimney place |
+| Fara, Katedra, Teatr Wielki, Zamek Cesarski | plan, fronts from photos | some heights, backs |
+| Raczyńskich, Okrąglak, Bałtyk, Targi, Iglica | plan, floors, fronts from photos | details |
+| Zamek Królewski | plan, two sides from photos | north-west and north-east fronts |
+| Stary Browar, Pasaż | outlines, fronts from photos | roofs, the exact curve of the Pasaż |
 | Stadion | outline, pitch | roof shape and heights |
-| Zamek Królewski | plan, tower 30 m on the map | all fronts: no photo was found |
 | Cytadela | plan, 23 m | steps |
+| Most Jordana, Most św. Rocha | place, length, look | heights of the arches |
+| Collegium Minus, Teatr Polski, Hotel Bazar, św. Marcin, Alfa | place, bearing, front from photos | depths, heights, backs |
+| Fontanna Wolności, Poznańskie Krzyże | look | exact place |
+| Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
+| Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |
 
 ## Work list
 
-- [ ] See every model in the city: does it stand on the ground, do map buildings poke through, are the approaches free? The Royal Castle and the obelisk stand on hills.
-- [ ] Cold start under five seconds with the square loaded late.
-- [ ] Zamek Królewski: find a free photo and correct the tower, which is modelled higher than the map says.
-- [ ] Stary Browar: the Pasaż wing (way 181129696) and the old brewery house.
-- [ ] Districts: Jeżyce, Łazarz, Wilda, Rataje, Sołacz. Colours and roofs through book.json.
-- [ ] Streets, paving and trees for the whole city through data.json.
+- [ ] See everything of the second round in the city, by day and by night.
+- [ ] Bridges Chrobrego, Królowej Jadwigi, Lecha, Teatralny, Uniwersytecki. Arkadia, Fredry church, Kaponiera.
+- [ ] Cold start under five seconds.
 
 ## What is missing
 
-- Trams on their lines. The engine has them for Seattle only.
 - Roof heights. The `heights` tool reads USGS surveys only.
-- Photo comparison of sights and streets.

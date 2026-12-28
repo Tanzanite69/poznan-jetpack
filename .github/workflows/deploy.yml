@@ -16,9 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
-      # What the map data steps below make and keep. LEAD, TRAMS: add the file that tools/poznan/trams.mjs writes on a line of its own.
+      # What the map data steps below make and keep.
       MAP_FILES: |
         public/poznan/lanes.bin
         public/poznan/s-*
@@ -38,7 +38,8 @@ jobs:
       - name: Name the map data
         id: name
         run: |
-          echo "key=poznan-map-${{ hashFiles('cities/poznan/data.json', 'tools/city-data.mjs', 'tools/streets.mjs', 'tools/poznan/trees.mjs', 'tools/poznan/trams.mjs', 'tools/seattle/book.mjs', 'tools/seattle/freeways.mjs', 'tools/seattle/pack.mjs') }}" >> "$GITHUB_OUTPUT"
+          echo "key=poznan-map-${{ hashFiles('cities/poznan/data.json', 'tools/city-data.mjs', 'tools/streets.mjs', 'tools/poznan/trees.mjs', 'tools/seattle/book.mjs', 'tools/seattle/freeways.mjs', 'tools/seattle/pack.mjs') }}" >> "$GITHUB_OUTPUT"
+          echo "trams=poznan-trams-${{ hashFiles('tools/poznan/trams.mjs') }}" >> "$GITHUB_OUTPUT"
           echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Look for kept map data
         id: kept_map
@@ -59,8 +60,6 @@ jobs:
         run: |
           fetch() {
             timeout --kill-after=10s 14m npm run city -- data poznan || return 1
-            # LEAD, TRAMS: put the next line to work once the tool is there. It must fail cleanly like the one above.
-            # timeout --kill-after=10s 6m node tools/poznan/trams.mjs || return 1
           }
           if fetch; then echo "got=true" >> "$GITHUB_OUTPUT"; else date -u > map-failed; echo "got=false" >> "$GITHUB_OUTPUT"; fi
       - name: Keep the map data
@@ -77,6 +76,42 @@ jobs:
         with:
           path: map-failed
           key: failed-${{ steps.name.outputs.key }}-${{ steps.name.outputs.day }}
+      # The tram lines are kept apart, so that either can fail without the other. The same rules: asked once, kept, and
+      # after a failure not asked again before the next day.
+      - name: Look for kept tram lines
+        id: kept_trams
+        uses: actions/cache/restore@v6
+        with:
+          path: public/poznan/trams.json
+          key: ${{ steps.name.outputs.trams }}
+      - name: See whether the trams failed today
+        id: trams_failed_today
+        if: steps.kept_trams.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: trams-failed
+          key: failed-${{ steps.name.outputs.trams }}-${{ steps.name.outputs.day }}
+      - name: Fetch the tram lines
+        id: trams
+        if: steps.kept_trams.outputs.cache-hit != 'true' && steps.trams_failed_today.outputs.cache-hit != 'true'
+        run: |
+          if timeout --kill-after=10s 12m node tools/poznan/trams.mjs; then echo "got=true" >> "$GITHUB_OUTPUT"
+          else date -u > trams-failed; echo "got=false" >> "$GITHUB_OUTPUT"; echo "::warning title=Poznań trams::No tram lines today. This build has no trams."; fi
+      - name: Keep the tram lines
+        if: steps.trams.outputs.got == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: public/poznan/trams.json
+          key: ${{ steps.name.outputs.trams }}
+      - name: Remember that the trams failed today
+        if: steps.trams.outputs.got == 'false'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: trams-failed
+          key: failed-${{ steps.name.outputs.trams }}-${{ steps.name.outputs.day }}
+
       # Has to come before the lint step, which fails on a data.json without its files.
       - name: Go on without the map data if it is missing or broken
         run: |

@@ -3,7 +3,8 @@ import { parkedLines } from '../shared/cars';
 import type { Aerial, Photo } from './aerial';
 import earcut from 'earcut';
 import type { VectorTile } from '@mapbox/vector-tile';
-import { gap, hash, lonOf, mix, smooth, tileCorner, tileSize, TILES, toLocal, type Origin, tint } from '../shared/geo';
+import { quarterAt } from '../shared/character';
+import { gap, hash, latOf, lonOf, mix, smooth, tileCorner, tileSize, TILES, toLocal, type Origin, tint } from '../shared/geo';
 import { runsNear } from '../shared/ski';
 import { inSteamboat, type Region } from '../shared/region';
 import type { Numbers } from './plates';
@@ -77,7 +78,7 @@ export async function buildTile(site: Site, tx: number, ty: number, lod: number,
 }
 
 async function square(site: Site, tx: number, ty: number, lod: number, first: boolean, late: ((job: () => Promise<Late>) => void) | undefined, patient: boolean): Promise<TileData> {
-  const { origin, region } = site, near = lod === 0, seed = Math.floor(hash(tx, ty) * 1e9);
+  const { origin } = site, region = { ...site.region, ...quarterAt(latOf((ty + .5) / TILES), lonOf((tx + .5) / TILES)) }, near = lod === 0, seed = Math.floor(hash(tx, ty) * 1e9);
   const size = tileSize(origin), [x0, z0] = tileCorner(origin, tx, ty), n = CELLS, k = size / EXT;
   // Ordinary map inputs share one deadline. A genuine empty answer is complete.
   const until = performance.now() + (first ? 1800 : patient ? 12000 : 4500);
