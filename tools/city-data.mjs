@@ -44,6 +44,8 @@ export function checkData(slug, { lanes, streets, book, trees, pistes, heights }
       let count = columns[key]?.[0];
       if (key === 'roof.h') {
         check(['roof.key', 'roof.base', 'roof.rise'].every(k => columns[k]?.[0] === count), `Mismatched height columns in ${path}. ${fix}`);
+        // Storeys, years and whole roofs from a city's own model come together or not at all.
+        if (columns['roof.floors'] || columns['form.n']) check(['roof.floors', 'roof.year', 'roof.form'].every(k => columns[k]?.[0] === count) && ['x', 'z', 'c'].every(k => columns['form.' + k]?.[0] === columns['form.c']?.[0]), `Mismatched roof columns in ${path}. ${fix}`);
         for (const grid of ['ground', 'bank']) {
           const cells = columns[grid + '.cells'], points = columns[grid + '.i'], cm = columns[grid + '.cm'];
           if (cells || points || cm) check(cells?.[0] === 1 && points && points[0] === cm?.[0], `Bad ${grid} samples in ${path}. ${fix}`);

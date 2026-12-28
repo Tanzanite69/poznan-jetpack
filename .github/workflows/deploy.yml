@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       # What the map data steps below make and keep.
       MAP_FILES: |
@@ -119,6 +119,46 @@ jobs:
             echo "::warning title=Poznań map data::No usable map data. This build has no surveyed paving, lanes, fronts or trees."
             rm -f cities/poznan/data.json public/poznan/lanes.bin public/poznan/s-*
           fi
+
+      # The city's own 3D model (GEOPOZ, CC BY 4.0): real roofs, heights, storeys, years and trees. About 950 open tiles of the inner city are read one after
+      # another, once, and kept as small records until tools/poznan/geopoz.mjs changes. What does not fit into one day's 14 minutes is read the next day, from where it
+      # stopped, and after a failure nobody asks again before the next day either. The middle of the city comes first, so half of it is already useful.
+      - name: Name the city model
+        id: model
+        run: echo "key=poznan-geopoz-${{ hashFiles('tools/poznan/geopoz.mjs') }}" >> "$GITHUB_OUTPUT"
+      - name: Look for the kept city model
+        id: kept_model
+        uses: actions/cache/restore@v6
+        with:
+          path: geopoz
+          key: ${{ steps.model.outputs.key }}-${{ steps.name.outputs.day }}
+          restore-keys: ${{ steps.model.outputs.key }}-
+      - name: See whether any of it is missing
+        id: want_model
+        run: |
+          if [ "${{ steps.kept_model.outputs.cache-hit }}" = "true" ] || grep -qs '"complete":true' geopoz/state.json; then echo "ask=false" >> "$GITHUB_OUTPUT"; else echo "ask=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Read the city model
+        if: steps.want_model.outputs.ask == 'true'
+        run: |
+          mkdir -p geopoz
+          timeout --kill-after=10s 17m node tools/poznan/geopoz.mjs geopoz || echo "::warning title=City model::The city's 3D model could not be read to the end today."
+      - name: Keep the city model
+        if: steps.want_model.outputs.ask == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: geopoz
+          key: ${{ steps.model.outputs.key }}-${{ steps.name.outputs.day }}
+      - name: Put the real roofs and trees on the map
+        run: |
+          mkdir -p before-model && cp public/poznan/s-* cities/poznan/data.json before-model/ 2>/dev/null || true
+          if ! ls geopoz/h-*.json.gz >/dev/null 2>&1 || ! timeout --kill-after=10s 8m node tools/poznan/geopoz-pack.mjs geopoz; then
+            echo "::warning title=City model::No city model in this build. Roofs and heights are the engine's own guesses."
+            rm -f public/poznan/s-* cities/poznan/data.json
+            if [ -f before-model/data.json ]; then mv before-model/data.json cities/poznan/; fi
+            mv before-model/s-* public/poznan/ 2>/dev/null || true
+          fi
+          rm -rf before-model
 
       - name: Check city folders without a browser
         run: npm run city -- lint
