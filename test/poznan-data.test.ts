@@ -164,12 +164,14 @@ describe('asking the map server', () => {
 });
 
 // CI drops data.json when the map server fails, and the tests run after that.
-describe.skipIf(!existsSync('cities/poznan/data.json'))('the whole command', () => {
+const setup = existsSync('cities/poznan/data.json') ? JSON.parse(readFileSync('cities/poznan/data.json', 'utf8')) : {};
+describe.skipIf(!setup.lanes)('the whole command', () => {
   it('asks twice, writes every layer and keeps the art of the city', () => {
     const dir = mkdtempSync(join(tmpdir(), 'poznan-')), out = join(dir, 'public/poznan');
     try {
       mkdirSync(out, { recursive: true }); mkdirSync(join(dir, 'cities/poznan'), { recursive: true });
-      cpSync('cities/poznan/data.json', join(dir, 'cities/poznan/data.json'));
+      // The city's own model comes after this command and adds its layer to the file.
+      writeFileSync(join(dir, 'cities/poznan/data.json'), JSON.stringify({ ...setup, heights: undefined }));
       for (const f of ['rynek.bin', 'kamienice.bin']) cpSync('public/poznan/' + f, join(out, f));
       writeFileSync(join(out, 's-trees-1-1.bin'), 'stale');
       const count = { type: 'count' }, b = ring(500, 500, 20);

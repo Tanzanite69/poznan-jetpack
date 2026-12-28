@@ -6,13 +6,17 @@ import { areaOf, polygons } from './rings';
 // What is known about each building, from Overture Maps where it can be reached and otherwise from the street map.
 
 export type Use = '' | 'house' | 'flats' | 'office' | 'shop' | 'works' | 'parking' | 'small' | 'cover' | 'stand' | 'public' | 'bridge';
+/** Corners as x, z pairs, a corner and a height for each point of the roof, and faces as rings of points, the outer ring first. */
+export interface Form { spots: number[]; at: number[]; h: number[]; faces: number[][][] }
 export interface Raw {
   street?: string; rings: number[][]; x0: number; x1: number; z0: number; z1: number; lo: number;
   /** Height in metres, 0 if nobody knows. */ hi: number;
   /** A local survey can fill a gap without changing estimates next door. */ measured?: number;
   /** A flat roof and the street level the survey used, in metres. */ deck?: { h: number; base: number; floors: number; recorded: boolean };
   /** Ridge and drop to the eaves. Without a street level, h already uses the footing. */
-  profile?: { h: number; rise: number; base?: number };
+  profile?: { h: number; rise: number; base?: number; /** From the city's model, whose storeys can include the attic. */ city?: boolean };
+  /** The real roof from a city's own model, in metres above the lowest ground at the house. Its outline replaces that of the map. */ form?: Form;
+  /** When it was built, 0 or nothing if nobody knows. */ year?: number;
   /** First floor when the map gives a level instead of a clearance in metres. */ first?: number;
   /** Shared ground outline of a measured podium and the storeys on it. */ podium?: number[];
   /** Number of storeys, 0 if nobody knows. */ floors: number;

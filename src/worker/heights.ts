@@ -1,4 +1,4 @@
-import type { Raw } from './facts';
+import type { Form, Raw } from './facts';
 import type { Ground } from './geom';
 import type { Sheet } from './survey';
 
@@ -42,6 +42,34 @@ export function roofKey(o: Raw, size: number) {
   return key & 0x7fffffff;
 }
 
+/** What a city's own 3D model adds to the heights: storeys, years and whole roofs. tools/poznan/geopoz-pack.mjs writes it. Null if there is nothing, undefined if anything is odd. */
+function readCity(sheet: Sheet, count: number, size: number) {
+  const [floors, years, has] = ['floors', 'year', 'form'].map(k => sheet.list('roof.' + k));
+  if (!floors.length && !has.length) return null;
+  if ([floors, years, has].some(a => a.length !== count)) return undefined;
+  const forms: ({ rings: number[][]; form: Form } | undefined)[] = [], [n, x, z, c, h, r, ix] = ['n', 'x', 'z', 'c', 'h', 'r', 'i'].map(k => sheet.list('form.' + k)), k = size / 16384;
+  let a = 0, s = 0, t = 0, l = 0, p = 0, u = 0, v = 0;
+  for (let i = 0; i < count; i++) {
+    if (!has[i]) { forms.push(undefined); continue; }
+    let y = 0;
+    const spots: number[] = [], at: number[] = [], high: number[] = [], rings: number[][] = [], faces: number[][][] = [], corners = n[a++], outline = n[a++], sides = n[a++];
+    for (let j = 0; j < corners; j++, s++) {
+      spots.push((u += x[s]) * k, (v += z[s]) * k);
+      for (let m = 0; m < c[s]; m++) { at.push(j); high.push((y += h[t++]) / 20); }
+    }
+    const line = () => { const len = r[l++], out: number[] = []; for (let j = Math.abs(len), q = 0; j > 0; j--) out.push(q += ix[p++]); return { hole: len < 0, out }; };
+    for (let j = 0; j < outline; j++) rings.push(line().out.flatMap(q => [spots[q * 2], spots[q * 2 + 1]]));
+    for (let j = 0; j < sides; j++) {
+      faces.push([line().out]);
+      while (r[l] < 0) faces[j].push(line().out);
+    }
+    // A cut or damaged file ends in numbers that are none. Then the map's own houses stay.
+    if (![...spots, ...high].every(Number.isFinite) || !rings[0]?.length || faces.some(f => f.some(g => g.some(q => !(q >= 0 && q < at.length))))) return undefined;
+    forms.push({ rings, form: { spots, at, h: high, faces } });
+  }
+  return { floors, years, forms };
+}
+
 // One key for every kind of roof. Pages that still ask for roof.id will
 // find no rows, rather than taking a ridge for a shop or a raised part.
 export function readHeights(raw: Raw[], size: number, sheet: Sheet) {
@@ -49,10 +77,23 @@ export function readHeights(raw: Raw[], size: number, sheet: Sheet) {
   if (!keys.length || [values, bases, rises].some(a => a.length !== keys.length)) return;
   const index = new Map<number, number>();
   for (let i = 0; i < keys.length; i++) index.set(keys[i], i);
+  const city = readCity(sheet, keys.length, size);
+  if (city === undefined) return;
   for (const o of raw) {
     if (o.hidden || o.span || o.use === 'cover' || o.book?.front?.height) continue;
     const i = index.get(roofKey(o, size));
     if (i === undefined) continue;
+    if (city) {
+      const h = values[i] / 10;
+      if (o.lo || !(h >= 2 && h <= 300)) continue;
+      o.floors ||= city.floors[i];
+      if (city.years[i]) o.year = city.years[i] + 1900;
+      const form = city.forms[i];
+      if (form) { o.rings = form.rings; const xs = o.rings[0].filter((_, q) => !(q % 2)), zs = o.rings[0].filter((_, q) => q % 2); o.x0 = Math.min(...xs); o.x1 = Math.max(...xs); o.z0 = Math.min(...zs); o.z1 = Math.max(...zs); o.form = form.form; }
+      // Where one outline is only a part of a house, or several, there is a height and no more.
+      if (rises[i] < 0) o.hi = h; else o.profile = { h, rise: rises[i] / 10, city: true };
+      continue;
+    }
     const h = values[i] / 10, rise = rises[i] / 10;
     if (!(h >= o.lo + 2 && h <= 830)) continue;
     // An unclassified median only fills a gap, including a podium or wing.
