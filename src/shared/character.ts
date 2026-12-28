@@ -33,6 +33,14 @@ const PASTEL = [0xf0dfb8, 0xe9c9a4, 0xcfdcd0, 0xe6d3c6, 0xb9cdd6, 0xf1ead8, 0xe3
 const PORTLAND = [0xcdc7b8, 0xc2bbab, 0xd6d1c3, 0xb8b2a4, 0xcfc5b0], TRAVERTINE = [0xd9cdb4, 0xcfc2a8, 0xe0d6c0], CREAM = [0xe6dfcc, 0xe9e3d4, 0xe0d8c4, 0xd9d0bb];
 const TILE = [0xa9583a, 0xb5653f, 0x9c5038, 0xbd7450], SLATE = [0x4c5157, 0x565b60, 0x434a50, 0x62605e], ZINC = [0x7c868f, 0x6e7982, 0x88919a];
 
+// Poznań by eye from free photographs of its ordinary streets, see cities/poznan/NOTES.md. Tenements of smooth plaster in cream, ochre and grey, brick only as trim, roofs of red tile or dark felt.
+const TENEMENT = [0xddd0b0, 0xd2c09a, 0xc9bda2, 0xb8ad98, 0xe3dac4, 0xcbab78, 0xa89c88, 0xd8c6a6, 0xc7b8a6, 0xd9b99a], CLINKER = [0x96543f, 0x8a4c3b, 0xa3624b, 0x7f4738], ROOFS = [0x9c5038, 0x8f4a36, 0xa9583a, 0x4c4a4c, 0x5a5552];
+const PANEL = [0xe4dcc4, 0xe6e4dc, 0xe2d3a4, 0xd5d3cb, 0xe0c890, 0xdcd8cc, 0xd9a98a, 0xe5dfd0, 0xc9d2c6, 0xc5c4be], FELT = [0x5a5a5b, 0x66645f, 0x4c4a4c, 0x72706a];
+// The map says which streets have setts (tools/streets.mjs). Guess only the narrowest lanes.
+const POZNAN: Look = { walls: TENEMENT, bricks: CLINKER, roofs: ROOFS, stones: TENEMENT, brick: 0.07, tall: 0.03, glass: 0.25, piers: 0.05, modern: 0.32, homes: [0.02, 0, 0.08], rows: 0.3, attic: 0.45, crest: 0, steps: 0.5, gable: 0.88, hip: 0.4, bays: 0, balconies: 0.35, stone: 0.08, stately: 0.4, cornices: 0.88, bare: 0.25, conifer: 0.12, bold: 0.36, setts: [6, 0, 0, 0x7a7772] };
+const WILHELMINE: Look = { ...POZNAN, brick: 0.1, modern: 0.1, glass: 0.15, rows: 0.6, attic: 0.8, crest: 0.16, steps: 0.08, balconies: 0.72, bays: 0.35, stone: 0.16, bare: 0.08, cornices: 0.95, conifer: 0.05 };
+const SLABS: Look = { ...POZNAN, walls: PANEL, roofs: FELT, brick: 0.02, modern: 0.8, glass: 0.12, rows: 0.15, attic: 0.03, gable: 0.7, balconies: 0.6, stone: 0, bare: 0.7, cornices: 0.1, conifer: 0.15, bold: 0.42 };
+
 const AT: [number, number, number, Look][] = [
   // North America
   [42.35, -83.08, 0.45, { brick: 0.72, bricks: BUFF, walls: LIMESTONE, glass: 0.16, piers: 0.75, modern: 0.12, homes: BRICKY, hip: 0.4, porch: 0.85, rows: 0.12, stately: 0.5, tall: 0.3 }], // Detroit
@@ -104,6 +112,7 @@ const AT: [number, number, number, Look][] = [
   [48.21, 16.37, 0.3, { brick: 0.04, walls: [0xe9dfc4, 0xe0d2b0, 0xefe8d6, 0xd6c8a8, 0xdcd3c4], roofs: [...TILE, 0x5a5552], attic: 0.85 }], [50.08, 14.43, 0.25, { brick: 0.03, walls: PASTEL, roofs: TILE, attic: 0.95 }], // Vienna, Prague
   [54.35, 18.65, 0.2, { brick: 0.3, bricks: [0x9a4a36, 0x8a4433], walls: PASTEL, roofs: TILE, attic: 0.7, crest: 0.7, steps: 0.1 }], // Gdańsk
   [47.5, 19.05, 0.3, { brick: 0.12, walls: [0xe0c88f, 0xd6b87c, 0xe9dcc0, 0xc9a878, 0xd9c9b0], roofs: TILE, attic: 0.75, balconies: 0.35 }], [51, 20, 1.6, { brick: 0.12, walls: PASTEL, roofs: TILE, attic: 0.6 }], // Budapest, Kraków and Warsaw
+  [52.41, 16.92, 0.17, POZNAN], // Poznań, see also its districts below
   [41.39, 2.17, 0.3, { walls: [0xd9bf94, 0xcfae80, 0xe3cda6, 0xc9a07a, 0xdcc6a0, 0xd8a58a], brick: 0.14, bricks: [0xb0704f, 0xa56448], modern: 0.25, attic: 0, balconies: 0.92, palm: 0.12, fall: 0.15, shutters: [0.35, 0.35], stone: 0.35 }], // Barcelona
   [40.42, -3.7, 0.3, { brick: 0.45, bricks: [0xb0704f, 0xa56448, 0xbd8260], walls: [...OCHRE, ...LIMESTONE], roofs: TILE, attic: 0.35, balconies: 0.88, fall: 0.2 }], [37.2, -4.8, 1.3, { walls: [...WHITE, ...WHITE, 0xe2b878], roofs: TILE, brick: 0.06, attic: 0.3, balconies: 0.75, palm: 0.35, fall: 0.02, bare: 0.35 }], // Madrid, Andalusia
   [38.72, -9.14, 0.25, { walls: [...PASTEL, 0xf0dfa0, 0xe3a89a, 0x9fbfc9, ...WHITE], roofs: TILE, brick: 0.02, attic: 0.75, balconies: 0.8, palm: 0.12, fall: 0.05, bold: 0.4 }], [41.15, -8.62, 0.2, { walls: [0x9b8f7c, 0x6f8fae, 0xd9a35f, 0xb5493a, ...WHITE], roofs: TILE, brick: 0.02, attic: 0.8, balconies: 0.8, bold: 0.44 }], // Lisbon, Porto
@@ -127,9 +136,23 @@ const AT: [number, number, number, Look][] = [
   [-37.81, 144.96, 0.5, { brick: 0.6, bricks: [...RED, 0x7a6a5a], glass: 0.62, modern: 0.45, homes: [0.45, 0, 0.42], rows: 0.4, hip: 0.8, porch: 0.7, fall: 0.2 }], [-41.29, 174.78, 0.3, { brick: 0.1, walls: PASTEL, homes: [0.9, 0, 0.02], roofs: [0xa8443a, 0x4c5157, 0x5a7a5e], porch: 0.6, glass: 0.5 }], // Melbourne, Wellington
 ];
 
+const DISTRICTS: typeof AT = [
+  [52.4075, 16.93, 0.0115, { ...POZNAN, walls: [...TENEMENT, 0xd9b0a0, 0xc3cbb8, 0xe2cf96, 0xb9c3c6], brick: 0.05, modern: 0.12, rows: 0.65, attic: 0.8, crest: 0.05, steps: 0, balconies: 0.35, bays: 0.12, stone: 0.12, bare: 0.1, cornices: 0.95, conifer: 0.04, bold: 0.4 }], // Stare Miasto, Śródmieście
+  [52.4113, 16.952, 0.005, { ...POZNAN, modern: 0.12, rows: 0.6, attic: 0.7, bare: 0.18, conifer: 0.05 }], // Ostrów Tumski, Śródka
+  [52.4125, 16.9, 0.0095, WILHELMINE], [52.3985, 16.899, 0.0085, WILHELMINE], [52.3885, 16.924, 0.009, { ...WILHELMINE, balconies: 0.55, crest: 0.1, bare: 0.14 }], // Jeżyce, Łazarz, Wilda
+  [52.4235, 16.905, 0.0068, { ...POZNAN, walls: [0xe6dcc4, 0xddd0b0, 0xece6d8, 0xd8c6a6, 0xcfc6b4, 0xd6bb92], roofs: [0x9c5038, 0x8f4a36, 0xa9583a, 0x7f4738], brick: 0.05, glass: 0.1, modern: 0.15, homes: [0.03, 0, 0.06], rows: 0.04, gable: 0.96, hip: 0.65, attic: 0.65, balconies: 0.3, bays: 0.2, conifer: 0.18 }], // Sołacz
+  [52.387, 16.958, 0.0155, SLABS], [52.43, 16.933, 0.0115, SLABS], [52.458, 16.912, 0.016, SLABS], // Rataje, Winogrady, Piątkowo
+  [52.396, 16.872, 0.015, { ...POZNAN, modern: 0.38, rows: 0.12, attic: 0.25, gable: 0.85, hip: 0.5, bare: 0.4, balconies: 0.4, conifer: 0.18 }], // Grunwald
+];
+
 /** The character of the nearest city that has one written down, or nothing. */
 export function characterOf(lat: number, lon: number): Look {
   let best: Look = {}, near = 1;
-  for (const [a, b, reach, look] of AT) { const d = Math.hypot(a - lat, (b - lon) * Math.cos((lat * Math.PI) / 180)) / reach; if (d < near) { near = d; best = look; } }
+  // A district goes before the city around it, however close the middle of the city is.
+  for (const list of [DISTRICTS, AT]) if (near === 1) for (const [a, b, reach, look] of list) { const d = Math.hypot(a - lat, (b - lon) * Math.cos((lat * Math.PI) / 180)) / reach; if (d < near) { near = d; best = look; } }
   return best;
+}
+/** The look of one map square of Poznań, whose districts differ within a single ride. Nothing elsewhere: there the look of the start holds. */
+export function quarterAt(lat: number, lon: number): Look | undefined {
+  return Math.hypot(lat - 52.41, (lon - 16.92) * 0.61) < 0.17 ? characterOf(lat, lon) : undefined;
 }
