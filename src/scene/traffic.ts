@@ -90,7 +90,7 @@ export class Traffic {
   private bounds: number[] = [];
   private all: Car[] = []; private tick = 0; room = 0; honk = 0; private coats: THREE.Color[];
   /** How many of each sort there should be, from what the streets around are like. */ private quota: Partial<Record<Car['sort'], number>> = {}; private grown = false; private time = 0;
-  freeway: Freeway | null = null;
+  freeway: Freeway | null = null; /** The sections of trams that keep to their own track, see poznan-trams.ts. */ trams: Other[] = [];
   constructor(private streets: Streets, private props: Props, private fleet: Fleet, private eye: Eye, most: number, private transit: Transit, private wheels: Wheels, private crowd: Crowd, private wake: Wake, private chill: number) {
     const { region, origin } = streets.world; trafficIn(region.street.taxis, region.cc, seattle(origin) ? 'WASHINGTON' : ''); this.coats = region.street.taxis.map((t) => new THREE.Color(t.body));
     for (let i = 0; i < most; i++) this.all.push(this.blank(i, 'car', i));
@@ -532,6 +532,8 @@ export class Traffic {
       const bumper = gap;
       // A car on a ramp can only be ahead within sight, plus some room for steering.
       for (const o of this.freeway?.near ?? []) if (Math.abs(o.x - x) < LOOK * 1.25 && Math.abs(o.z - z) < LOOK * 1.25 && Math.abs(o.y - c.y) < 3) { const k = Math.cos(o.yaw - c.yaw); if (k > 0.5) ahead(o.x, o.z, 0.25 + (o.wide + wide) / 2, o.long / 2, k * o.v); }
+      // Behind a tram, or where one crosses. One that comes the other way has its own track beside the lane.
+      for (const o of this.trams) if (Math.abs(o.x - x) < LOOK * 1.25 && Math.abs(o.z - z) < LOOK * 1.25 && Math.abs(o.y - c.y) < 3) { const k = Math.cos(o.yaw - c.yaw), h = Math.sqrt(Math.max(0, 1 - k * k)); if (k > -0.7) ahead(o.x, o.z, 0.1 + wide / 2 + (Math.abs(k) * o.wide + h * o.long) / 2, (Math.abs(k) * o.long + h * o.wide) / 2, Math.max(0, k) * o.v); }
       const traffic = gap;
       if (Math.abs(me.y - c.y) < 3) { ahead(me.x, me.z, wide / 2 + 0.75, 1.1, Math.max(0, Math.cos(me.yaw - c.yaw)) * Math.abs(me.v)); if (gap < traffic && gap < 3 && c.v > 3 && !this.honk) this.honk = 6; }
       for (let k = 0; k < feet.length; k += 2) ahead(feet[k], feet[k + 1], wide / 2 + 1.3, 2.2, 0);
@@ -630,6 +632,8 @@ export class Traffic {
   }
   private draw(c: Car) { this.fleet.moving.push({ who: c, seed: c.seed, kind: c.kind, colour: this.coat(c), x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, roll: c.roll, rolled: c.rolled, brake: c.brake, driver: this.streets.world.region.left ? 1 : -1, taxi: c.taxi, dip: c.dip, lean: c.lean, steer: c.steer, blink: c.blink }); }
   private coat(c: Car) { return c.taxi ? this.coats[c.taxi - 1] : paintOf(c.kind, c.seed); }
+  /** Where everybody is who drives, for the trams. */
+  each(fn: (x: number, z: number, y: number, yaw: number, half: number, v: number) => void) { for (const c of this.all) if (c.on) for (let i = 0; i < c.parts.length; i += 4) fn(c.parts[i], c.parts[i + 1], c.y, c.parts[i + 2], c.parts[i + 3], c.v); }
   /** The cars on the ramps, for the stream. */
   ramps(): Other[] { const out: Other[] = []; for (const c of this.all) if (c.on && flows(c.on.road)) out.push({ x: c.x, y: c.y, z: c.z, yaw: c.yaw, v: c.v, long: c.len, wide: c.wide }); return out; }
   /** Takes over a car that comes down a ramp, right where it is. */
