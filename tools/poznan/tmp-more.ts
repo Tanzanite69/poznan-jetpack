@@ -19,4 +19,7 @@ function shot(w: number, h: number, e: number[], t: number[], fov = 45, light = 
   r.setSize(w, h, false); cam.aspect = w / h; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(e[0], e[1], e[2]); cam.lookAt(t[0], t[1], t[2]);
   sun.position.set(t[0] + light[0], light[1], t[2] + light[2]); sun.target.position.set(t[0], 0, t[2]); r.render(scene, cam);
 }
+(window as any).at = (n: string) => { const m = list.find((l) => l.name === n)!; return [m.lat, m.lon]; };
 Object.assign(window, { show, shot, ready: true });
+/** Where the walls of the shown model are at height y, as segments in world metres. */
+(window as any).slice = (y: number) => { const out: number[][] = [], v = new THREE.Vector3(); now!.updateMatrixWorld(true); now!.traverse((q) => { const g = (q as THREE.Mesh).geometry; if (!g) return; const p = g.attributes.position, n = g.index?.count ?? p.count; for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map((j) => v.fromBufferAttribute(p, g.index ? g.index.getX(i + j) : i + j).applyMatrix4(q.matrixWorld).toArray()), c: number[] = []; for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3]; if ((a[1] > y) !== (b[1] > y)) { const f = (y - a[1]) / (b[1] - a[1]); c.push(a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f); } } if (c.length === 4) out.push(c); } }); return out; };
