@@ -7,6 +7,8 @@
 - Outlines, floors and tower heights of the other models © OpenStreetMap contributors (ODbL 1.0): ways 365954906, 169874406, 246117826, 343867710, 490881244, 239060359, 199048095, 279545051, 430104877, 27950513, 363747422, relation 1483520 and their building parts.
 - Looks and proportions estimated by eye from Wikimedia Commons, https://commons.wikimedia.org/wiki/File: plus the name. Diego Delso, Castillo_Imperial,_Poznan,_Polonia,_2014-09-18,_DD_47.jpg and Teatr_Wielki,_Poznan,_Polonia,_2014-09-18,_DD_53.jpg (CC BY-SA 4.0). Magda Felis, Poznań_-_Ostrów_Tumski,_Katedra_-_MF-IMG_1456.JPG (CC BY-SA 3.0 pl). Four.mg, Wieżowiec_Bałtyk,_Poznań.jpg (CC BY-SA 4.0). A.Savin, Poznan_10-2013_img19_Old_Brewery.jpg (CC BY-SA 3.0). Axe, Widok_panoramiczny_na_stadion_miejski_-_Poznań.JPG and Koefbac, Ulica_Bułgarska,_stadion_Inea,_lodowisko_Ligawa_w_Poznaniu.jpg (CC BY-SA 4.0). MTP Sp. z o.o., Dziś_Iglica_-_kiedyś_wieża_górnośląska.jpg (CC BY-SA 4.0). Historia3012, Biblioteka_Raczyńskich_w_Poznaniu.jpg (CC BY-SA 4.0). Tadeusz Rudzki, POL_Poznań_Okrąglak.jpg (CC BY-SA 3.0). Fara_Poznan_Fasada.jpg (CC BY-SA 3.0).
 - Trams: lines and stops from OpenStreetMap, fetched when the site is built. Cars after photos of the Moderus Gamma by Msz2001 and the Solaris Tramino by Szczecinolog (CC BY-SA 4.0).
+- Roofs, heights, storeys, years of building and trees: "3D MODEL OF THE CITY OF POZNAŃ", Zarząd Geodezji i Katastru Miejskiego GEOPOZ, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://dane.gov.pl/en/dataset/9156. Buildings as of 21 December 2026, trees as of 6 February 2026, read from https://sip.poznan.pl/model3d/ since 28 December 2026.
+- That data was processed: roofs simplified and rounded to about 9 cm, small dormers left out, matched by overlap with outlines from Overture Maps and OpenStreetMap, trees merged with those of OpenStreetMap, crown widths estimated.
 - Second round of looks, all from Wikimedia Commons unless said otherwise. Districts: Kamil Czaiński, MOs810. Zamek Królewski, Stary Browar, stadium: Jakub Hałun, Koefbac, Adrian Grycuk (CC BY-SA 3.0 pl), A.Savin, Radomil, Axe, and fotopolska.eu 173915. Bridges and streets of the centre: Koefbac (Most Jordana), Аимаина хикари (Most św. Rocha, CC0), Gorofil (Fontanna Wolności), Diego Delso, Henryk Borawski, MOs810 (Alfa), Borzpoz (św. Marcin, CC0), Hotel_Bazar_Poznań_RB1.JPG (author not named). Only looked at, no photo is part of the game.
 - Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
 
@@ -58,4 +60,4 @@ The same eight every round. All are `lat,lon,look`.
 
 ## What is missing
 
-- Roof heights. The `heights` tool reads USGS surveys only.
+- Years of building for about half of the houses. Windows in gables under the real roofs.
