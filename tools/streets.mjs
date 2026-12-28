@@ -3,7 +3,13 @@
 import { Pack } from './seattle/pack.mjs';
 import { mx, my } from './seattle/shape.mjs';
 
-export const streetQuery = twoLane => 'way[railway=tram][!service]->.t;(way[highway][~"^cycleway(:left|:right|:both)?$"~"^(opposite_)?(lane|track)$"];way[highway][surface~"^(sett|cobblestone|bricks)$"];way(around.t:14)[highway~"^(primary|secondary|tertiary)$"][lanes~"^[4-9]$"];' +
+// Granite setts and concrete pavers look alike to a rider, and carry suffixes such as cobblestone:flattened or paving_stones:30.
+// Only for a city that asks for them with "paved": true. Most ways paved like this are footways, which this layer never draws.
+const LAID = '^(sett|cobblestone|unhewn_cobblestone|bricks|paving_stones)(:.*)?$', BRICKS = '^(sett|cobblestone|bricks)$';
+const DRIVEN = '^(primary|secondary|tertiary|residential|unclassified|living_street)$';
+
+export const streetQuery = (twoLane, paved = false) => 'way[railway=tram][!service]->.t;(way[highway][~"^cycleway(:left|:right|:both)?$"~"^(opposite_)?(lane|track)$"];' +
+  (paved ? `way[highway~"${DRIVEN}"][surface~"${LAID}"];` : `way[highway][surface~"${BRICKS}"];`) + 'way(around.t:14)[highway~"^(primary|secondary|tertiary)$"][lanes~"^[4-9]$"];' +
   'way[highway~"^(primary|secondary|tertiary)$"]["lanes:both_ways"=1];way[highway~"^(primary|secondary|tertiary)$"][lanes~"^[3579]$"][~"^turn:lanes:(forward|backward)$"~"^left[|]([^l]|$)"];' +
   (twoLane ? 'way[highway~"^(primary|secondary)$"][lanes=2][oneway!~"^(yes|1|true|-1)$"];way[highway~"^(primary|secondary)$"][!lanes][junction!=roundabout][oneway!~"^(yes|1|true|-1)$"];' : '') + ');out tags geom;';
 
@@ -36,11 +42,11 @@ export function cycle(t, side) {
   return (posts ? 1 : -1) * (17 + Math.round(Math.max(posts ? .5 : 0, buffer) * 10));
 }
 
-export function streets(ways, size, files) {
-  const squares = new Map();
+export function streets(ways, size, files, paved = false) {
+  const squares = new Map(), laid = RegExp(paved ? LAID : BRICKS);
   for (const { tags: t, geometry } of ways) {
     if (!/^(primary|secondary|tertiary|residential|unclassified|living_street)$/.test(t.highway) || (t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no')) continue;
-    const stone = +/^(sett|cobblestone|bricks)$/.test(t.surface), lanes = /^[1-9]$/.test(t.lanes) ? Number(t.lanes) : 0;
+    const stone = +laid.test(t.surface), lanes = /^[1-9]$/.test(t.lanes) ? Number(t.lanes) : 0;
     const left = cycle(t, 'left'), right = cycle(t, 'right'), turn = turnLane(t, lanes);
     // An unsided tag on a one-way street follows the local driving side.
     const one = /^(yes|1|true|-1)$/.test(t.oneway) && !t['cycleway:both'] && !t['cycleway:left'] && !t['cycleway:right'];

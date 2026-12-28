@@ -16,7 +16,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
+    env:
+      # What the map data steps below make and keep. LEAD, TRAMS: add the file that tools/poznan/trams.mjs writes on a line of its own.
+      MAP_FILES: |
+        public/poznan/lanes.bin
+        public/poznan/s-*
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +31,60 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+
+      # Poznań's map data is not in the repository. It is fetched once from OpenStreetMap's free shared server and then
+      # kept until data.json or a tool that packs it changes. An unchanged city asks the server nothing. If it fails,
+      # nobody asks again before the next day (UTC), and the city is published with the engine's own guesses instead.
+      - name: Name the map data
+        id: name
+        run: |
+          echo "key=poznan-map-${{ hashFiles('cities/poznan/data.json', 'tools/city-data.mjs', 'tools/streets.mjs', 'tools/poznan/trees.mjs', 'tools/poznan/trams.mjs', 'tools/seattle/book.mjs', 'tools/seattle/freeways.mjs', 'tools/seattle/pack.mjs') }}" >> "$GITHUB_OUTPUT"
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Look for kept map data
+        id: kept_map
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.MAP_FILES }}
+          key: ${{ steps.name.outputs.key }}
+      - name: See whether it failed today
+        id: failed_today
+        if: steps.kept_map.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: map-failed
+          key: failed-${{ steps.name.outputs.key }}-${{ steps.name.outputs.day }}
+      - name: Fetch the map data
+        id: fetch
+        if: steps.kept_map.outputs.cache-hit != 'true' && steps.failed_today.outputs.cache-hit != 'true'
+        run: |
+          fetch() {
+            timeout --kill-after=10s 14m npm run city -- data poznan || return 1
+            # LEAD, TRAMS: put the next line to work once the tool is there. It must fail cleanly like the one above.
+            # timeout --kill-after=10s 6m node tools/poznan/trams.mjs || return 1
+          }
+          if fetch; then echo "got=true" >> "$GITHUB_OUTPUT"; else date -u > map-failed; echo "got=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Keep the map data
+        if: steps.fetch.outputs.got == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.MAP_FILES }}
+          key: ${{ steps.name.outputs.key }}
+      - name: Remember that it failed today
+        if: steps.fetch.outputs.got == 'false'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: map-failed
+          key: failed-${{ steps.name.outputs.key }}-${{ steps.name.outputs.day }}
+      # Has to come before the lint step, which fails on a data.json without its files.
+      - name: Go on without the map data if it is missing or broken
+        run: |
+          if ! node --input-type=module -e "import { checkData, sources } from './tools/city-data.mjs'; console.log(checkData('poznan', sources('poznan')));"; then
+            echo "::warning title=Poznań map data::No usable map data. This build has no surveyed paving, lanes, fronts or trees."
+            rm -f cities/poznan/data.json public/poznan/lanes.bin public/poznan/s-*
+          fi
+
       - name: Check city folders without a browser
         run: npm run city -- lint
       - run: npm test
