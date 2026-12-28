@@ -15,7 +15,7 @@ import { Sheet } from '../src/worker/survey';
 // @ts-ignore The tools are plain JavaScript.
 import { ask, collect, contents, geodetic, house, records, solids, stands, tiles, tree, yearOf } from '../tools/poznan/geopoz.mjs';
 // @ts-ignore
-import { mixTrees, packRoofs, prepare, rowsOf, unpackTrees } from '../tools/poznan/geopoz-pack.mjs';
+import { machineSeen, mixTrees, packRoofs, prepare, rowsOf, unpackTrees } from '../tools/poznan/geopoz-pack.mjs';
 // @ts-ignore
 import { Pack } from '../tools/seattle/pack.mjs';
 // @ts-ignore
@@ -78,10 +78,10 @@ it('takes only tiles inside the area, the middle first, and no path out of the f
   expect(list.map((o: { uri: string }) => o.uri)).toEqual(['15/2/1.b3dm', '15/1/1.b3dm']);
 });
 
-const packed = (raws: Raw[], pts: P[][]) => {
-  const houses = solids(b3dm(pts.map(p => ({ a: known, pts: p })))).map(house).map((r: object) => prepare(r, X, Z, size)), { rows, stats } = rowsOf(raws, houses, size, roofKey), p = new Pack(size);
+const packed = (raws: Raw[], pts: P[][], seen?: Set<string>) => {
+  const houses = solids(b3dm(pts.map(p => ({ a: known, pts: p })))).map(house).map((r: object) => prepare(r, X, Z, size)), { rows, gone, stats } = rowsOf(raws, houses, size, roofKey, seen), p = new Pack(size);
   packRoofs(p, rows, size);
-  return { sheet: read(p), rows, stats };
+  return { sheet: read(p), rows, gone, stats };
 };
 
 it('puts the real roof on the matching outline, watertight, and nothing on its neighbour', () => {
@@ -97,6 +97,14 @@ it('puts the real roof on the matching outline, watertight, and nothing on its n
   expect(top(wall, -10, 0)).toBeCloseTo(14, 0); expect(top(roof, -10, 0)).toBeCloseTo(14, 0);
   expect(top(wall, -10, -6)).toBeCloseTo(9, 0); expect(top(roof, -10, -6)).toBeCloseTo(9, 0);
   expect([...wall.pos.a.subarray(0, wall.pos.n), ...roof.pos.a.subarray(0, roof.pos.n)].every(Number.isFinite)).toBe(true);
+});
+
+it('takes away what only a machine has seen from the air, and nothing else', () => {
+  const house = outline(-10, -6, 20, 12), shed = outline(24, 0, 7, 7), drawn = outline(24, 20, 7, 7);
+  shed.group = 'shed'; drawn.group = 'drawn';
+  expect(packed([house, shed, drawn], [gabled(-10, -6, 20, 12, 9, 14)], new Set(['shed'])).gone).toEqual([roofKey(shed, size)]);
+  const layer = { length: 2, feature: (i: number) => ({ properties: { id: 'ab'[i], sources: JSON.stringify([{ dataset: i ? 'OpenStreetMap' : 'Microsoft ML Buildings' }]) } }) };
+  expect([...machineSeen(layer)]).toEqual(['a']);
 });
 
 it('gives a part of a house its height only, and leaves damaged files alone', () => {

@@ -79,7 +79,10 @@ export function readHeights(raw: Raw[], size: number, sheet: Sheet) {
   for (let i = 0; i < keys.length; i++) index.set(keys[i], i);
   const city = readCity(sheet, keys.length, size);
   if (city === undefined) return;
+  const gone = new Set(sheet.list('roof.gone'));
   for (const o of raw) {
+    // Seen from the air by a machine, unknown to the city: no house at all.
+    if (gone.size && !o.lo && gone.has(roofKey(o, size))) { o.hidden = true; continue; }
     if (o.hidden || o.span || o.use === 'cover' || o.book?.front?.height) continue;
     const i = index.get(roofKey(o, size));
     if (i === undefined) continue;

@@ -158,8 +158,8 @@ export function packRoofs(pack, rows, size) {
 }
 
 /** The rows of one square: its outlines on the map against the houses of the city. key: roofKey. */
-export function rowsOf(raw, houses, size, key) {
-  const cell = 60, grid = new Map(), rows = new Map(), twice = new Set(), at = v => Math.floor(v / cell);
+export function rowsOf(raw, houses, size, key, seen = new Set()) {
+  const cell = 60, grid = new Map(), rows = new Map(), gone = [], twice = new Set(), at = v => Math.floor(v / cell);
   for (const h of houses) for (let i = at(h.x0); i <= at(h.x1); i++) for (let j = at(h.z0); j <= at(h.z1); j++) { const k = i + ' ' + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(h); }
   const stats = { outlines: 0, matched: 0, whole: 0, forms: 0, before: [], after: [] };
   for (const o of raw) {
@@ -169,6 +169,8 @@ export function rowsOf(raw, houses, size, key) {
     if (!near.size) continue;
     const m = match(o, [...near]);
     if (m !== null) stats.outlines++;
+    // An outline that only a machine saw from the air, where the city has no house at all: parasols, a stage, lorries.
+    if (m === null && seen.has(o.group)) gone.push(key(o, size));
     if (!m) continue;
     const k = key(o, size);
     // Two outlines with one key cannot be told apart.
@@ -177,7 +179,7 @@ export function rowsOf(raw, houses, size, key) {
     stats.after.push(m.h); stats.before.push(o.hi || (o.floors ? o.floors * 3.15 + 0.6 : NaN));
     rows.set(k, { key: k, ...m });
   }
-  return { rows: [...rows.values()], stats };
+  return { rows: [...rows.values()], gone, stats };
 }
 
 /** The trees of a packed square, in metres. */
@@ -199,6 +201,16 @@ export function mixTrees(city, map, size) {
 }
 const MOST_TREES = 9000;
 
+/** The outlines that nobody drew: they were found in pictures from the air. */
+export function machineSeen(layer) {
+  const ids = new Set();
+  for (let i = 0; i < (layer?.length ?? 0); i++) {
+    const { id, sources } = layer.feature(i).properties;
+    try { const list = JSON.parse(sources); if (id && list.length && list.every(s => /microsoft|google/i.test(s.dataset ?? s.provider ?? ''))) ids.add(id); } catch { /* No sources, no doubt. */ }
+  }
+  return ids;
+}
+
 /** Writes the files of the game into public/poznan/. dir: the records. */
 export async function pack(dir, out, vite, map) {
   const { fromOverture } = await vite.ssrLoadModule('/src/worker/facts.ts'), { roofKey } = await vite.ssrLoadModule('/src/worker/heights.ts'), { Overture } = await vite.ssrLoadModule('/src/worker/overture.ts');
@@ -212,13 +224,13 @@ export async function pack(dir, out, vite, map) {
     if (s.houses.length) {
       const tile = await map.get(14, s.x, s.y).catch(() => map.get(14, s.x, s.y)).catch(e => { console.warn(`${name}: ${e.message}`); return null; });
       if (tile) {
-        const { rows, stats } = rowsOf(fromOverture(tile, size), s.houses.map(r => prepare(r, s.x, s.y, size)), size, roofKey);
+        const { rows, gone, stats } = rowsOf(fromOverture(tile, size), s.houses.map(r => prepare(r, s.x, s.y, size)), size, roofKey, machineSeen(tile.layers.building));
         if (rows.length) {
-          const p = new Pack(size); packRoofs(p, rows, size);
+          const p = new Pack(size); packRoofs(p, rows, size); p.list('roof.gone').push(...gone);
           const body = p.done(); files.set(`s-heights-${name}.bin`, body); sum.bytes += body.length;
           for (const k of ['outlines', 'matched', 'whole', 'forms']) sum[k] += stats[k];
           sum.before.push(...stats.before); sum.after.push(...stats.after);
-          console.log(`houses ${name}: ${stats.matched} of ${stats.outlines} matched, ${stats.forms} real roofs, ${body.length} bytes`);
+          console.log(`houses ${name}: ${stats.matched} of ${stats.outlines} matched, ${stats.forms} real roofs, ${gone.length} ghosts taken away, ${body.length} bytes`);
         }
       }
     }
