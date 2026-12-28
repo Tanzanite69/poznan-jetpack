@@ -179,7 +179,7 @@ function nationalMuseum() {
 
 // ---- Arkadia: the city theatre of 1879 at the west end of Plac Wolności. A high stage house with gables, a loggia with urns to 27 Grudnia, a small belvedere.
 function arkadia() {
-  const k = new Kit(), C = 0xddd5bd, W = 0xe9e3d0, D = 0xb9ae97, ROOF = 0x4c5557, DARK = 0x2a3238, E = 14.2, T = 18.6;
+  const k = new Kit(), C = 0xe5decb, W = 0xeee9da, D = 0xb9ae97, ROOF = 0x4c5557, DARK = 0x2a3238, E = 14.2, T = 18.6;
   /** Bracketed main cornice on a front. */
   const eave = (L: number, y: number, x = 0) => [block(L, .5, .25, x, y - 1.5, -.1, W), block(L, .3, .5, x, y - .5, -.2, W), block(L + .6, .35, 1.1, x, y - .2, -.45, W), ...Array.from({ length: Math.floor(L / .75) }, (_, i) => block(.3, .5, .6, x - L / 2 + .4 + i * .75, y - .85, -.3, W))];
   /** Shop below, one tall window with a straight hood, two small ones on top. Pilaster strips between. */
@@ -198,11 +198,11 @@ function arkadia() {
   // West wing to Ratajczaka: three parts, the middle one with a low gable.
   const WEST: P2[] = [[-26.8, -17], [-7, -17.3], [-7, 12.4], [-18.4, 12.4], [-18.4, 15.6], [-26.6, 15.6]];
   k.add('stone', prism(outset(WEST, -.42), 0, E, C)); roof(WEST, E, 1.7, 5.5);
-  front([-26.6, 15.6], [-26.8, 3], 3, E); const mid = front([-27.2, 3], [-27.2, -8.8], 3, E, { twin: 1 }); front([-26.8, -8.8], [-26.8, -17], 3, E); gable(mid, 11.8, 2.4, E + .1, 0, 1.4); k.add('stone', prism([[-27, -8.8], [-26, -8.8], [-26, 3], [-27, 3]], 0, E, C)).add('copper', prism([[-27.4, -9], [-20, -9], [-20, 3.2], [-27.4, 3.2]], E + .1, E + 2.5, ROOF, [[-27.4, -3], [-20, -3], [-20, -2.8], [-27.4, -2.8]]));
+  front([-26.6, 15.6], [-26.8, 3], 3, E); const mid = front([-27.2, 3], [-27.2, -8.8], 3, E, { twin: 1 }); front([-26.8, -8.8], [-26.8, -17], 3, E); gable(mid, 11.8, 2.4, E + .1, 0, 1.4); k.add('stone', prism([[-26.75, -8.8], [-26, -8.8], [-26, 3], [-26.75, 3]], 0, E, C)).add('copper', prism([[-27.4, -9], [-20, -9], [-20, 3.2], [-27.4, 3.2]], E + .1, E + 2.5, ROOF, [[-27.4, -3], [-20, -3], [-20, -2.8], [-27.4, -2.8]]));
   k.add('stone', ...mid.at(...[-1.4, 1.4].map(x => block(.35, 3.2, .3, x, 6.6, -.12, W)), block(3.4, .3, .55, 0, 9.8, -.2, W)));
   front([-18.4, 15.6], [-26.6, 15.6], 2, E); front([-7, 12.4], [-18.4, 12.4], 3, E); front([-18.4, 12.4], [-18.4, 15.6], 1, E); front([-26.8, -17], [-6, -17.3], 6, E, { low: 'arch' });
   // Stage house with a gable at each end and urns on its corners.
-  const X0 = -13, X1 = 2, Z0 = -11.9, Z1 = 6.3, S: P2[] = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], H = 19.4; k.add('ashlar', prism(S, 0, H, C));
+  const X0 = -13, X1 = 2, Z0 = -11.9, Z1 = 6.3, S: P2[] = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], H = 21.2; k.add('ashlar', prism(S, 0, H, C));
   for (const [a, b, g] of [[[X0, Z1], [X0, Z0], 1], [[X1, Z0], [X1, Z1], 1], [[X1, Z1], [X0, Z1], 0], [[X0, Z0], [X1, Z0], 0]] as [P2, P2, number][]) { const f = on(a, b), n = 9; k.add('stone', ...f.at(...eave(f.L, H), ...spread(n, f.L).map(x => block(.3, 2.2, .15, x, H - 3.9, -.05, W)), block(f.L, .25, .3, 0, H - 4.2, -.1, W), block(f.L, .2, .25, 0, H - 1.8, -.1, W))); if (g) gable(f, f.L, 3.6, H + .1, 0, 1.2); }
   k.add('copper', prism([[X0, Z0 - .8], [X1, Z0 - .8], [X1, Z1 + .8], [X0, Z1 + .8]], H + .15, H + 3.8, ROOF, [[X0, -2.85], [X1, -2.85], [X1, -2.75], [X0, -2.75]]));
   const urn = (x: number, y: number, z: number, q = 1) => k.add('stone', block(.9 * q, 1 * q, .9 * q, x, y, z, W), lathe([[0, 0], [.2, 0], [.16, .15], [.5, .5], [.55, .75], [.3, .85], [.45, 1.1], [0, 1.15]].map(([r, h]): P2 => [r * q, h * q]), D, 9).translate(x, y + q, z)); for (const [x, z] of S) urn(x + (x < 0 ? .5 : -.5), H + .3, z + (z < 0 ? .2 : -.2), 1.5);
@@ -213,6 +213,8 @@ function arkadia() {
     k.add('copper', prism(rect(4.6, 10.4, 24.3, 1.95), 11.6, 12.7, ROOF, [[22.3, .5], [22.4, .5], [22.4, 3.4], [22.3, 3.4]]));
     // Stairs with a railing to the square.
     k.add('stone', ...f.at(...steps(9, .3, 2, .5, D))); void east; }
+  // A low porch at the north corner. ESTIMATED, only its outline is known.
+  { const r: P2[] = [[22, -17.6], [25.1, -18.3], [26.6, -17.6], [26.5, -13.2], [22, -12.6]]; k.add('stone', prism(r, 0, 3.6, C), ...cornice(r, [[3.4, .2, .35]], W)); }
   // Loggia: Doric columns, a flat roof with railing and urns.
   { const z0 = 12.2, z1 = 17.2, y = 4.9; k.add('stone', block(44.4, .9, z1 - z0 + 3.2, -4.6, y, (z0 + z1 - 3.2) / 2 + .1, W), block(44.9, .3, 1.2, -4.6, y + .9, z1 - .2, W), block(44, .15, 5, -4.6, 0, 14.7, D), ...Array.from({ length: 11 }, (_, i) => -26 + i * 4.25).flatMap(x => [...column(x, z1 - .6, .15, y - .15, .42, D, false, 12), block(.8, 1.25, .7, x, y + 1.2, z1 - .5, W)]), ...column(-26, 13.2, .15, y - .15, .42, D, false, 12), ...balustrade([-26.4, z1 - .5], [17.2, z1 - .5], y + 1.2, W, .55, 1), ...balustrade([-26.4, 15.8], [-26.4, z1 - .5], y + 1.2, W, .5, 1)); for (let i = 0; i < 11; i++) urn(-26 + i * 4.25, y + 2.3, z1 - .5, .75); }
   // Pavilion at the corner of the square, open below and above, with a slate cap.
