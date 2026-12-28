@@ -14,6 +14,13 @@ function pediment(k: Kit, w: number, h: number, x: number, y: number, z: number,
   k.add('stone', ...face(g, q, x, z, y));
 }
 
+/** A robed woman on a seat, facing south. */
+function seated(x: number, y: number, z: number) {
+  const c = 0x5a8a77, round = (line: P2[], n = 12) => lathe(line, c, n);
+  return [block(1.15, .95, .9, 0, 0, -.25, c), round([[0, 0], [.52, 0], [.46, .5], [.5, 1.02], [0, 1.08]]).scale(1, 1, 1.15).translate(0, 0, .42),
+    round([[0, .85], [.42, .9], [.36, 1.45], [.44, 1.85], [.17, 2.02], [.13, 2.12], [0, 2.14]]).scale(1, 1, .72).translate(0, 0, -.12), round([[0, 2.08], [.16, 2.16], [.19, 2.32], [.12, 2.48], [0, 2.52]]).translate(0, 0, -.08),
+    beam([.42, 1.75, -.1], [.55, 1.2, .3], .11, c), beam([.55, 1.2, .3], [.25, 1.12, .78], .09, c), beam([-.42, 1.75, -.1], [-.56, 1.25, .25], .11, c), beam([-.56, 1.25, .25], [-.5, 1.7, .62], .09, c)].map((g) => g.translate(x, y, z));
+}
 // ---- Raczyński Library: twelve pairs of columns towards Plac Wolności (south).
 function library() {
   const k = new Kit(), S = 0xe9e3d4, OCHRE = 0xc79a4b, g: THREE.BufferGeometry[] = [], xs = Array.from({ length: 13 }, (_, i) => (i - 6) * 2.72);
@@ -30,7 +37,7 @@ function library() {
   for (const s of [-1, 1]) for (const [a, b] of [[5.6, 12.4], [12.4, 19.2]]) k.add('stone', ...balustrade([s * a, 7.7], [s * b, 7.7], 14.95, S));
   k.add('copper', hip(37, 14.4, 0, -.2, 15, 18.2, 0x7fae97, 6, 0)); for (const s of [-1, 1]) k.add('stone', block(1.3, 2, 1.2, s * 9, 16.6, 1, 0x8b8a80));
   // Hygieia on her drum in front.
-  k.add('ashlar', block(2.4, .8, 2.4, 9.8, 0, 19, 0xb2aa9b), post(1, .85, 2.9, 9.8, .8, 19, 0xc8c0ae, 12), block(2, .4, 2, 9.8, 3.7, 19, 0xb2aa9b)).add('copper', lathe([[0, 0], [.75, 0], [.8, .8], [.45, 1.5], [.4, 2], [.16, 2.2], [.24, 2.5], [0, 2.8]], 0x4f7f6d, 10).translate(9.8, 4.1, 19));
+  k.add('ashlar', block(2.4, .8, 2.4, 9.8, 0, 19, 0xb2aa9b), post(1, .85, 2.9, 9.8, .8, 19, 0xc8c0ae, 12), block(2, .4, 2, 9.8, 3.7, 19, 0xb2aa9b)).add('copper', ...seated(9.8, 4.1, 19));
   return k.done();
 }
 

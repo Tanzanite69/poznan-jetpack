@@ -5,7 +5,7 @@ export default {
   author: 'Tanzanite69',
   start: { name: 'Poznań', cc: 'pl', lat: 52.407807, lon: 16.934294, look: 343, exact: true },
   stops: [
-    { name: 'Ratusz', kind: 'Landmark', lat: 52.408445, lon: 16.934574, look: 287, exact: true, up: 20 },
+    { name: 'Ratusz', kind: 'Landmark', lat: 52.408445, lon: 16.934574, look: 287, exact: true, up: 27 },
     { name: 'Zamek Królewski', kind: 'Castle', lat: 52.408903, lon: 16.931648, look: 303, exact: true, up: 14 },
     { name: 'Fara Poznańska', kind: 'Church', lat: 52.407113, lon: 16.93428, look: 189, exact: true, up: 12 },
     { name: 'Biblioteka Raczyńskich', kind: 'Library', lat: 52.408037, lon: 16.928647, look: 5, exact: true, up: 5 },
