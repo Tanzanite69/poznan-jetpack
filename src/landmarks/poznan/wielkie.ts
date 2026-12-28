@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
-import { Facade, flood, lights, shine } from '../kit';
+import { Facade, flood, shine } from '../kit';
 import { beam, block, cornice, dye, face, gable, helm, hip, Kit, lancet, lathe, ngon, outset, plate, post, prism, rect, steps, wall, type P2, type Win } from './kit';
+import { brewery, passage } from './browar';
+import { stadium } from './stadion';
+import { royal } from './zamek';
 
 // ---- Cathedral on Ostrów Tumski. Brick towers, green copper helms, a ring of cream chapels.
 function cathedral() {
@@ -68,82 +71,19 @@ function castle() {
   return k.done(m);
 }
 
-// ---- Stary Browar: red brick blocks with panels, steel barrel roofs, the chimney with a glass top.
-function brewery() {
-  const k = new Kit(), B = 0xbb6141, D = 0xa04f36, ST = 0x9aa1a5;
-  const hall = (x0: number, x1: number, z0: number, z1: number, h: number, barrel: 'x' | 'z' | '' = '', bay = 7) => {
-    const r: P2[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; k.add('brick', prism(r, 0, h, B), ...cornice(r, [[0, .2, 1.1], [h - 2.4, .12, .25], [h - 1.3, .25, .4], [h - .8, .45, .35], [h - .35, .65, .45]], D));
-    for (const [q, L, x, z] of [[0, x1 - x0, cx, z0], [2, x1 - x0, cx, z1], [1, z1 - z0, x1, cz], [3, z1 - z0, x0, cz]] as [number, number, number, number][]) {
-      const n = Math.max(1, Math.round(L / bay)), w = L / n, g: THREE.BufferGeometry[] = [], gl: THREE.BufferGeometry[] = [], sh: THREE.BufferGeometry[] = [];
-      for (let i = 0; i <= n; i++) g.push(block(1.1, h - 2.4, .5, -L / 2 + i * w, 0, -.2, B));
-      for (let i = 0; i < n; i++) { const u = -L / 2 + (i + .5) * w; g.push(block(w - 2.2, .3, .3, u, h * .56, -.12, D), block(w - 2.2, .3, .3, u, 4.9, -.12, D)); for (const t of [-1, 0, 1]) { const a = new THREE.Shape(); a.moveTo(-.45, 0); a.lineTo(.45, 0); a.lineTo(.45, 2); a.absarc(0, 2, .45, 0, Math.PI, false); a.lineTo(-.45, 0); for (const y of [6.6, 11.6, 16]) if (y + 3 < h - 2.4) gl.push(plate(a, .1, -.08, 0x2a3238, 5).translate(u + t * w * .26, y, 0)); } sh.push(block(w - 1.8, 3.9, .15, u, .4, -.05, 0x33424a)); }
-      k.add('brick', ...face(g, q, x, z)).add('glass', ...face([...gl, ...sh], q, x, z));
-    }
-    if (barrel) { const L = barrel === 'x' ? x1 - x0 : z1 - z0, R = (barrel === 'x' ? z1 - z0 : x1 - x0) / 2 - 1.2, s = new THREE.Shape(); s.moveTo(-R, 0); s.lineTo(R, 0); s.absellipse(0, 0, R, Math.min(R, 6.4), 0, Math.PI, false, 0); const g = plate(s, L - 2, -(L - 2) / 2, ST, 20); if (barrel === 'x') g.rotateY(Math.PI / 2); k.add('steel', g.translate(cx, h, cz)); for (let t = -L / 2 + 2; t < L / 2 - 1; t += 2.4) { const rib = dye(new THREE.TorusGeometry(R, .12, 4, 24, Math.PI).scale(1, Math.min(R, 6.4) / R, 1), 0x5d6468).translate(0, 0, t); if (barrel === 'x') rib.rotateY(Math.PI / 2); k.add('steel', rib.translate(cx, h, cz)); } }
-  };
-  // Atrium, in blocks that follow its outline.
-  hall(-39, 0, -46, -22, 20, 'z', 8); hall(2, 36, -57, -26, 21, 'x', 8); hall(-38, -12, -8, 47, 22, 'z', 8); hall(8, 38, -8, 46, 21, 'z', 7.5);
-  k.add('glass', block(20, 23, 52, -2, 0, 19, 0x4d6470), block(46, 21, 16, -4, 0, -15, 0x4d6470)); for (let z = -6; z < 46; z += 3.2) k.add('steel', block(20.4, .25, .25, -2, 23, z, ST)); for (let x = -26; x < 20; x += 3.2) k.add('steel', block(.25, .25, 16.4, x, 21, -15, ST));
-  // The chimney with its glass top.
-
-  k.add('brick', lathe([[2.4, 20], [2.1, 27], [1.9, 35.6], [2.3, 36], [2.3, 36.6], [0, 36.6]], B, 20).translate(3, 0, -8)).add('steel', lathe([[2.4, 36.6], [2.7, 36.6], [2.7, 37], [0, 37]], 0x454b4f, 20).translate(3, 0, -8), ...Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return post(.09, .09, 6, 3 + Math.sin(a) * 1.75, 37, -8 + Math.cos(a) * 1.75, 0x454b4f, 5); }), lathe([[1.9, 43], [1.6, 44], [.8, 45], [0, 45.3]], 0x60686c, 20).translate(3, 0, -8)).add('glass', lathe([[1.6, 37], [1.6, 43]], 0x86a7a8, 16).translate(3, 0, -8));
-  const lamp = lights([lathe([[0, 37.4], [1.2, 37.4], [1.2, 42.6], [0, 42.6]], 0xffe2b0, 10).translate(3, 0, -8)], 0xffcf8a);
-  return k.done(lamp);
-}
-
-// ---- Stadium: white membrane roofs, highest along the pitch, over blue stands. One can fly in.
-export const BOWL = (t: number, r = 1): P2 => { const c = Math.cos(t), s = Math.sin(t), n = 3.2; return [Math.sign(c) * Math.abs(c) ** (2 / n) * 96 * r, Math.sign(s) * Math.abs(s) ** (2 / n) * 104 * r]; };
-function stadium() {
-  const k = new Kit(), N = 96, WHITE = 0xe9e9e4, T = (i: number) => i / N * Math.PI * 2, tri: Record<string, number[]> = {};
-  const quad = (key: string, a: number[], b: number[], c: number[], d: number[]) => (tri[key] ??= []).push(...a, ...b, ...c, ...a, ...c, ...d);
-  // How high the edge of the roof is around the bowl: 42 m along the sides, 30 at the ends.
-  const high = (t: number) => 29 + 14 * Math.abs(Math.cos(t)) ** 1.6;
-  const point = (t: number, u: number): number[] => { const h = high(t), [x, z] = BOWL(t, 1 - .43 * u), y = 9 + (h - 9) * Math.sin(Math.min(1, u * 2.5) * Math.PI / 2) - Math.max(0, u - .5) * 12; return [x, y, z]; };
-  for (let i = 0; i < N; i++) {
-    const a = T(i), b = T(i + 1), mid = (a + b) / 2;
-    for (let j = 0; j < 10; j++) { const u = j / 10, v = (j + 1) / 10, sag = (t: number, w: number) => { const p = point(t, w); return p; }; const m0 = point(mid, u), m1 = point(mid, v); m0[1] += .5; m1[1] += .5; quad('skin', sag(a, u), m0, m1, sag(a, v)); quad('skin', m0, sag(b, u), sag(b, v), m1); }
-    // Rows of seats in two tiers, with a band of boxes between them.
-    for (const [r0, y0, r1, y1, n] of [[.55, 1.4, .72, 10, 8], [.75, 14, .87, 23, 8]]) for (let j = 0; j < n; j++) { const p = (t: number, q: number, y: number) => { const [x, z] = BOWL(t, r0 + (r1 - r0) * q); return [x, y, z]; }, ya = y0 + (y1 - y0) * j / n, yb = y0 + (y1 - y0) * (j + 1) / n, key = (i + (j >> 1)) % 12 < 2 ? 'seatw' : 'seat'; quad(key, p(a, j / n, yb), p(b, j / n, yb), p(b, (j + 1) / n, yb), p(a, (j + 1) / n, yb)); quad('step', p(a, j / n, ya), p(b, j / n, ya), p(b, j / n, yb), p(a, j / n, yb)); }
-    const e = (t: number, r: number, y: number) => { const [x, z] = BOWL(t, r); return [x, y, z]; };
-    quad('glass', e(a, .75, 10.4), e(b, .75, 10.4), e(b, .75, 13.8), e(a, .75, 13.8)); quad('step', e(a, .55, 0), e(b, .55, 0), e(b, .55, 1.4), e(a, .55, 1.4)); quad('step', e(a, .87, 23), e(b, .87, 23), e(b, .87, 14), e(a, .87, 14));
-    // Outside: open concrete decks behind steel masts.
-    for (const y of [4.6, 9, 14]) k.add('concrete', prism([BOWL(a, .985), BOWL(b, .985), BOWL(b, .86), BOWL(a, .86)], y - .5, y, 0xa5a49c)); if (i % 4 && i % 24 > 2) quad('glass', e(a, .93, .3), e(b, .93, .3), e(b, .93, 4), e(a, .93, 4));
-    if (i % 3 === 0) { const [x, z] = BOWL(a, .985), P = Array.from({ length: 11 }, (_, j) => point(a, j / 10)); k.add('concrete', post(.55, .45, 14, x, 0, z, 0x9b9a93, 8)); for (let j = 0; j < 10; j++) k.add('paint', beam([P[j][0], P[j][1] - .5, P[j][2]], [P[j + 1][0], P[j + 1][1] - .5, P[j + 1][2]], .3, 0xc9cac6, 5)); k.add('paint', beam([x, 14, z], [BOWL(a, .95)[0], 19, BOWL(a, .95)[1]], .22, 0xc9cac6, 5)); }
-  }
-  const C: Record<string, ['paint' | 'concrete' | 'glass' | 'stone', number]> = { skin: ['paint', WHITE], seat: ['paint', 0x1d4f9e], seatw: ['paint', 0xdfe3e6], step: ['concrete', 0x8f8f89], glass: ['glass', 0x31424d] };
-  for (const [key, p] of Object.entries(tri)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); k.add(C[key][0], dye(g, C[key][1])); }
-  // Pitch, 105 by 68, mown in stripes.
-  for (let i = 0; i < 14; i++) k.add('grass', block(75, .12, 8.2, 0, .12, -53.3 + i * 8.2, i % 2 ? 0x3f7a2f : 0x4c8a38)); const line = (w: number, d: number, x: number, z: number) => k.add('stone', block(w, .03, d, x, .25, z, 0xf2f2ee));
-  for (const s of [-1, 1]) { line(.14, 105, s * 34, 0); line(68, .14, 0, s * 52.5); line(40.3, .14, 0, s * 36); for (const t of [-1, 1]) line(.14, 16.5, t * 20.15, s * 44.25); k.add('paint', ...[-3.66, 3.66].map(x => post(.07, .07, 2.44, x, .2, s * 52.5, 0xffffff, 6)), beam([-3.66, 2.64, s * 52.5], [3.66, 2.64, s * 52.5], .07, 0xffffff)); }
-  line(68, .14, 0, 0); k.add('stone', dye(new THREE.RingGeometry(9.05, 9.2, 48).rotateX(-Math.PI / 2).translate(0, .29, 0), 0xf2f2ee));
-  const glow = lights(Array.from({ length: 48 }, (_, i) => { const p = point(T(i * 2), 1); return dye(new THREE.BoxGeometry(1.2, .3, 1.2).translate(p[0], p[1] - .4, p[2]), 0xffffff); }), 0xf3f6ff);
-  return k.done(glow);
-}
-
 // ---- Citadel: the obelisk above its long stairs.
 function obelisk() {
   const k = new Kit(), S = 0xa9a79f; k.add('ashlar', ...[[13, .9], [9.6, 1.8], [6.6, 3.6]].map(([w, y]) => block(w, y, w, 0, 0, 0, 0x98968e)), prism(rect(4.2, 4.2), 3.6, 5.4, S), prism(rect(3.5, 3.5), 5.4, 21.6, S, rect(2.2, 2.2)), prism(rect(2.2, 2.2), 21.6, 23.4, S, rect(.1, .1)));
   k.add('ashlar', ...face(steps(12, .9, 5, .5, 0xa7a49b), 2, 0, 6.5), ...face(steps(12, .9, 5, .5, 0xa7a49b), 0, 0, -6.5)); k.add('copper', ...face([block(2.4, 1.1, .12, 0, 7.4, -1.76, 0x54655a)], 2)); return k.done();
 }
 
-// ---- Royal Castle on Przemysł's hill: brick tower with a stepped crown beside steep gabled houses.
-function royal() {
-  const k = new Kit(), B = 0xb5694b, P = 0xcfa98a, R = 0x8d4632, m = new Facade();
-  // Main house along the slope, and the cross wing. Heights after OpenStreetMap: 12 m walls, 19 m ridges.
-  m.ring([[-8.3, -16.6], [9.2, -16.6], [9.2, 14], [-8.3, 14]], 0, 12.6, { style: 'brick', colour: B, bay: 3.2, floor: 4 }); k.add('tiles', gable(17.5, 30.6, .45, -1.3, 12.6, 20.4, 'z', R)); k.add('stone', ...cornice([[-8.3, -16.6], [9.2, -16.6], [9.2, 14], [-8.3, 14]], [[12.1, .2, .5]], 0xd9cbb2));
-  for (const z of [-17, 14.4]) { const s = new THREE.Shape(); s.moveTo(-8.9, 0); s.lineTo(8.9, 0); for (let i = 0; i < 5; i++) { s.lineTo(8.9 - i * 1.78, 1.9 + i * 1.75); s.lineTo(7.12 - i * 1.78, 1.9 + i * 1.75); } for (let i = 4; i >= 0; i--) { s.lineTo(-7.12 + i * 1.78, 1.9 + i * 1.75); s.lineTo(-8.9 + i * 1.78, 1.9 + i * 1.75); } s.lineTo(-8.9, 0); for (const [x, y, h] of [[-4, .8, 3.2], [-1.4, .8, 5.6], [1.4, .8, 5.6], [4, .8, 3.2]]) s.holes.push(lancet(x, y, 1.1, h)); k.add('brick', plate(s, .8, 0, B).translate(.45, 12.5, z - .4)).add('stone', block(12, 6.6, .3, .45, 12.8, z, P)); }
-  // The tower at the west corner, 43 m with its crown.
-  const x = -1.2, z = 19.4, w = 9.6; k.add('brick', block(w, 36, w, x, 0, z, B), ...[-1, 1].flatMap(a => [-1, 1].map(b => block(1.5, 31, 1.5, x + a * w / 2, 0, z + b * w / 2, B))));
-  for (let q = 0; q < 4; q++) { const g = wall(-w / 2, w / 2, 0, 36, [{ x: 0, y: 6, w: 1.2, h: 3.4, gothic: true, trim: .2 }, { x: 0, y: 14, w: 1.2, h: 3.4, gothic: true, trim: .2 }, ...[-2.5, 0, 2.5].map((u): Win => ({ x: u, y: 22, w: 1.3, h: 7.4, gothic: true, trim: .2 }))], B, { deep: .4, trim: 0x8d4833 }), X = x + [0, 1, 0, -1][q] * (w / 2 + .4), Z_ = z + [-1, 0, 1, 0][q] * (w / 2 + .4); k.add('brick', ...face([...g.stone, ...g.frames, ...Array.from({ length: 6 }, (_, i) => block(1, 1.9, .9, -4.5 + i * 1.8, 37, .1, B)), block(w + 2.4, 1.6, 1, 0, 35.4, 0, B)], q, X, Z_)).add('glass', ...face(g.glass, q, X, Z_)).add('wood', ...face(g.wood, q, X, Z_)); }
-  for (const y of [11.5, 20.4, 31.6]) k.add('stone', ...cornice(rect(w + .8, w + .8, x, z), [[y, .15, .3]], 0xd9cbb2)); k.add('tiles', hip(w - .6, w - .6, x, z, 36.8, 43, R));
-  return k.done(m.mesh());
-}
 const night = (c: number, p: number, r: number) => (o: THREE.Object3D, _t: number, n: number) => { flood(o, n, c, p, r); shine(o, n); };
 
 export default [
   { name: 'Katedra', lat: 52.411569, lon: 16.948696, look: -21, build: cathedral, move: night(0xffd9a0, .6, 30) },
   { name: 'Zamek Cesarski', lat: 52.408025, lon: 16.918711, look: 7.1, build: castle, move: night(0xffcf94, .55, 34) },
   { name: 'Stary Browar', lat: 52.401433, lon: 16.927924, look: 27, build: brewery, move: night(0xffc78c, .4, 16) },
+  { name: 'Stary Browar · Pasaż', lat: 52.402446, lon: 16.92545, look: 27, build: passage, move: night(0xffc78c, .35, 16) },
   { name: 'Stadion Poznań', lat: 52.397671, lon: 16.858181, look: 34.9, build: stadium, move: night(0xa8c6ff, .45, 60) },
   { name: 'Cytadela', lat: 52.418917, lon: 16.932269, look: 0, build: obelisk, move: night(0xfff0d6, .5, 20) },
   { name: 'Zamek Królewski', lat: 52.409157, lon: 16.931007, look: 43, build: royal, move: night(0xffd4a0, .55, 26) },
