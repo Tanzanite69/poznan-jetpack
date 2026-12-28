@@ -7,7 +7,7 @@ type P2 = [number, number];
 type Place = Omit<Landmark, 'build' | 'late'>;
 const later = (load: () => Promise<Landmark>, near: number, place: Place): Landmark => ({ ...place, build: () => new THREE.Group(), late: { near, load } });
 /** The ground falls away under wide buildings: carry their outlines six metres down. */
-const footing = (p: Place, build: () => THREE.Object3D) => () => group(build(), made((p.body ?? []).filter((r) => r.length > 2).map((r) => prism(r, -6, .06, 0x8d877b)), 'stone'));
+const footing = (p: Place, build: () => THREE.Object3D) => () => { const under = (p.body ?? []).filter((r) => r.length > 2).map((r) => prism(r, -6, .06, 0x8d877b)); return under.length ? group(build(), made(under, 'stone')) : build(); };
 const from = (load: () => Promise<{ default: Landmark[] }>, near: number, ...places: Place[]) => places.map((p) => later(() => load().then((m) => { const k = m.default.find((q) => q.name === p.name)!; return { ...p, ...k, lat: p.lat, lon: p.lon, look: p.look, build: footing(p, p.name === 'Kościół św. Marcina' ? () => { const o = k.build(); o.scale.z = .78; return group(o); } : k.build) }; }), near, p));
 const ring = (r: number, n: number): P2[] => Array.from({ length: n }, (_, i): P2 => [Math.cos(i / n * Math.PI * 2) * r, Math.sin(i / n * Math.PI * 2) * r]);
 /** The rounded rectangle of the stadium: t from 0 to 1 around it, r its size. */
