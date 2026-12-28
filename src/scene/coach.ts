@@ -10,7 +10,7 @@ import { Sewing } from './wear';
 type V = [number, number, number];
 /** z runs from the leading axle at 0 to the back; the nose is at ends[0]. */
 export interface Section { ends: [number, number]; /** Whether it has a face in front and at the back, or a joint. */ caps: [boolean, boolean]; wide: number; low: number; high: number; /** The radius of its corners seen from above, how much the front leans back, and the radius of the roof. */ plan: number; rake: number; roof: number; /** The front of a van from the side: heights, and how far back it is there. */ face?: [number, number][]; wheels: number[]; r: number; doors: [number, number, number, number]; style: number; extra?: (w: Sewing) => void; /** The two points on the trail that carry it: how far behind the leading axle. */ from: number; to: number }
-export const STYLE = { bus: 0, tram: 1, train: 2, van: 3, garbage: 4, food: 5, trailer: 6 };
+export const STYLE = { bus: 0, tram: 1, train: 2, van: 3, garbage: 4, food: 5, trailer: 6, /** The two trams of Poznań are painted as trams (from .5 to 1.5) with a livery of their own. */ gamma: 1.2, tramino: 1.4 };
 
 /** How far the front leans back at a height: for vans along the line of bonnet, windscreen and roof, for all others evenly. */
 const lean = (s: Section, y: number) => {
@@ -32,14 +32,16 @@ function shell(w: Sewing, s: Section, fine: boolean) {
     w.net(h.map(([x, y], j) => Array.from({ length: c + 1 }, (_, i): V => { const u = (i / c) * 2 - 1; return [u * x, y + (j === h.length - 1 ? 0.03 * (1 - Math.abs(u)) : 0), z + (k ? 0 : lean(s, y)) + way * 0.07 * (1 - u * u) * Math.sqrt(Math.max(0, Math.sin(Math.min(1, ((y - low) / (end - low)) * 1.15) * Math.PI)))]; })), 0, 1, false, !k);
   }
 }
-/** joint: 0 the body, 1 what is dark and dull, 2 grey metal, 3 a tyre, 4 a rim, 5 painted like the body. */
+/** The trams of Poznań. */
+const ours = (s: Section) => s.style === STYLE.gamma || s.style === STYLE.tramino;
+/** joint: 0 the body, 1 what is dark and dull, 2 grey metal, 3 a tyre, 4 a rim, 5 painted like the body, 6 the number on the roof of a tram. */
 function build(s: Section, fine: boolean): THREE.BufferGeometry {
   const w = new Sewing(), W = s.wide / 2; shell(w, s, fine);
   for (const z of s.wheels) for (const e of [-1, 1]) {
-    const x = e * (W - 0.3), r = s.r; w.joint = 3; w.lathe([x, r, z], [e, 0, 0], fine ? [[0, 0.01], [0, r * 0.94], [0.03, r], [0.24, r], [0.28, r * 0.95], [0.285, r * 0.62]] : [[0.05, r], [0.28, r * 0.97], [0.285, r * 0.6]], 0, fine ? 22 : 9);
+    const x = e * (W - (ours(s) ? 0.44 : 0.3)), r = s.r; w.joint = 3; w.lathe([x, r, z], [e, 0, 0], fine ? [[0, 0.01], [0, r * 0.94], [0.03, r], [0.24, r], [0.28, r * 0.95], [0.285, r * 0.62]] : [[0.05, r], [0.28, r * 0.97], [0.285, r * 0.6]], 0, fine ? 22 : 9);
     w.joint = 4; w.lathe([x, r, z], [e, 0, 0], fine ? [[0.285, r * 0.62], [0.24, r * 0.56], [0.21, r * 0.3], [0.25, r * 0.24], [0.26, 0.001]] : [[0.285, r * 0.6], [0.22, 0.001]], 0, fine ? 22 : 9);
   }
-  if (fine || s.style > 2) s.extra?.(w);
+  if (fine || s.style > 2 || ours(s)) s.extra?.(w);
   const { pos, nor, joint, index } = w.out, g = new THREE.BufferGeometry(), hub = new Float32Array(joint.length * 2);
   // Of the body: how far behind the face, along the lean. The paint finds the windscreen and the lamps by it.
   for (let i = 0; i < joint.length; i++) if (joint[i] < 0.5) hub[i * 2] = pos[i * 3 + 2] - s.ends[0] - lean(s, pos[i * 3 + 1]); else if (joint[i] > 2.5 && joint[i] < 4.5) { hub[i * 2] = s.r; hub[i * 2 + 1] = s.wheels.reduce((a, z) => (Math.abs(z - pos[i * 3 + 2]) < Math.abs(a - pos[i * 3 + 2]) ? z : a), 1e3); }
@@ -73,8 +75,8 @@ float led_(vec2 at, float row, float from, float to) { if (at.x < 0. || at.x > 1
 const PAINT = /* glsl */ `
   float sRough = .5, sMetal = 0., pane = 0., lack = 0.; vec3 sGlow = vec3(0.), c = vColor.rgb, p = vAt; float W = uBox.x, away = length(vViewPosition), lit = uNight, side = step(W - .06, abs(p.x)), nose = uCaps.x * (1. - smoothstep(uBox.w * .6, uBox.w * .6 + .03, vFace)), tail = uCaps.y * smoothstep(uEnds.y - .1, uEnds.y - .06, p.z), row = floor(vGo.z), brake = step(.5, mod(vGo.y, 2.)), blink = floor(vGo.y * .5) - 1.;
   float mud = (1. - smoothstep(.25, .75, p.y)) * (.4 + .6 * vnoise(p.zy * 5. + p.x));
-  if (vPart < .5 || vPart > 4.5) {
-    float arch = 0.; for (int i = 0; i < 4; i++) if (uWheels[i] > -50.) arch = max(arch, 1. - smoothstep(uBox.y * 1.2, uBox.y * 1.2 + .015, length(vec2(p.z - uWheels[i], p.y - uBox.y)))); arch *= step(W * .8, abs(p.x));
+  if (vPart < .5 || (vPart > 4.5 && vPart < 5.5)) {
+    float arch = 0.; for (int i = 0; i < 4; i++) if (uWheels[i] > -50.) arch = max(arch, 1. - smoothstep(uBox.y * 1.2, uBox.y * 1.2 + .015, length(vec2(p.z - uWheels[i], p.y - uBox.y)))); arch *= step(W * .8, abs(p.x)) * (1. - step(1.1, uStyle) * step(uStyle, 1.5));
     float y0 = 1.18, y1 = 2.42, door = 0., frame = 0., right = step(0., p.x);
     lack = 1.;
     if (uStyle < .5) { // King County's buses: one colour, a yellow wave that rises to the front, and a dark band with the windows.
@@ -85,6 +87,16 @@ const PAINT = /* glsl */ `
       float g = fract((p.z - uEnds.x - .25) / 1.46); pane = band * in_(p.y, y0, y1) * in_(g, .035, .965) * (1. - line_(p.y, y1 - .42, .012));
     } else if (uStyle < 1.5) { // A streetcar: its colour, a dark band all around, and a pale skirt.
       float band = in_(p.y, 1.05, 2.72); c = mix(c, vec3(.5, .5, .49), (1. - smoothstep(.55, .56, p.y))); c = mix(c, vec3(.012), band * max(side, max(nose, tail))); y0 = 1.12; y1 = 2.55; float g = fract((p.z - uEnds.x) / 1.62); pane = band * side * in_(p.y, y0, y1) * in_(g, .03, .97) * smoothstep(uEnds.x + .7 * uCaps.x, uEnds.x + .72 * uCaps.x, p.z) * (1. - uCaps.y * smoothstep(uEnds.y - .72, uEnds.y - .7, p.z));
+      if (uStyle > 1.1) { // Poznań: green below and above a black band of windows. The older kind has a broad yellow stripe over them, the newer one a thin line and a black face.
+        bool old = uStyle > 1.3; vec3 paint = vColor.rgb, sun_ = vec3(.86, .5, .015); float x = abs(p.x), z = p.z - uEnds.x, cab = uCaps.x * (1. - smoothstep(uBox.w * .6, uBox.w * .6 + .03, vFace));
+        c = paint; c = mix(c, sun_, side * (old ? in_(p.y, 2.62, 2.98) : in_(p.y, 2.86, 2.93)) * smoothstep(1.05, 1.07, uCaps.x > .5 ? z : 9.));
+        band = side * in_(p.y, 1.16, old ? 2.62 : 2.84) * (uCaps.x > .5 ? smoothstep(.42 + .16 * (p.y - 1.), .45 + .16 * (p.y - 1.), vFace) : 1.) * (1. - uCaps.y * smoothstep(uEnds.y - .4, uEnds.y - .38, p.z)); c = mix(c, vec3(.012), band);
+        y0 = 1.2; y1 = 2.58; g = fract((p.z - uEnds.x) / 1.5); pane = band * in_(p.y, y0, y1) * in_(g, .025, .975);
+        for (int i = 0; i < 4; i += 2) if (uWheels[i] > -50.) { float d = abs(p.z - (uWheels[i] + uWheels[i + 1]) * .5), top = old ? .84 : .74; float pan = side * step(p.y, top) * step(d, 1.42 - .5 * smoothstep(.45, top, p.y)); c = mix(c, old ? vec3(.17, .18, .185) : vec3(.022, .03, .025), pan); if (!old) c = mix(c, paint * 1.5, pan * line_(p.y + .12 * step(.7, d), .62, .012)); }
+        c = mix(c, vec3(.03), step(p.y, .36)); if (uCaps.x > .5) c = mix(c, vec3(.03), side * step(p.y, .8 - .5 * smoothstep(0., 1.5, vFace)) * step(vFace, 1.5));
+        if (old) { c = mix(c, sun_, cab * in_(p.y, .74, 1.14) * step(x, W - .3 + .1 * (p.y - .74))); c = mix(c, vec3(.03), cab * step(p.y, .74)); } else c = mix(c, vec3(.014), cab * step(x, W - .09));
+        if (tail > .5) c = mix(old ? mix(paint, sun_, in_(p.y, .74, 1.1) * step(x, W - .3)) : mix(paint, vec3(.014), step(x, W - .1)), vec3(.03), step(p.y, .5));
+      }
     } else if (uStyle < 2.5) { // A train: white, with a wave in blue and green under the windows.
       float w1 = .82 + .1 * sin(p.z * .55 + 1.), w2 = .66 + .13 * sin(p.z * .42); c = vec3(.72, .73, .72); c = mix(c, vec3(.02, .13, .33), (1. - smoothstep(w1, w1 + .01, p.y))); c = mix(c, vec3(.03, .33, .3), (1. - smoothstep(w2, w2 + .01, p.y))); c = mix(c, vec3(.3), (1. - smoothstep(.49, .5, p.y))); y0 = 1.32; y1 = 2.5;
       float band = in_(p.y, 1.24, 2.6) * max(side, max(nose, tail)); c = mix(c, vec3(.012), band); float g = fract((p.z - uEnds.x) / 1.75); pane = band * side * in_(p.y, y0, y1) * in_(g, .05, .95) * smoothstep(uEnds.x + uCaps.x, uEnds.x + .02 + uCaps.x, p.z) * (1. - uCaps.y * smoothstep(uEnds.y - 1., uEnds.y - .98, p.z));
@@ -100,12 +112,12 @@ const PAINT = /* glsl */ `
       float z = p.z - uEnds.x; c = mix(c, vec3(.78, .74, .62), in_(p.y + .05 * sin(z * 2.3), .95, 1.12)); c = mix(c, vec3(.05), step(p.y, .5)); pane = side * in_(z, .75, 1.65) * in_(p.y, 1.45, 2.15); float hatch = right * side * in_(z, 2.5, 5.) * in_(p.y, 1.35, 2.3); float back = .5 + .5 * vnoise(vec2(z * 6., p.y * 9.)); vec3 shelf_ = mix(vec3(.5, .33, .17), vec3(.62, .6, .55), step(1.75, p.y)) * back; c = mix(c, shelf_ * .5, hatch); sGlow += shelf_ * hatch * (.5 + uNight * .8); lack *= 1. - hatch;
     }
     // Doors: tall panes with a dark frame, on the side of the kerb. Trams and trains have them on both sides.
-    if (uStyle < 2.5) for (int i = 0; i < 4; i++) if (uDoors[i] > -50. && (right > .5 || uStyle > .5)) { float q = p.z - uDoors[i], h = .66; float d = side * in_(q, -h, h) * in_(p.y, .36, 2.5), leaf = abs(q) - h * .5; door = max(door, d); c = mix(c, vec3(.02), d); pane = mix(pane, in_(leaf, -h * .5 + .05, h * .5 - .05) * in_(abs(q), .05, h - .05) * in_(p.y, .52, 2.36), d); frame = d; }
+    if (uStyle < 2.5) for (int i = 0; i < 4; i++) if (uDoors[i] > -50. && (right > .5 || (uStyle > .5 && uStyle < 1.3) || uStyle > 1.5)) { float q = p.z - uDoors[i], h = .66; float d = side * in_(q, -h, h) * in_(p.y, .36, 2.5), leaf = abs(q) - h * .5; door = max(door, d); c = mix(c, vec3(.02), d); pane = mix(pane, in_(leaf, -h * .5 + .05, h * .5 - .05) * in_(abs(q), .05, h - .05) * in_(p.y, .52, 2.36), d); frame = d; }
     // The face, with a wide windscreen; the back of a bus has none.
-    float x = abs(p.x), glass = nose * in_(p.y, uStyle > 2.5 ? uDoors.x : uStyle > .5 ? 1.12 : 1.08, uStyle > 2.5 ? uDoors.y : 2.5) * step(x, W - .1); if (uStyle > .5 && uStyle < 2.5) glass = max(glass, tail * in_(p.y, 1.12, 2.5) * step(x, W - .16)); if (glass > .01) { c = mix(c, vec3(.012), glass); pane = max(pane, glass * (1. - line_(p.x, 0., .012) * step(uStyle, .5))); }
+    float x = abs(p.x), glass = nose * in_(p.y, uStyle > 2.5 ? uDoors.x : uStyle > .5 ? 1.12 : 1.08, uStyle > 2.5 ? uDoors.y : 2.5) * step(x, W - .1); if (uStyle > 1.1 && uStyle < 1.5) glass = nose * in_(p.y, 1.16, 2.98) * step(x, W - .13); if (uStyle > .5 && uStyle < 2.5) glass = max(glass, tail * in_(p.y, 1.12, 2.5) * step(x, W - .16)); if (glass > .01) { c = mix(c, vec3(.012), glass); pane = max(pane, glass * (1. - line_(p.x, 0., .012) * step(uStyle, .5))); }
     c = mix(c, vec3(.01), arch); lack *= 1. - arch; pane *= 1. - arch;
     if (uStyle < 2.5) { // Where it goes, in amber letters.
-      vec2 at = vec2((.82 - p.x) / 1.64, (p.y - 2.58) / .24); float sign_ = nose * step(abs(at.x - .5), .54) * step(abs(at.y - .5), .62); vec3 amber = vec3(3.4, 1.35, .1); c = mix(c, vec3(.008), sign_); sGlow += amber * sign_ * led_(at, row, 0., 1.);
+      vec2 at = vec2((.82 - p.x) / 1.64, (p.y - 2.58) / .24); float sign_ = nose * step(abs(at.x - .5), .54) * step(abs(at.y - .5), .62); vec3 amber = vec3(3.4, 1.35, .1); bool city = uStyle > 1.1 && uStyle < 1.5; if (city && uStyle < 1.3) amber = vec3(2.6, 2.7, 2.8); c = mix(c, vec3(.008), sign_); sGlow += amber * sign_ * led_(at, row, city ? .14 : 0., 1.);
       if (uStyle < .5) { vec2 b = vec2((uEnds.x + 3.55 - p.z) / 1.5, (p.y - 2.16) / .2); float on = right * side * uCaps.x * step(abs(b.x - .5), .5) * step(abs(b.y - .5), .55); c = mix(c, vec3(.008), on); pane *= 1. - on; sGlow += amber * on * led_(b, row, 0., 1.); b = vec2((p.x + .45) / .9, (p.y - 2.3) / .26); on = tail * step(abs(b.x - .5), .5) * step(abs(b.y - .5), .55); c = mix(c, vec3(.008), on); sGlow += amber * on * led_(b, row, 0., .3); }
     }
     float ly = uStyle > 2.5 ? .82 : .66, head = nose * in_(x, W - .5, W - .16) * in_(p.y, ly - .1, ly + .1), rear = tail * in_(x, W - .27, W - .1) * in_(p.y, .75, 1.35), turn_ = step(.5, abs(blink)) * step(0., p.x * blink) * step(.45, fract(uTime * 1.4));
@@ -116,14 +128,18 @@ const PAINT = /* glsl */ `
     sRough = mix(sRough, .05, pane); lack = max(lack, .2) * (1. - pane) * (1. - mud * .6); c = mix(c, vec3(.13, .12, .105), mud * .4 * (1. - pane)); sRough += mud * .3 * (1. - pane);
   } else if (vPart < 1.5) { c = vec3(.016) * (.7 + .6 * step(.5, fract(p.z * 7.))); sRough = .85; }
   else if (vPart < 2.5) { c = vec3(.3, .31, .32); sRough = .5; sMetal = .4; }
-  else if (vPart < 3.5) { c = vec3(.017); sRough = .9; } else { c = uStyle < 2.5 ? vec3(.42) : vec3(.2); float a = atan(p.y - uBox.y, 1.); c *= .8 + .2 * sin(a * 20.); sRough = .4; sMetal = .6; }
+  else if (vPart < 3.5) { c = vec3(.017); sRough = .9; }
+  else if (vPart > 5.5) { // The number of the line, in a black disc on the roof.
+    vec2 at = vec2(.5 - p.x / .62, .5 + (p.y - uBox.z - .3) / .5); c = vec3(.012); sGlow += (uStyle > 1.3 ? vec3(3.4, 1.35, .1) : vec3(2.6, 2.7, 2.8)) * step(p.z, uEnds.x + 1.26) * led_(at, row, 0., .129); sRough = .4; } else { c = uStyle < 2.5 ? vec3(.42) : vec3(.2); float a = atan(p.y - uBox.y, 1.); c *= .8 + .2 * sin(a * 20.); sRough = .4; sMetal = .6; }
   diffuseColor.rgb = c;`;
 const SHINE = /* glsl */ `if (lack + pane > .01) { vec3 vw = normalize(vViewPosition), rw = normalize((vec4(reflect(-vw, normal), 0.) * viewMatrix).xyz), mi = street_(rw); float to = 1. - max(dot(vw, normal), 0.); sGlow += mix(mi, vec3(grey(mi)), .3 * pane) * mix(lack * mix(.05, .5, pow(to, 4.5)), mix(.07, .8, pow(to, 4.)), pane); }`;
 
 /** What the signs say: one line for each destination, white on black. */
 function board(rows: string[]): THREE.CanvasTexture {
   const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = 512; c.height = 40 * rows.length; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = '600 33px "Overpass Variable", sans-serif';
-  rows.forEach((r, i) => { const [id, to = ''] = r.split('|'); g.fillText(id, 14, 40 * i + 22, 120); g.fillText(to, 150, 40 * i + 22, 350); });
+  rows.forEach((r, i) => { const [id, to = ''] = r.split('|');
+    if (id[0] === '#') { g.textAlign = 'center'; g.fillText(id.slice(1), 33, 40 * i + 22, 60); g.save(); g.scale(1.45, 1); g.fillText(to, 292 / 1.45, 40 * i + 22, 290); g.restore(); g.textAlign = 'left'; return; } // the number is shown by itself
+    g.fillText(id, 14, 40 * i + 22, 120); g.fillText(to, 150, 40 * i + 22, 350); });
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 
@@ -155,6 +171,7 @@ export class Coaches {
     sections.forEach(({ s, near, far, dark }, i) => {
       const a = r.at(s.from), b = r.at(s.to), dx = a[0] - b[0], dz = a[2] - b[2], l = Math.hypot(dx, dz) || 1, yaw = Math.atan2(dx, -dz), pitch = Math.atan2(a[1] - b[1], l), mid = (s.ends[0] + s.ends[1]) / 2, x = a[0] - (dx / l) * mid, z = a[2] - (dz / l) * mid, away = Math.hypot(x - this.eye.at.x, z - this.eye.at.z), half = (s.ends[1] - s.ends[0]) / 2;
       if (last && i && sections[i - 1].s.style === 0 && !this.joints.full) { const half = last[1] + Math.atan2(Math.sin(yaw - last[1]), Math.cos(yaw - last[1])) / 2; this.joints.follow(this.joints.add(last[0][0], a[1], last[0][2], half, pitch), r.who ?? null, half, 20 + i); }
+      if (last && i && ours(s) && !this.joints.full) { const half = last[1] + Math.atan2(Math.sin(yaw - last[1]), Math.cos(yaw - last[1])) / 2; this.joints.follow(this.joints.add(a[0], a[1] - 0.05, a[2], half, pitch, 0.98, 0, 1.21), r.who ?? null, half, 20 + i); }
       last = [[a[0] - (dx / l) * s.ends[1], a[1], a[2] - (dz / l) * s.ends[1]], yaw, pitch];
       if (away < 60 && !dark.full) dark.add(a[0], a[1], a[2], yaw, pitch, 1, r.roll);
       if (!this.eye.in(x, a[1] + 1.5, z, half + 1.5)) return;
@@ -204,4 +221,25 @@ export const WORK = {
   /** The square van that brings parcels. */ parcel: [van({ ends: [-1.0, 6.1], wide: 2.25, high: 2.95, face: [[0.4, 0.04], [0.7, 0], [1.12, 0.05], [1.3, 0.38], [2.4, 0.66], [2.7, 0.8], [2.95, 1.05]], doors: [1.34, 2.42, 1.95, 0], plan: 0.16, roof: 0.14, wheels: [0, 4.4], r: 0.4, to: 4.4 })],
   garbage: [van({ ends: [-1.5, 7.6], wide: 2.5, high: 3.3, low: 0.55, face: [[0.55, 0], [1.3, 0.02], [2.9, 0.14], [3.3, 0.3]], doors: [1.5, 2.62, 1.75, 0], plan: 0.12, roof: 0.2, wheels: [0, 4.6, 5.9], r: 0.52, to: 5.2, style: STYLE.garbage, extra: (w) => { w.joint = 1; w.lump([0, 3.0, 1.0], [1.27, 0.5, 0.12], 0, 0.8, 8, 4); w.joint = 2; for (const e of [-1, 1]) w.tube([[e * 1.3, 0.9, 6.2], [e * 1.32, 2.6, 6.6], [e * 1.3, 3.1, 7.4]], 0.07, 0, 6); w.joint = 1; w.lump([0, 1.5, 7.75], [1.1, 0.8, 0.3], 0, 0.8, 10, 4); } })],
   food: [van({ ends: [-1.0, 6.2], wide: 2.3, high: 2.95, face: [[0.4, 0], [1.2, 0.05], [1.38, 0.42], [2.35, 0.58], [2.7, 0.66], [2.95, 0.9]], doors: [1.42, 2.3, 1.75, 0], plan: 0.14, roof: 0.14, wheels: [0, 4.4], r: 0.4, to: 4.4, style: STYLE.food, extra: (w) => { w.joint = 5; w.net([[[1.16, 2.32, 1.5], [1.16, 2.32, 4.0]], [[2.05, 2.75, 1.5], [2.05, 2.75, 4.0]]] as V[][], 0, 1, false); w.net([[[1.16, 2.3, 1.5], [1.16, 2.3, 4.0]], [[2.05, 2.73, 1.5], [2.05, 2.73, 4.0]]] as V[][], 0, 1, false, true); w.joint = 2; w.lump([1.3, 1.3, 2.75], [0.18, 0.02, 1.25], 0, 0.85, 8, 3); w.lump([0, 3.1, 3.4], [0.35, 0.2, 0.35], 0, 0.7, 8, 4); for (const z of [1.6, 3.9]) w.tube([[1.17, 1.8, z], [1.95, 2.7, z]], 0.012, 0, 4); } })],
+} satisfies Record<string, Section[]>;
+
+/** The trams of Poznań, both some 32 metres long: one like the light green ones with five sections and doors on the right, one like the dark green ones with three and doors on both sides. */
+const pans = (z: number) => (w: Sewing) => { w.joint = 2; w.lump([0, 3.5, z], [0.75, 0.13, 1.5], 0, 0.75, 12, 4); w.joint = 1; for (const e of [-1, 1]) { w.tube([[e * 0.28, 3.5, z + 2.1], [e * 0.24, 4.5, z + 3.5]], 0.035, 0, 5); w.tube([[e * 0.24, 4.5, z + 3.5], [e * 0.42, 5.42, z + 2.4]], 0.025, 0, 5); } w.tube([[-0.8, 5.3, z + 2.4], [-0.55, 5.46, z + 2.4], [0.55, 5.46, z + 2.4], [0.8, 5.3, z + 2.4]], 0.028, 0, 5); };
+/** The disc with the number, and the mirrors on their arms. */
+const front = (z: number, high: number) => (w: Sewing) => { w.joint = 6; w.lathe([0, high + 0.3, z + 1.3], [0, 0, -1], [[0.055, 0.001], [0.05, 0.27], [-0.05, 0.27], [-0.055, 0.001]], 0, 20); w.joint = 1; w.tube([[0, high - 0.05, z + 1.3], [0, high + 0.06, z + 1.3]], 0.05, 0, 5); for (const e of [-1, 1]) { w.tube([[e * 1.08, 2.75, z + 0.65], [e * 1.36, 2.7, z + 0.15], [e * 1.38, 2.35, z + 0.08]], 0.03, 0, 5); w.lump([e * 1.38, 2.12, z + 0.08], [0.08, 0.24, 0.07], 0, 0.6, 8, 5); } };
+const box_ = (z: number, long: number) => (w: Sewing) => { w.joint = 2; w.lump([0, 3.5, z], [0.85, 0.14, long / 2], 0, 0.8, 12, 4); };
+const rail = (o: Partial<Section> & Pick<Section, 'ends' | 'from' | 'to' | 'style'>): Section => ({ caps: [false, false], wide: 2.4, low: 0.2, high: 3.42, plan: 0.05, rake: 0, roof: 0.3, wheels: [], r: 0.3, doors: [NONE, NONE, NONE, NONE], ...o });
+export const POZNAN = {
+  tramino: [
+    rail({ style: STYLE.tramino, ends: [-2.6, 4.7], caps: [true, false], plan: 0.34, rake: 0.95, wheels: [0.1, 1.9], doors: [3.55, NONE, NONE, NONE], from: 0, to: 5, extra: (w) => { front(-2.6, 3.42)(w); box_(2.4, 2.6)(w); } }),
+    rail({ style: STYLE.tramino, ends: [0.3, 5.5], doors: [2.9, NONE, NONE, NONE], from: 5, to: 10.8, extra: pans(1.5) }),
+    rail({ style: STYLE.tramino, ends: [0.3, 4.9], wheels: [1.7, 3.5], from: 10.8, to: 16, extra: box_(2.6, 3.4) }),
+    rail({ style: STYLE.tramino, ends: [0.3, 5.5], doors: [2.9, NONE, NONE, NONE], from: 16, to: 21.8, extra: box_(2.9, 3) }),
+    rail({ style: STYLE.tramino, ends: [0.3, 7.6], caps: [false, true], plan: 0.34, rake: 0, wheels: [3.6, 5.4], doors: [1.4, NONE, NONE, NONE], from: 21.8, to: 26.4, extra: box_(4.4, 2.8) }),
+  ],
+  gamma: [
+    rail({ style: STYLE.gamma, ends: [-2.6, 7.7], caps: [true, false], plan: 0.4, rake: 0.6, wheels: [0.4, 2.2], doors: [-0.9, 3.5, 6.2, NONE], from: 0, to: 8, extra: (w) => { front(-2.6, 3.42)(w); pans(2.6)(w); } }),
+    rail({ style: STYLE.gamma, ends: [0.3, 10.7], wheels: [1.5, 3.3, 7.7, 9.5], doors: [4.7, 6.3, NONE, NONE], from: 8, to: 19, extra: (w) => { box_(3, 3.6)(w); box_(8, 3.6)(w); } }),
+    rail({ style: STYLE.gamma, ends: [0.3, 10.6], caps: [false, true], plan: 0.4, rake: 0, wheels: [5.8, 7.6], doors: [1.8, 4.5, NONE, NONE], from: 19, to: 26.2, extra: box_(5, 4) }),
+  ],
 } satisfies Record<string, Section[]>;
