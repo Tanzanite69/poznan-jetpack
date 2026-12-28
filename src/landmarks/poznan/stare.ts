@@ -39,10 +39,12 @@ const COLLEGE: Record<'north' | 'west' | 'long' | 'head' | 'porch', P2[]> = {
   north: [[10.4, -43.4], [43.6, -55.2], [48, -40.6], [23.2, -30.4]],
   west: [[5.4, -41], [10.4, -43.4], [23.2, -30.4], [31.6, 6], [13.7, -6.8]],
   long: [[-38, 15.6], [9.6, .9], [31.6, 6], [33.1, 11.4], [-28.5, 29.2]],
-  head: [[-62.2, 12.4], [-39.4, 10.7], [-38, 15.6], [-28.5, 29.2], [-54.8, 39.5]],
+  head: [[-62.2, 12.4], [-45.5, 8.2], [-44.5, 12.4], [-39.4, 10.7], [-38, 15.6], [-28.5, 29.2], [-54.8, 39.5]],
   porch: [[-24.9, -.6], [-10.7, -5], [-6.7, 6], [-21.2, 10.6]],
 };
-const EAST: P2[][] = [[[34, -35], [48, -40.6], [60, 11], [49.6, 11], [50.5, .1], [31.6, 6], [29.4, -5.3], [41.8, -9]], [[46.4, 11.6], [60.4, 10.7], [63.3, 54], [52.4, 54.8], [51.6, 41.6], [47.3, 41.6]]];
+const EAST: P2[][] = [[[34, -35], [48, -40.6], [55.4, -13.3], [58.8, -2.8], [60.2, 10.8], [49.6, 11], [50.5, .1], [31.6, 6], [29.4, -5.3], [41.8, -9]], [[46.4, 11.6], [60.4, 10.7], [63.3, 54], [52.4, 54.8], [51.6, 41.6], [47.3, 41.6]]];
+/** The southern low wing as on the map, with the notch of its yard. */
+const YARD: P2[] = [[46.5, 11.8], [60.4, 10.7], [63.3, 54], [52.4, 54.8], [51.6, 46.7], [53.1, 46.7], [52.7, 41.6], [47.3, 41.6], [46.2, 24.9], [51.3, 24.5], [50.9, 19.8], [47.3, 19.8]];
 function college() {
   const k = new Kit(), W = 0xe9dcd5, RED = 0xd07d78, COP = 0x7a9f8a, SLATE = 0x75706b, EAVE = 20.2, TOP = 30;
   /** One front: rose wall, white pilasters, white field around each window. low: what the ground floor has. */
@@ -74,9 +76,11 @@ function college() {
   // The court towards the parish church: arcades below, windows above, a small tower in the corner, the porch with its terrace.
   front([13.7, -6.8], [5.4, -41], 9, 'arch');
   front([-38, 15.6], [9.6, .9], 12, 'arch', { pass: 10 });
-  front([-62.2, 12.4], [-39.4, 11], 6, 'window');
+  front([-62.2, 12.4], [-45.5, 8.2], 4, 'window'); front([-44.5, 12.4], [-39.4, 10.9], 1, 'window');
+  // A low link to the house in the north. ESTIMATED, only its outline is known.
+  { const p: P2[] = [[-62.8, 6.7], [-47.1, 2.7], [-45.4, 8.4], [-62, 12.6]]; k.add('stone', prism(p, 0, 4.6, RED), ...cornice(p, [[0, .1, .9], [4.4, .25, .4]], W)); }
   front([33.1, 11.4], [-28.5, 29.2], 15, 'arch', { pass: 5 }); 
-  const plain = new Facade(); for (const [a, b] of [[[48, -40.6], [23.2, -30.4]], [[23.2, -30.4], [31.6, 6]], [[-54.8, 39.5], [-62.2, 12.4]], [[-28.5, 29.2], [-54.8, 39.5]]] as P2[][]) plainFront(plain, a, b, 0, EAVE, { style: 'plaster', colour: 0xc58f8b, bay: 3.6, floor: 5 });
+  const plain = new Facade(); for (const [a, b] of [[[-45.5, 8.2], [-44.5, 12.4]], [[48, -40.6], [23.2, -30.4]], [[23.2, -30.4], [31.6, 6]], [[-54.8, 39.5], [-62.2, 12.4]], [[-28.5, 29.2], [-54.8, 39.5]]] as P2[][]) plainFront(plain, a, b, 0, EAVE, { style: 'plaster', colour: 0xc58f8b, bay: 3.6, floor: 5 });
   { const ring: P2[] = [[8.4, -4.8], [13.4, -6.4], [14.6, -1.4], [9.6, .2]]; k.add('stone', prism(ring, 0, 23.6, RED), ...cornice(ring, [[0, .25, .9], [5, .3, .35], [10.4, .35, .45], [19.8, .4, .5], [23.2, .35, .3], [23.5, .6, .35]], W), ...ring.map(([x, z]) => block(1.1, 23, 1.1, x + (11.5 - x) * .12, .3, z + (-3.1 - z) * .12, W)));
     k.add('stone', ...[[ring[0], ring[1]], [ring[3], ring[0]]].flatMap(([a, b]) => on(a, b).at(...[6.4, 11.4, 16, 20.4].map(y => block(1.7, 2.6, .2, 0, y, -.06, W))))).add('copper', prism(outset(ring, .6), 23.8, 27, COP, outset(ring, -2)), lathe([[.5, 0], [.55, .5], [.25, .9], [.4, 1.4], [.1, 2], [.04, 3.2], [0, 3.2]], COP, 10).translate(11.5, 26.8, -3.1)); }
   { const [a, b, c, d] = COLLEGE.porch, H = 12.2, f = on(a, b), xs = spread(3, f.L); k.add('stone', prism(outset(COLLEGE.porch, -.45), 0, H, W), ...cornice(COLLEGE.porch, [[H - 1.3, .1, .4], [H - .5, .35, .4], [H - .1, .7, .35]], W));
@@ -89,13 +93,13 @@ function college() {
   // ground floor of the long wing in two pieces, left and right of the arch
   k.add('stone', prism(outset([A[0], cut(A, .845), cut(D, .597), D[0]], -.42), 0, 5, RED), prism(outset([cut(A, .905), A[1], [31.6, 6], D[1], cut(D, .67)], -.42), 0, 5, RED), ...[COLLEGE.north, COLLEGE.head, COLLEGE.west].map(p => prism(outset(p, -.42), 0, EAVE, RED)), prism(outset(COLLEGE.long, -.42), 5, EAVE, RED), prism([cut(A, .842), cut(A, .848), cut(D, .6), cut(D, .594)], 0, 5, W), prism([cut(A, .902), cut(A, .908), cut(D, .673), cut(D, .667)], 0, 5, W));
   const roof = (p: P2[], r: P2, s: P2) => ridge(outset(p, .7), EAVE + .1, TOP, r, s, COP);
-  k.add('copper', ridge([[9, -43.7], [43, -55.7], [47.6, -40], [23, -29.6]], EAVE + .1, TOP, [17, -37], [45.3, -47.8], COP), ridge([[4.9, -40.4], [13.1, 1], [32, 6], [19.9, -45.9]], EAVE + .1, TOP, [12.6, -42.9], [22.2, 1], COP), roof([[-38, 15.6], [31, -5], [33.1, 11.4], [-28.5, 29.2]], [-46, 24.6], [23, 3]), roof([[-62.2, 12.4], [-54.8, 39.5], [-28.5, 29.2], [-39.4, 10.7]], [-51, 11.9], [-46.4, 27]));
+  k.add('copper', ridge([[9, -43.7], [43, -55.7], [47.6, -40], [23, -29.6]], EAVE + .1, TOP, [17, -37], [45.3, -47.8], COP), ridge([[4.9, -40.4], [13.1, 1], [32, 6], [19.9, -45.9]], EAVE + .1, TOP, [12.6, -42.9], [22.2, 1], COP), roof([[-43.4, 17.2], [31, -5], [33.1, 11.4], [-34, 30.8]], [-48.6, 25.4], [23, 3]), roof([[-62.2, 12.4], [-54.8, 39.5], [-28.5, 29.2], [-45.4, 8.3]], [-53.4, 12.7], [-49, 28]), prism([[-45.4, 11.9], [-39.2, 10], [-37, 16], [-41.5, 20]], EAVE + .1, 28.6, COP, [[-44, 17.4], [-43.9, 17.3], [-43.8, 17.4], [-43.9, 17.5]]));
   // Round dormers low on the slopes, broad chimneys near the ridge.
   const dormers = (a: P2, b: P2, m: number, big = false) => { const f = on(a, b), g: G[] = [], w: G[] = [], s: G[] = []; for (const x of spread(m, f.L)) { const r = big ? 1 : 1.7, z = 1.3, y = EAVE + 1.9; g.push(dye(new THREE.CylinderGeometry(r + .25, r + .25, 2.6, 8, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).rotateZ(Math.PI).scale(1, big ? 1 : .55, 1).translate(x, y + (big ? .9 : 0), z + .9), 0x3c4542)); if (big) g.push(block(2 * r + .5, 1.1, 2.6, x, y - .2, z + .9, 0x3c4542)); w.push(dye(new THREE.CircleGeometry(r * .8, 10, Math.PI, Math.PI).rotateX(Math.PI).scale(1, big ? 1 : .55, 1).translate(x, y + (big ? .9 : .05), z - .43), 0x9fb0b4)); if (big) w.push(block(1.6, .9, .05, x, y, z - .43, 0x9fb0b4)); } k.add('copper', ...f.at(...g)).add('glass', ...f.at(...w)); if (s.length) k.add('stone', ...s); };
   dormers([22, -47.6], [43, -55], 5, true); dormers([13.7, -6.8], [6, -38], 4); dormers([-36, 15], [8, 1.4], 7, true); dormers([31, 12], [-27, 28.8], 8, true);
   k.add('stone', ...([[34, -44, 1.6, 1], [26, -41, 2.2, 1], [14.6, -31, 1.4, 1], [17, -20, 1.4, 1], [18.6, -14, 1.2, 1], [12, 5, 2, 1.2], [3, 7.7, 1.4, 1.2], [-8, 11, 2.4, 1.2], [-16, 13.6, 1.2, 1.2], [-22, 15.4, 1.6, 1.2], [-34, 19, 2.4, 1.2], [-50, 21, 2, 1.2]] as number[][]).map(([x, z, w, d]) => block(w, 6.6, d, x, 24.6, z, SLATE)));
   // The low wings by the street in the east.
-  EAST.forEach((p, i) => { const h = i ? 13.6 : 9.6; plain.ring(p, 0, h, { style: 'plaster', colour: i ? 0xd9c7ae : 0xc58f8b, bay: 3.4, floor: 4.4 }); k.add('stone', ...cornice(p, [[h - .3, .3, .4]], W)).add('tiles', prism(outset(p, .4), h + .1, h + 3.4, 0x9a4f3b, outset(p, -3))); });
+  EAST.forEach((p, i) => { const h = i ? 13.6 : 9.6; plain.ring(i ? YARD : p, 0, h, { style: 'plaster', colour: i ? 0xd9c7ae : 0xc58f8b, bay: 3.4, floor: 4.4 }); k.add('stone', ...cornice(p, [[h - .3, .3, .4]], W)).add('tiles', prism(outset(p, .4), h + .1, h + 3.4, 0x9a4f3b, outset(p, -3))); });
   return k.done(plain.mesh());
 }
 
