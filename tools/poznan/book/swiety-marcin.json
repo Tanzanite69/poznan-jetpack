@@ -647,21 +647,34 @@
   ],
   "address": "Półwiejska 10",
   "wall": "brick",
-  "color": "#9a7b4f",
-  "trim": "#8b3f2c",
+  "color": "#74493c",
+  "trim": "#94604c",
   "windows": "arched",
   "signs": [
    {
-    "text": "SPOKO SERWIS",
-    "shape": "hanging",
-    "board": "#17191c",
-    "ink": "#ffffff",
+    "text": "A.R. MODA",
+    "shape": "band",
+    "board": "#2a2624",
+    "ink": "#f3efe9",
     "light": "none",
-    "street": "Ogrodowa"
+    "street": "Półwiejska"
+   },
+   {
+    "text": "PIEROŻAK",
+    "shape": "band",
+    "board": "#e6dccb",
+    "ink": "#4a433c",
+    "light": "none",
+    "street": "Półwiejska"
    }
   ],
-  "source": "https://commons.wikimedia.org/wiki/File:Ulica_Ogrodowa_w_Poznaniu.jpg",
-  "sure": 0.9
+  "source": "https://www.mapillary.com/app/?pKey=210907987627784",
+  "sure": 0.94,
+  "floors": 5,
+  "ground": {
+   "wall": "stucco",
+   "color": "#c08c76"
+  }
  },
  {
   "at": [
@@ -756,10 +769,34 @@
   ],
   "address": "Półwiejska 18",
   "wall": "stucco",
-  "color": "#d3cbb4",
-  "windows": "bay",
-  "source": "https://commons.wikimedia.org/wiki/File:Poznań_-_Kamienica,_ul._Półwiejska_22_-_MF-IMG_1504.jpg",
-  "sure": 0.66
+  "color": "#c9bba6",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=282234933442378",
+  "sure": 0.9,
+  "trim": "#dccfba",
+  "floors": 4,
+  "ground": {
+   "wall": "stucco",
+   "color": "#b5a38a"
+  },
+  "signs": [
+   {
+    "text": "STEFCZYK",
+    "shape": "band",
+    "board": "#4a5a2f",
+    "ink": "#f4d94a",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "DA GRASSO",
+    "shape": "band",
+    "board": "#a3202b",
+    "ink": "#f3efe4",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ]
  },
  {
   "at": [
@@ -1613,5 +1650,281 @@
   },
   "source": "https://www.mapillary.com/app/?pKey=1252911502392404",
   "sure": 0.74
+ },
+ {
+  "at": [
+   52.4033,
+   16.92982
+  ],
+  "address": "Półwiejska 16",
+  "wall": "stucco",
+  "color": "#d0c5af",
+  "trim": "#ddd4c1",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9bda6"
+  },
+  "signs": [
+   {
+    "text": "FLYING TIGER",
+    "shape": "band",
+    "board": "#f2f0ea",
+    "ink": "#1f1f1f",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=368443168325028",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.40342,
+   16.92993
+  ],
+  "address": "Półwiejska 14",
+  "wall": "stucco",
+  "color": "#c48f8f",
+  "trim": "#d5a9a6",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b98382"
+  },
+  "signs": [
+   {
+    "text": "CARREFOUR EXPRESS",
+    "shape": "band",
+    "board": "#2a2523",
+    "ink": "#d9552b",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "CEX",
+    "shape": "band",
+    "board": "#c1272d",
+    "ink": "#f6f2ee",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1353720995029773",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.4035,
+   16.93003
+  ],
+  "address": "Półwiejska 12",
+  "wall": "brick",
+  "color": "#97503f",
+  "trim": "#d3b98a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9ac7c"
+  },
+  "signs": [
+   {
+    "text": "SKLEP KIBICA",
+    "shape": "band",
+    "board": "#1e3f87",
+    "ink": "#f2f4f8",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1230717620736219",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.403967,
+   16.930325
+  ],
+  "address": "Półwiejska 8",
+  "wall": "stucco",
+  "color": "#d9c597",
+  "trim": "#e8dab9",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfba8d"
+  },
+  "signs": [
+   {
+    "text": "LILOU",
+    "shape": "letters",
+    "ink": "#ffffff",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.40314,
+   16.93013
+  ],
+  "address": "Półwiejska 19",
+  "wall": "stucco",
+  "color": "#cfc8b8",
+  "trim": "#e0dacb",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#a39f97"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=368443168325028",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40341,
+   16.93024
+  ],
+  "address": "Półwiejska 17",
+  "name": "Pasaż Handlowy",
+  "wall": "stone",
+  "color": "#b9b0a3",
+  "trim": "#8b8f93",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stone",
+   "color": "#a89d8e"
+  },
+  "signs": [
+   {
+    "text": "DOM LEKÓW",
+    "shape": "band",
+    "board": "#f4f4f0",
+    "ink": "#c5272d",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "PASAŻ",
+    "shape": "band",
+    "board": "#aeb2b8",
+    "ink": "#24356e",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1230717620736219",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.40358,
+   16.93037
+  ],
+  "address": "Półwiejska 15",
+  "wall": "stucco",
+  "color": "#a79f94",
+  "trim": "#bdb5a9",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#6b5b52"
+  },
+  "signs": [
+   {
+    "text": "POCZTA POLSKA",
+    "shape": "band",
+    "board": "#c1202c",
+    "ink": "#f7f4ef",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=244736710899692",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40375,
+   16.9305
+  ],
+  "address": "Półwiejska 13",
+  "wall": "stucco",
+  "color": "#cbc3b4",
+  "trim": "#d8d1c3",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b7a7"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.403965,
+   16.93068
+  ],
+  "address": "Półwiejska 11",
+  "wall": "stucco",
+  "color": "#91867a",
+  "trim": "#a89c8d",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9bb9c"
+  },
+  "signs": [
+   {
+    "text": "TELEFONY.POZNAN.PL",
+    "shape": "band",
+    "board": "#d9d0b8",
+    "ink": "#2b2b29",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40296,
+   16.92996
+  ],
+  "address": "Półwiejska 21",
+  "wall": "stucco",
+  "color": "#cbb68e",
+  "trim": "#ddd0b2",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b09c78"
+  },
+  "signs": [
+   {
+    "text": "OLIVIA AZARO",
+    "shape": "band",
+    "board": "#1d1d1f",
+    "ink": "#f4f4f2",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=338577631349753",
+  "sure": 0.94
  }
 ]
