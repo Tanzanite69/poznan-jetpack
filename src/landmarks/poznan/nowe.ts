@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
 import { Facade, flood, lights, shine } from '../kit';
-import { beam, block, cornice, Kit, outset, plate, post, prism, rect, type P2 } from './kit';
+import { beam, block, cornice, dye, Kit, outset, plate, post, prism, rect, type P2 } from './kit';
 import { on } from './stare';
 
 // New and post-war places. Outlines and bearings follow OpenStreetMap corner by corner, heights are read from photos against the
@@ -128,10 +128,79 @@ function and2() {
   return k.done(f.mesh(), lights(red, 0xff3020));
 }
 
+// ---- Poznań Główny, the "bread box": a long shell of diamonds over the tracks and the coach station, open glass at both ends.
+// The map has only its western half. The eastern one follows street photos and the base map of Mapillary. ESTIMATED: height of the deck, the western end.
+/** Cross-section of the shell, from the foot in the north over the top to the foot in the south: z and height above the deck. */
+const LOAF: P2[] = [[-22, 0], [-22.1, 2], [-21.7, 4.4], [-20.6, 7], [-18.8, 9.7], [-16.4, 12.2], [-13.2, 14.5], [-9.4, 16.2], [-5.2, 17.2], [-1, 17.4], [3.4, 16.9], [8, 15.8], [12.6, 14.3], [16.6, 12.7], [19.4, 11.2], [21.2, 9.4], [22, 7], [22.1, 3.5], [22, 0]];
+const DECK = 5.8, WESTEND = -35.6, EASTEND = 128;
+function station() {
+  const k = new Kit(), CREAM = 0xcfd1cb, bulbs: G[] = [], len: number[] = [0];
+  LOAF.slice(1).forEach(([z, y], i) => len.push(len[i] + Math.hypot(z - LOAF[i][0], y - LOAF[i][1])));
+  const all = len.at(-1)!, at = (s: number): P2 => { s = THREE.MathUtils.clamp(s, 0, all); let i = 1; while (i < len.length - 1 && len[i] < s) i++; const t = (s - len[i - 1]) / (len[i] - len[i - 1]); return [LOAF[i - 1][0] + (LOAF[i][0] - LOAF[i - 1][0]) * t, LOAF[i - 1][1] + (LOAF[i][1] - LOAF[i - 1][1]) * t]; };
+  // The dark skin below, seen as seams, then the diamonds.
+  const shell = (by: number) => new THREE.Shape(outset(LOAF, by).map(([z, y]) => new THREE.Vector2(-z, Math.max(0, y))));
+  { const s = shell(-.12); s.holes.push(shell(-.7)); k.add('paint', plate(s, EASTEND - WESTEND - 1.4, WESTEND + .7, 0x5b6468).rotateY(Math.PI / 2).translate(0, DECK, 0)); }
+  const tints = [0xb9bcb6, 0xb1b5b0, 0xc4c5bd, 0xa4aaa8], blue = [0x5f86ab, 0x7397b8, 0x4d7196], W = 3.4, H = all / 20, n = Math.round((EASTEND - WESTEND - 2) / W), w = (EASTEND - WESTEND - 2) / n, by = new Map<number, number[]>();
+  for (let j = 0; j <= 40; j++) for (let i = 0; i < n + (j % 2 ? 1 : 0); i++) {
+    const x = WESTEND + 1 + (i + (j % 2 ? 0 : .5)) * w, s = j * H / 2, r = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1, c = r < .24 && j < 27 ? blue[Math.floor(r * 12.4)] : tints[Math.floor(r * 3.99)];
+    const pts = [[x, s - H * .46], [Math.min(x + w * .46, EASTEND - 1), s], [x, s + H * .46], [Math.max(x - w * .46, WESTEND + 1), s]].map(([u, v]) => { const [z, y] = at(v), [a, b] = [at(v - .4), at(v + .4)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [u, DECK + y + (b[0] - a[0]) / d * .06, z - (b[1] - a[1]) / d * .06]; });
+    const l = by.get(c) ?? []; by.set(c, l); for (const t of [[0, 2, 1], [0, 3, 2]]) for (const q of t) l.push(...pts[q]);
+  }
+  for (const [c, pos] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); k.add('paint', dye(g, c)); }
+  // Ends: a broad pale rim, blue panes in a fine grid, one row of windows that open.
+  for (const [x, s] of [[EASTEND, 1], [WESTEND, -1]]) {
+    const rim = shell(.12); rim.holes.push(shell(-1.7)); k.add('concrete', plate(rim, 1.3, s > 0 ? x - 1.3 : x, CREAM, 4).rotateY(Math.PI / 2).translate(0, DECK, 0));
+    k.add('glass', plate(shell(-1.6), .2, x - s * .9 - .1, 0x7f9db4).rotateY(Math.PI / 2).translate(0, DECK, 0));
+    const inside = outset(LOAF, -1.7), roof = (z: number) => { let y = 0; for (let i = 1; i < inside.length; i++) { const [a, b] = [inside[i - 1], inside[i]]; if ((a[0] <= z) !== (b[0] <= z)) y = Math.max(y, a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0])); } return y; };
+    for (let z = -19.8; z < 20.2; z += 1.4) k.add('steel', block(.16, Math.max(.2, roof(z) - 1.7), .08, x - s * .74, DECK + 1.7, z, 0x4b5a66));
+    for (const y of [1.7, 4.9, 8.1, 11.3, 14.2]) { const e = [-1, 1].map(t => { let z = 0; while (Math.abs(z) < 20.3 && roof(z + t * .2) > y) z += t * .2; return z; }); k.add('steel', block(.16, .1, e[1] - e[0], x - s * .74, DECK + y, (e[0] + e[1]) / 2, 0x4b5a66)); }
+    k.add('concrete', block(1.2, 1.8, 42, x - s * .7, DECK, 0, CREAM));
+  }
+  // The deck on its posts, tracks and coaches pass below.
+  k.add('concrete', block(EASTEND - WESTEND, 1.1, 44.4, (EASTEND + WESTEND) / 2, DECK - 1.1, 0, 0xa7a59c));
+  for (let x = WESTEND + 4; x < EASTEND; x += 13.2) for (const z of [-20, -7, 7, 20]) k.add('concrete', post(.5, .5, DECK - 1, x, 0, z, 0x9b9990, 10));
+  // Low glass with blue portals along the pavement in the north.
+  for (let x = -30; x < 118; x += 9.6) { k.add('paint', ...[-3.4, 3.4].map(d => block(.35, 3.6, 1.2, x + d, DECK, -22.7, 0x35558c)), block(7.2, .5, 1.5, x, DECK + 3.4, -22.8, 0x35558c)).add('glass', block(6.4, 3.2, .2, x, DECK + .1, -22.4, 0x5e7684)); bulbs.push(block(5.6, .12, .3, x, DECK + 3.28, -23, 0xfff2d6)); }
+  return k.done(lights(bulbs, 0xffe2b0));
+}
+
+// ---- Avenida: a long pale block beside the station, big glass openings with round corners cut into its panels. A low car park stands over the tracks.
+function avenida() {
+  const k = new Kit(), f = new Facade(), PANEL = 0xcdcfca, DARK = 0x3c4346, H = 21.6;
+  const MAIN: P2[] = [[48.6, -166.6], [48.6, -186.2], [-46.7, -186.5], [-47.2, -7.5], [-47.2, 15.6], [-46.8, 20.8], [-47.1, 193.3], [-46.4, 195.4], [-44.6, 197.3], [-42.8, 198.3], [-38.8, 198.8], [-29.3, 199.5], [-16.3, 198.9], [-9.7, 197.7], [-6.4, 195.5], [-5.3, 193], [-1.6, 181.8], [12, 140.4], [26.3, 91.5], [39.9, 44], [47.3, 19.5], [48.1, 11.5], [48.5, -142.3], [47.2, -145.7], [44.6, -146.9], [44.6, -162.8], [47.2, -163.7]], p = cw(MAIN);
+  // One edge of the outline: panels with joints and a few narrow windows, or a large opening with fins of glass.
+  k.add('concrete', prism(outset(p, -.02), 0, H, PANEL), prism(outset(p, -.5), H - .1, H + .1, 0x7b7a72)).add('stone', ...cornice(p, [[H - .2, .12, .5], [5.6, .1, .3]], 0xd3d1c8));
+  const open = (a: P2, b: P2, t: number, w: number, y0: number, y1: number, slant = 0) => {
+    const o = on(a, b), r = 3, x0 = -w / 2, x1 = w / 2, outline = (g: number) => { const s = new THREE.Shape(), [l, m, u, v] = [x0 - g, x1 + g, y0 - g, y1 + g]; s.moveTo(l + r, u); s.lineTo(m - r, u); s.quadraticCurveTo(m, u, m, u + r); s.lineTo(m, v - r); s.quadraticCurveTo(m, v, m - r, v); s.lineTo(l + r + slant, v); s.quadraticCurveTo(l + slant, v, l + slant * .9, v - r); s.lineTo(l, u + r); s.quadraticCurveTo(l, u, l + r, u); return s; };
+    const rim = outline(.8); rim.holes.push(outline(0)); const X = (t - .5) * o.L, g: G[] = [], n = Math.round(w / 1.8);
+    k.add('paint', ...o.at(plate(rim, .7, -.6, DARK, 5).translate(X, 0, 0))).add('glass', ...o.at(plate(outline(.1), .1, -.12, 0x66808c, 5).translate(X, 0, 0)));
+    for (let i = 1; i < n; i++) { const x = x0 + i * w / n, top = slant && x < x0 + slant ? y0 + (y1 - y0) * (x - x0) / slant : y1; if (top - y0 > 1.4) g.push(block(.12, top - y0 - .6, .4, X + x, y0 + .3, -.3, 0x8d989c)); }
+    for (let y = y0 + 3.6; y < y1 - 1; y += 3.6) { const c = slant * (y - y0) / (y1 - y0); g.push(block(w - c - .4, .22, .3, X + c / 2, y, -.25, 0x5a6569)); }
+    k.add('steel', ...o.at(...g));
+  };
+  const E1: P2 = [48.5, -142.3], E2: P2 = [48.1, 11.5], S1: P2 = [47.3, 19.5], S2: P2 = [-1.6, 181.8], N1: P2 = [-46.7, -186.5], W2: P2 = [-47.1, 193.3];
+  open(E1, E2, .14, 32, 6.5, 19.5, 12); open(E1, E2, .5, 40, 6.5, 19, 12); open(E1, E2, .86, 26, 6.5, 19.5); open(S1, S2, .3, 36, 6.5, 19.5, 12); open(S1, S2, .76, 30, 6.5, 19.5); open([-38.8, 198.8], [-9.7, 197.7], .5, 18, 2, 19.5);
+  for (const [a, b] of [[E1, E2], [S1, S2], [W2, N1]] as [P2, P2][]) {
+    const o = on(a, b), g: G[] = [], w: G[] = []; for (let x = -o.L / 2 + 3; x < o.L / 2; x += 3) g.push(block(.07, H - 6, .05, x, 5.8, -.02, 0x9f9d94)); for (const y of [9.3, 12.8, 16.3, 19.8]) g.push(block(o.L, .07, .05, 0, y, -.02, 0x9f9d94));
+    for (let i = 0; i < o.L / 7; i++) { const r = Math.abs(Math.sin(i * 91.7) * 431.3) % 1; w.push(block(.9, 2.4 + r * 3, .08, -o.L / 2 + 4 + i * 7, 13.2 + (r > .5 ? 3 : 0), -.03, DARK)); } k.add('stone', ...o.at(...g)).add('glass', ...o.at(...w));
+  }
+  // Doors, shops and loading bays along the lower street.
+  f.ring(cw(outset(p, .06)), 0, 5.4, { style: 'bands', colour: 0x8c8a82, bay: 5, floor: 5.4, shop: true, skip: [] });
+  // The car park over the tracks, 80 m to the west: an open deck with posts below and louvres in front.
+  const PARK = ([[-34.8, -73.9], [-35.1, -93.7], [-32.5, -95.8], [-32.4, -101], [-28, -101], [-28, -95.7], [14.2, -95.5], [14.3, -100.9], [18.3, -101], [18.3, -95.5], [28.9, -95.5], [29.1, -101], [33.1, -101], [32.7, 101.1], [-33.1, 101], [-33.1, 87.6], [-35, 87.6], [-35.1, 67.2], [-33, 65.6], [-32.7, -69.8]] as P2[]).map(([x, z]): P2 => [x - 80, z - 85.6]), q = cw(PARK);
+  k.add('concrete', prism(q, DECK - 1.1, DECK, 0xa7a59c), prism(q, 11.4, 12.2, 0x9c9a92)).add('paint', prism(outset(q, -.8), DECK, 11.4, 0x4c5254), ...edges(q).flatMap(([a, b]) => { const o = on(a, b); return o.L < 8 ? [] : o.at(...Array.from({ length: Math.floor(o.L / 1.5) }, (_, i) => block(.5, 5.6, .18, -o.L / 2 + (i + .5) * 1.5, DECK, -.05, 0xb3b4ae)), block(o.L, 1.1, .15, 0, 12.2, .1, 0xb9bab4)); }));
+  for (let z = -178; z < 14; z += 13) for (const x of [-108, -95, -81, -67, -52]) k.add('concrete', post(.5, .5, DECK - 1, x, 0, z, 0x9b9990, 8));
+  // Roof: ramps, plant and skylights.
+  for (let i = 0; i < 9; i++) k.add('paint', block(12, 3, 9, i % 2 ? -26 : 14, H, -160 + i * 34, 0xa9aba7)); k.add('glass', ...Array.from({ length: 6 }, (_, i) => block(8, 1.4, 22, -6, H, -130 + i * 40, 0x6d8590)), ...Array.from({ length: 4 }, (_, i) => block(20, .8, 6, -80, 12.2, -150 + i * 40, 0x6d8590)));
+  return k.done(f.mesh());
+}
+
 export default [
   { name: 'Andersia Tower', lat: 52.400999, lon: 16.925866, look: 30, build: andersia, move: night(0xd8e6ff, .25, 24) },
   { name: 'Poznańskie Centrum Finansowe', lat: 52.400714, lon: 16.926635, look: 30, build: pfc, move: night(0xd8e6ff, .25, 24) },
   { name: 'Andersia Business Centre', lat: 52.400539, lon: 16.925827, look: 30, build: business, move: night(0xd8e6ff, .25, 12) },
   { name: 'Novotel', lat: 52.401642, lon: 16.924133, look: 32, build: novotel, move: night(0xffe6c8, .3, 24) },
   { name: 'AND2', lat: 52.401263, lon: 16.925089, look: 30, build: and2, move: night(0xd8e6ff, .25, 24) },
+  { name: 'Dworzec Główny', lat: 52.402725, lon: 16.912854, look: 11.2, build: station, move: night(0xdfe8ff, .35, 16) },
+  { name: 'Avenida', lat: 52.400742, lon: 16.913441, look: 11.2, build: avenida, move: night(0xffe8c8, .25, 14) },
 ] satisfies Landmark[];
