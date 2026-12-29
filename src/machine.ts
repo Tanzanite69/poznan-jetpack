@@ -24,7 +24,7 @@ export interface Plan {
   /** Ships and whatever else only one town has. */ extras: boolean;
 }
 const cores = here ? navigator.hardwareConcurrency || 4 : 4, sheet = memory < 4 ? 512 : 1024;
-const DESK: Plan = { hands: Math.max(2, Math.min(memory < 8 ? 3 : 6, cores - 2)), jobs: 2, near: 0, ring: 2, ahead: 0, skyline: true, idle: 0, cache: 48e6, step: 1, best: 0, ratio: 1.75, ground: sheet, wall: sheet, marks: Infinity, folk: 340, cars: 60, trees: true, shade: true, turf: 1, extras: true };
+const DESK: Plan = { hands: Math.max(2, Math.min(memory < 8 ? 3 : 6, cores - 2)), jobs: 2, near: 0, ring: 2, ahead: 0, skyline: true, idle: 0, cache: 48e6, step: 2, best: 0, ratio: 1.75, ground: sheet, wall: sheet, marks: Infinity, folk: 340, cars: 60, trees: true, shade: true, turf: 1, extras: true };
 /** From what a good phone should carry down to what any of them can. The first ride begins with the last one: Safari shows a page that has died twice in a row no more, and nobody comes back to that. */
 const PHONE: Plan[] = [
   { hands: 1, jobs: 1, near: 240, ring: 1, ahead: 0, skyline: true, idle: 2000, cache: 6e6, step: 5, best: 4, ratio: 1.5, ground: 512, wall: 0, marks: 700, folk: 50, cars: 20, trees: true, shade: true, turf: 0.3, extras: true },
