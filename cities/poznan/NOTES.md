@@ -14,6 +14,7 @@
 - Old sights around the market: outlines © OpenStreetMap contributors through Overture Maps, roof heights GEOPOZ. Looked at on Wikimedia Commons: Arkadia in Poznan, 2010.JPG (Bardrock, CC BY-SA 4.0), Arkadia Poznan.jpg (Radomil, CC BY-SA 3.0), Pałac Górków w Poznaniu 01.jpg (Аимаина хикари, CC0), Poznań. Pałac Górków.jpg (Gorofil, CC BY-SA 4.0), Kościół św. Wojciecha w Poznaniu.jpg (PiotrMig, CC BY-SA 4.0), and photos of the college, the Bernardine church and the museum whose names were not kept. No photo is part of the game.
 - Towers, station, Brama Poznania, palm house, Arena and three bridges. Wikimedia Commons: Andersia Silver.jpg (Borzpoz, CC0), Taras widokowy UEP Poznań (1).jpg (MOs810, CC BY 4.0), PKS Poznan and towers.jpg (MOs810, CC BY-SA 3.0), Stary Browar widok z Collegium Altum 01.JPG (Adrian Grycuk, CC BY-SA 3.0 pl), Poznań, panorama, Andersia, Hotel Poznan, Stary Browar.JPG (Jakubtr, CC BY-SA 4.0). Mapillary (CC BY-SA 4.0): masterofnoroad, Fixtor, lucivo, maario, maras68, racibo, mateopoznan.
 - Posnania, Politechnika, stadium, universities, theatre, synagogue, Kupiec, Concordia, more bridges. Wikimedia Commons: Posnania Gallery in Poznan.jpg and (5), Centrum Wykladowe Politechnika Poznanska.JPG and (4) (MOs810, CC BY-SA 4.0), Stadion Miejski Poznań.jpg (Chris8686, CC0), Collegium Altum Uniwersytet Ekonomiczny w Poznaniu (cropped).jpg (PromocjaUEP, CC BY-SA 4.0). Mapillary (CC BY-SA 4.0): Fixtor, bacza, jwpoznan, fundacja_geolife, jacekb, km2bp, masterofnoroad, racibo. Heights of Collegium Altum: Polish Wikipedia.
+- Banks of the Warta, Malta and the parks. Mapillary (CC BY-SA 4.0): km2bp, masterofnoroad, Mik1900, racibo, bacza, moje_konto, mateopoznan. Wikimedia Commons: Malta Lake, Poznan, view (2) and Termy Maltanskie rail stop Poznan (MOs810, CC BY-SA 3.0), Termy Maltanskie Maltanka Poznan (MOs810, CC BY-SA 4.0), Termy Maltańskie entrance, 2020 (Misiek2, CC BY-SA 4.0), Cytadela Muzeum - panoramio (2) (Panoramio, CC BY-SA 3.0), Fontanna lwów, Poznań, 2010 (Bardrock, CC BY-SA 4.0), Park Sołacki Jesień RB1 (Radomil, CC BY-SA 3.0).
 - Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
 
 ## Ordinary streets
@@ -62,6 +63,7 @@ The same eight every round. All are `lat,lon,look`.
 | Collegium Novum, Maius, Iuridicum, Uniwersytet Ekonomiczny, Biblioteka Uniwersytecka, Urząd Wojewódzki, Teatr Nowy, św. Józef | outline, main front from photos | heights, backs, gables |
 | Nowa Synagoga | outline | nearly everything above the base |
 | Mosty Królowej Jadwigi, Przemysła I, Lecha | place, railings, lamps | piers |
+| Stara Rzeźnia, Stara Gazownia, KontenerART, Termy Maltańskie, Muzeum Uzbrojenia, Rosarium, Sołacz, Kaponiera | place, look from photos | heights, backs, where single things stand |
 | Fontanna Wolności, Poznańskie Krzyże | look | exact place |
 | Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
 | Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |
@@ -69,7 +71,7 @@ The same eight every round. All are `lat,lon,look`.
 ## Work list
 
 - [ ] See everything of the second round in the city, by day and by night.
-- [ ] Fredry church, Kaponiera, the banks of the Warta, Malta.
+- [ ] Fredry church, Elektrociepłownia Garbary, Malta Ski, Maltanka, Baszta Katarzynek, the Wilson band shell, Sołacz bridges.
 - [ ] Cold start under five seconds.
 
 ## What is missing
