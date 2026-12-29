@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
 import { Facade, flood, lights, shine } from '../kit';
-import { beam, block, cornice, Kit, ngon, outset, post, prism, type P2 } from './kit';
+import { beam, block, cornice, dye, group, Kit, ngon, outset, post, prism, type P2 } from './kit';
 import { between, cw, edges, grid, len, slab, word } from './bits';
+import { onDeck } from './mosty';
 import { on, type G } from './stare';
 
 // Posnania, the shopping centre in Rataje. The outline is OpenStreetMap's, corner by corner; the hall over the main door stands before it on its own. Fronts after street photos of 2025 and one of the main door.
@@ -80,6 +81,45 @@ function posnania() {
 const off = (q: P2, a: P2, b: P2) => { const u = b[0] - a[0], v = b[1] - a[1], t = THREE.MathUtils.clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v), 0, 1); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); };
 const within = (q: P2, p: P2[], d: number) => edges(p).reduce((s, [a, b]) => (a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0] ? !s : s, false) && edges(p).every(([a, b]) => off(q, a, b) > d);
 
+// ---- Bridges over the Warta, in the same way as mosty.ts: the game lays the deck, these are railings, lamps and piers. x runs along the bridge, y = 0 is the deck.
+// Bearings and sizes after OpenStreetMap, railings and lamps after street photos of 2025 and 2026. ESTIMATED: the piers, which no photo showed.
+/** A thin upright bar without top and bottom. */
+const stick = (h: number, x: number, y: number, z: number, c: number) => { const g = new THREE.BoxGeometry(.03, h, .04); g.setIndex(Array.from(g.index!.array).filter((_, i) => i < 12 || i >= 24)); return dye(g.toNonIndexed().translate(x, y + h / 2, z), c); };
+/** Edge of the deck in short fields that can follow it: a railing of close bars, the girder below, a guard rail beside the road. */
+function edge(k: Kit, half: number, z: number, c: number, o: { every: number; bars: number; deep: number; girder: number; guard: number; h?: number }) {
+  const n = Math.round(half * 2 / o.every), l = half * 2 / n, s = Math.sign(z), h = o.h ?? 1.15;
+  for (let i = 0; i < n; i++) { const x = -half + (i + .5) * l; k.add('paint', block(l + .02, .08, .12, x, h - .08, z, c), block(l + .02, .07, .08, x, .12, z, c), block(.1, h, .12, x - l / 2, 0, z, c), ...Array.from({ length: o.bars }, (_, j) => stick(h - .22, x - l / 2 + (j + 1) * l / (o.bars + 1), .15, z, c)));
+    k.add('steel', block(l + .02, .3, .07, x, .5, z - s * o.guard, 0x8f8a80), block(.13, .8, .12, x, 0, z - s * (o.guard - .09), 0x7d776d)).add('concrete', block(l + .02, .36, .55, x, -.37, z, 0xb8b4a8)).add('paint', block(l + .02, o.deep, .3, x, -.37 - o.deep, z - s * .6, o.girder)); }
+}
+/** Round-ended piers of concrete under a cross-beam. */
+const piers = (k: Kit, xs: number[], half: number, top: number) => { for (const x of xs) k.add('concrete', block(2.1, 9, half * 2 - 5, x, -top - 9.7, 0, 0xa19d92), block(2.7, .75, half * 2 - 2, x, -top - .75, 0, 0xaba79c), ...[-1, 1].map(s => post(1.05, 1.05, 9, x, -top - 9.7, s * (half - 2.5), 0xa19d92, 10))); };
+const mast = (k: Kit, bulbs: G[], x: number, z: number, arms: number[], h: number, c: number) => { k.add('paint', post(.16, .09, h, x, 0, z, c, 8), ...arms.flatMap(a => [beam([x, h - .1, z], [x, h + .35, z + a * .75], .05, c, 5), block(.28, .13, .85, x, h + .28, z + a, c)])); bulbs.push(...arms.map(a => block(.2, .05, .65, x, h + .23, z + a, 0xfff0d4))); };
+
+const JADWIGA = { long: 95, half: 11 }, PRZEMYSL = { long: 105, half: 15 }, LECH = { long: 116, half: 7.2 };
+/** Królowej Jadwigi: grey railings, masts on both footways that lean in with one arm and carry the wires of the tram. */
+function jadwiga() {
+  const k = new Kit(), bulbs: G[] = [], GREY = 0x9a9d98; for (const s of [-1, 1]) { edge(k, 95, s * 10.8, 0xb9b8ae, { every: 2.4, bars: 11, deep: 2.1, girder: 0x7f8785, guard: 2.6 }); for (let i = 0; i < 6; i++) mast(k, bulbs, -80 + i * 32, s * 8.6, [-s * 2.6], 9, GREY); }
+  for (let i = 0; i < 6; i++) k.add('steel', beam([-80 + i * 32, 6.6, -8.6], [-80 + i * 32, 6.6, 8.6], .025, 0x4b4f50, 3)); piers(k, [-58, -20, 20, 58], 11, 2.5);
+  return group(k.done(lights(bulbs, 0xffdca8)));
+}
+/** Przemysła I: blue-grey railings, one row of masts between the tram tracks with two lamps and two pairs of brackets for the wires. */
+function przemysl() {
+  const k = new Kit(), bulbs: G[] = [], BLUE = 0x7f98a6, GREY = 0xa5aaa9; for (const s of [-1, 1]) edge(k, 105, s * 14.8, BLUE, { every: 2.5, bars: 12, deep: 2.2, girder: 0x7a8688, guard: 1.9 });
+  for (let i = 0; i < 7; i++) { const x = -96 + i * 32; mast(k, bulbs, x, 0, [-1.9, 1.9], 9.6, GREY); k.add('paint', post(.3, .3, .3, x, 0, 0, 0xb3b0a6, 8), ...[-1, 1].flatMap(s => [beam([x, 6.4, 0], [x, 6.1, s * 3], .05, GREY, 4), beam([x, 7.4, 0], [x, 6.15, s * 2.4], .03, GREY, 4)])); }
+  piers(k, [-62, -21, 21, 62], 15, 2.6); return group(k.done(lights(bulbs, 0xffdca8)));
+}
+/** Lecha: two decks side by side. Yellow railings and masts on the outer edge by the footway, grey ones between them. */
+function lech(out: number) {
+  const k = new Kit(), bulbs: G[] = []; for (const s of [-1, 1]) edge(k, 116, s * 7, s === out ? 0xcdb95c : 0x9a9f9d, { every: 2.6, bars: 9, deep: 2.3, girder: 0x74807f, guard: s === out ? 2.1 : .7 });
+  for (let i = 0; i < 7; i++) mast(k, bulbs, -102 + i * 34, out * 6.4, [-out * 2.4], 10, 0xc0b06a); piers(k, [-70, -24, 24, 70], 7.2, 2.7);
+  return group(k.done(lights(bulbs, 0xffdca8)));
+}
+const lit = (o: THREE.Object3D, _t: number, n: number) => { flood(o, n, 0xfff0d0, .3, 10); shine(o, n); };
+
 export default [
   { name: 'Posnania', lat: 52.3965106, lon: 16.9561174, look: 0, build: posnania, move: (o, _t, n) => { flood(o, n, 0xffe6c4, .35, 14); shine(o, n); } },
+  { name: 'Most Królowej Jadwigi', lat: 52.398104, lon: 16.940563, look: 21.1, build: jadwiga, move: lit, ...onDeck(JADWIGA, 21.1) },
+  { name: 'Most Przemysła I', lat: 52.381891, lon: 16.935627, look: 13.9, build: przemysl, move: lit, ...onDeck(PRZEMYSL, 13.9) },
+  { name: 'Most Lecha', lat: 52.428868, lon: 16.963743, look: 50.5, build: () => lech(1), move: lit, ...onDeck(LECH, 50.5) },
+  { name: 'Most Lecha · wschód', lat: 52.428964, lon: 16.963935, look: 50.5, build: () => lech(-1), move: lit, ...onDeck(LECH, 50.5) },
 ] satisfies Landmark[];
