@@ -918,5 +918,236 @@
   "source": "https://www.mapillary.com/app/?pKey=7603442973047704",
   "sure": 0.88,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412297,
+   16.906511
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#cbb58d",
+  "trim": "#dac9a6",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#bfae8c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=418223721076973",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412253,
+   16.906952
+  ],
+  "address": "Dąbrowskiego 39",
+  "color": "#d3c198",
+  "trim": "#e0d3b2",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9b88f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=418223721076973",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412216,
+   16.907296
+  ],
+  "address": "Dąbrowskiego 35/37",
+  "name": "Kamienica Józefa Leitgebera",
+  "wall": "brick",
+  "color": "#b57a62",
+  "trim": "#e4e0d8",
+  "floors": 5,
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#e1dfd9"
+  },
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#0f6b33",
+    "ink": "#f4fff4",
+    "light": "lit",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=418489134487596",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.412133,
+   16.907594
+  ],
+  "address": "Dąbrowskiego 33",
+  "color": "#9c8f78",
+  "trim": "#b3a78f",
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8a7f6c"
+  },
+  "signs": [
+   {
+    "text": "U BOĆKA",
+    "shape": "hanging",
+    "board": "#33402c",
+    "ink": "#efe7d2",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=418489134487596",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411955,
+   16.906115
+  ],
+  "address": "Dąbrowskiego 42",
+  "name": "La Planete",
+  "color": "#d3c6aa",
+  "trim": "#5a4336",
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "LA PLANETE",
+    "shape": "letters",
+    "ink": "#e9dcc0",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=418223721076973",
+  "sure": 0.8,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411646,
+   16.906961
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#d29a78",
+  "trim": "#dfb396",
+  "floors": 5,
+  "windows": "bay",
+  "signs": [
+   {
+    "text": "NOTARIUSZ",
+    "shape": "band",
+    "board": "#f4f1ea",
+    "ink": "#b3282c",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=418489134487596",
+  "sure": 0.82,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411579,
+   16.907273
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#a9b6b0",
+  "trim": "#cbd2cc",
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=418489134487596",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411911,
+   16.908599
+  ],
+  "address": "Dąbrowskiego 27A",
+  "color": "#cbb994",
+  "trim": "#4a4744",
+  "floors": 4,
+  "windows": "punched",
+  "top": "mansard",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8d8a86"
+  },
+  "signs": [
+   {
+    "text": "HEBE",
+    "shape": "band",
+    "board": "#c4207c",
+    "ink": "#ffffff",
+    "light": "lit",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=831692255649516",
+  "sure": 0.95,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411863,
+   16.908822
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#cfc0a2",
+  "trim": "#ded2b8",
+  "floors": 3,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "LOMBARD",
+    "shape": "band",
+    "board": "#1d3f8a",
+    "ink": "#ffffff",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   },
+   {
+    "text": "KANTOR",
+    "shape": "band",
+    "board": "#1b3a7c",
+    "ink": "#f3e23a",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=831692255649516",
+  "sure": 0.82,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411379,
+   16.908406
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#c4b798",
+  "trim": "#d6cbb0",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b7aa8c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=831692255649516",
+  "sure": 0.82,
+  "wall": "stucco"
  }
 ]
