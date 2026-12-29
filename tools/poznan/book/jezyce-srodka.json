@@ -430,5 +430,312 @@
   "source": "https://www.mapillary.com/app/?pKey=970305194475581",
   "sure": 0.75,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408508,
+   16.942041
+  ],
+  "address": "Chwaliszewo 69",
+  "color": "#b7ae94",
+  "trim": "#c9c2ab",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b3aa90"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=126087766702723",
+  "sure": 0.93,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408394,
+   16.94174
+  ],
+  "address": "Chwaliszewo 70",
+  "wall": "brick",
+  "color": "#c29b63",
+  "trim": "#d8cbb0",
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cbbb9b"
+  },
+  "signs": [
+   {
+    "text": "STACJA BARBER",
+    "shape": "band",
+    "board": "#1d2024",
+    "ink": "#f2f2ee",
+    "light": "none",
+    "street": "Chwaliszewo"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=126087766702723",
+  "sure": 0.85
+ },
+ {
+  "at": [
+   52.408364,
+   16.941593
+  ],
+  "address": "Chwaliszewo 71",
+  "color": "#c3b99f",
+  "trim": "#d3cbb6",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=390741726289347",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408344,
+   16.941457
+  ],
+  "address": "Chwaliszewo 72",
+  "color": "#cfc09a",
+  "trim": "#e0d6bb",
+  "floors": 5,
+  "windows": "arched",
+  "top": "mansard",
+  "source": "https://www.mapillary.com/app/?pKey=390741726289347",
+  "sure": 0.82,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408327,
+   16.941242
+  ],
+  "address": "Chwaliszewo 73",
+  "color": "#d3c391",
+  "trim": "#e0d6b6",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=390741726289347",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408292,
+   16.940765
+  ],
+  "address": "Chwaliszewo 74",
+  "color": "#c9b981",
+  "trim": "#d9cda3",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1031113897805701",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408567,
+   16.940482
+  ],
+  "address": "Wenecjańska 2",
+  "color": "#c9cbcd",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#97806c"
+  },
+  "signs": [
+   {
+    "text": "DMUCHAWCE",
+    "shape": "letters",
+    "ink": "#2b2b29",
+    "light": "none",
+    "street": "Wenecjańska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1031113897805701",
+  "sure": 0.75,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408569,
+   16.940689
+  ],
+  "address": "Wenecjańska 4",
+  "color": "#3f7560",
+  "trim": "#d5d8d2",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#bdbfb8"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1031113897805701",
+  "sure": 0.68,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408577,
+   16.94231
+  ],
+  "address": "Chwaliszewo 68",
+  "color": "#cdc2a5",
+  "trim": "#d9d0b7",
+  "floors": 5,
+  "windows": "bay",
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#0f6b33",
+    "ink": "#f4fff4",
+    "light": "lit",
+    "street": "Chwaliszewo"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=733537150985302",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408687,
+   16.942403
+  ],
+  "address": "Chwaliszewo 67",
+  "color": "#8f897b",
+  "trim": "#a39c8c",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#4b453f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408675,
+   16.942556
+  ],
+  "address": "Chwaliszewo 65/66",
+  "color": "#b9ab88",
+  "trim": "#82775f",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdbad6"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408788,
+   16.942745
+  ],
+  "address": "Chwaliszewo 64",
+  "color": "#968d7c",
+  "trim": "#aaa08e",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8fa593"
+  },
+  "signs": [
+   {
+    "text": "CENTRUM FARB",
+    "shape": "band",
+    "board": "#26211f",
+    "ink": "#ff4a38",
+    "light": "lit",
+    "street": "Chwaliszewo"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.75,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408897,
+   16.942849
+  ],
+  "address": "Chwaliszewo 63",
+  "wall": "brick",
+  "color": "#94503f",
+  "trim": "#a59b88",
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.78
+ },
+ {
+  "at": [
+   52.408709,
+   16.941547
+  ],
+  "address": "Chwaliszewo 9",
+  "color": "#8e95a6",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#5f6b85"
+  },
+  "signs": [
+   {
+    "text": "FAJERWERKI",
+    "shape": "hanging",
+    "board": "#e6e3d6",
+    "ink": "#33405e",
+    "light": "none",
+    "street": "Chwaliszewo"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=390741726289347",
+  "sure": 0.78,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.408757,
+   16.941719
+  ],
+  "address": "Chwaliszewo 10",
+  "color": "#c9cbd0",
+  "trim": "#dcdde0",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=390741726289347",
+  "sure": 0.75,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.40887,
+   16.941886
+  ],
+  "address": "Chwaliszewo 12",
+  "color": "#76675d",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.65,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.409047,
+   16.942281
+  ],
+  "address": "Chwaliszewo 15/16",
+  "color": "#a7a9a8",
+  "trim": "#bcbdbb",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=367322228759129",
+  "sure": 0.92,
+  "wall": "stucco"
  }
 ]
