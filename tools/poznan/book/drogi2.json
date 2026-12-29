@@ -1,0 +1,6 @@
+[
+{"at":[52.411074,16.919474],"address":"Aleja Niepodległości 18","wall":"stucco","color":"#c9bb92","trim":"#d8cdaa","floors":5,"windows":"punched","ground":{"wall":"stone","color":"#b3a88c"},"source":"https://www.mapillary.com/app/?lat=52.411098&lng=16.918815&z=17","sure":0.92},
+{"at":[52.410479,16.919563],"address":"Aleja Niepodległości 16/18","wall":"stone","color":"#cfccc4","trim":"#dedbd3","floors":8,"windows":"curtain","top":"flat","ground":{"wall":"concrete","color":"#c4c1b8"},"source":"https://www.mapillary.com/app/?lat=52.411098&lng=16.918815&z=17","sure":0.88},
+{"at":[52.412186,16.920293],"wall":"stucco","color":"#a69a80","trim":"#b8ad93","floors":5,"windows":"punched","ground":{"wall":"stone","color":"#bdb39c"},"source":"https://www.mapillary.com/app/?lat=52.412181&lng=16.919392&z=17","sure":0.88},
+{"at":[52.412412,16.920524],"address":"Aleja Niepodległości 24","wall":"stucco","color":"#c4a294","trim":"#d6cabb","floors":5,"windows":"punched","ground":{"wall":"stucco","color":"#c9b8aa"},"source":"https://www.mapillary.com/app/?lat=52.412181&lng=16.919392&z=17","sure":0.78}
+]
