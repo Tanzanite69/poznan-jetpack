@@ -2368,5 +2368,91 @@
   },
   "source": "https://www.mapillary.com/app/?pKey=585518174539641",
   "sure": 0.92
+ },
+ {
+  "at": [
+   52.40794,
+   16.9313
+  ],
+  "address": "Paderewskiego / Ludgardy",
+  "wall": "stone",
+  "color": "#b3a28a",
+  "trim": "#c2b39c",
+  "floors": 5,
+  "windows": "arched",
+  "ground": {
+   "wall": "stone",
+   "color": "#ab9a82"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=213576603557632",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.407885,
+   16.93185
+  ],
+  "address": "Paderewskiego / Sieroca",
+  "wall": "stucco",
+  "color": "#a49a7e",
+  "trim": "#e2ded2",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#ada386"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=295710538838941",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.4077,
+   16.9325
+  ],
+  "address": "Stary Rynek / Paderewskiego",
+  "wall": "stucco",
+  "color": "#b5725c",
+  "trim": "#d9d2c4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1338099056560474",
+  "sure": 0.74
+ },
+ {
+  "at": [
+   52.40774,
+   16.9311
+  ],
+  "address": "Ignacego Paderewskiego 6",
+  "wall": "stucco",
+  "color": "#d3cec3",
+  "trim": "#e3dfd5",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d9d5cb"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1262302402645703",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40773,
+   16.93135
+  ],
+  "address": "Ignacego Paderewskiego 3/5",
+  "wall": "stucco",
+  "color": "#a9877a",
+  "trim": "#c4a89c",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#97382f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1262302402645703",
+  "sure": 0.76
  }
 ]
