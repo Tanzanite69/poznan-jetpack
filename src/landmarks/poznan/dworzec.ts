@@ -66,7 +66,7 @@ function carriage(l: number, p: Paint, o: { nose?: -1 | 1; low?: boolean; engine
 }
 type Wagon = { l: number; g: { paint: G[]; glass: G[] } };
 const regio = (n = 4): Wagon[] => Array.from({ length: n }, (_, i) => ({ l: i && i < n - 1 ? 17 : 21, g: carriage(i && i < n - 1 ? 16.7 : 20.7, REGIO, { nose: i === 0 ? -1 : i === n - 1 ? 1 : undefined, low: true }) }));
-const express = (n = 6): Wagon[] => [{ l: 19.6, g: carriage(18.6, GREY, { nose: -1, engine: true }) }, ...Array.from({ length: n }, () => ({ l: 26.4, g: carriage(25.6, COACH) }))];
+const express = (n = 6): Wagon[] => [...Array.from({ length: n }, () => ({ l: 26.4, g: carriage(25.6, COACH) })), { l: 19.6, g: carriage(18.6, GREY, { nose: 1, engine: true }) }];
 /** Puts the first wagon s metres along the path and the others behind it. Calls back with middle and turn of each. */
 function string(path: Path, s: number, list: Wagon[], put: (i: number, x: number, z: number, yaw: number) => void) { let at = s; list.forEach((w, i) => { const a = path.at(at + 2.5), b = path.at(at + w.l - 2.5); put(i, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[0] - a[0], b[1] - a[1])); at += w.l; }); }
 const T = (i: number) => new Path(TRACKS[i]);
@@ -101,12 +101,12 @@ function yard() {
   for (const [t, s, list] of [[5, 30, regio(4)], [23, 40, express(5)], [2, 60, regio(4)], [29, 120, regio(5)], [32, 60, regio(4)], [42, 120, express(6)], [28, 40, express(5)], [36, 20, regio(4)]] as [number, number, Wagon[]][]) { const path = T(t); if (path.len < s + list.reduce((v, w) => v + w.l, 0)) continue; string(path, s, list, (i, x, z, yaw) => { for (const w of ['paint', 'glass'] as const) k.add(w, ...list[i].g[w].map(g => g.rotateY(yaw).translate(x, RAIL, z))); }); }
   // Two that come and go.
   const all = k.done(lights(bulbs, 0xffeccb)), roll: Run[] = [];
-  for (const [line, list, stop, every, shift] of [[`-274.5,1097 -180,743 -145,540 -123,456 -30.5,6.5 20,-247 52.5,-408 73,-508 101,-589 184,-785 212,-875`, regio(4), 1010, 96, 0], [`231,-930 200,-782 156,-559.5 149.5,-527 72,-140.5 59.5,-77.5 46.5,-12 24,100.5 14.5,143.5 3,188.5 -21.5,276 -42,336 -139.5,587 -164.5,692.5 -274.5,1097`, express(5), 700, 128, 50]] as [string, Wagon[], number, number, number][]) {
+  for (const [line, list, stop, every, shift] of [[`-274.5,1097 -180,743 -145,540 -123,456 -30.5,6.5 20,-247 52.5,-408 73,-508 101,-589 184,-785 212,-875`, regio(4), 1010, 210, 60], [`231,-930 200,-782 156,-559.5 149.5,-527 72,-140.5 59.5,-77.5 46.5,-12 24,100.5 14.5,143.5 3,188.5 -21.5,276 -42,336 -139.5,587 -164.5,692.5 -274.5,1097`, express(5), 700, 260, 150]] as [string, Wagon[], number, number, number][]) {
     const cars = list.map(w => { const o = new THREE.Group(); o.add(made(w.g.paint, 'paint'), made(w.g.glass, 'glass')); o.children.forEach(c => { c.userData.rolls = true; }); o.userData.rolls = true; all.add(o); return o; }); roll.push({ path: new Path(L(line)), list, cars, stop, every, shift }); }
   all.userData.roll = roll; return all;
 }
 interface Run { path: Path; list: Wagon[]; cars: THREE.Object3D[]; stop: number; every: number; shift: number }
-const RUN = 30, REST = 24, ease = (t: number) => 1 - (1 - t) ** 2;
+const RUN = 72, REST = 40, ease = (t: number) => 1 - (1 - t) ** 2;
 function roll(o: THREE.Object3D, time: number) {
   for (const r of (o.userData.roll ?? []) as Run[]) {
     const t = (time + r.shift) % r.every, long = r.list.reduce((s, w) => s + w.l, 0), last = r.path.len - long - 2, s = t < RUN ? ease(t / RUN) * r.stop : t < RUN + REST ? r.stop : t < 2 * RUN + REST ? r.stop + ((t - RUN - REST) / RUN) ** 2 * (last - r.stop) : -1, seen = s >= 0 && s <= last;
