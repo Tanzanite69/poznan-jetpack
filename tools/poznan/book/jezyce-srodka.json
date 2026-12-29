@@ -1,0 +1,379 @@
+[
+ {
+  "at": [
+   52.411294,
+   16.953391
+  ],
+  "address": "Śródka 3",
+  "color": "#b8796a",
+  "trim": "#d8ccb4",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdbf9b"
+  },
+  "signs": [
+   {
+    "text": "LA FARINA",
+    "shape": "letters",
+    "ink": "#e8c65a",
+    "light": "lit",
+    "street": "Śródka"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1483537039733164",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411332,
+   16.953209
+  ],
+  "address": "Śródka 2",
+  "color": "#a35f55",
+  "trim": "#cfc0a8",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1720769518928573",
+  "sure": 0.7,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411359,
+   16.953034
+  ],
+  "address": "Śródka 1",
+  "color": "#a9a59b",
+  "trim": "#c2beb2",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#9c9890"
+  },
+  "signs": [
+   {
+    "text": "NA WINKLU",
+    "shape": "hanging",
+    "board": "#3a2520",
+    "ink": "#efe9dc",
+    "light": "none",
+    "street": "Śródka"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1720769518928573",
+  "sure": 0.8,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411008,
+   16.953488
+  ],
+  "address": "Śródka 5/6",
+  "color": "#d3d5d6",
+  "trim": "#e6e7e6",
+  "floors": 5,
+  "windows": "punched",
+  "top": "gable",
+  "ground": {
+   "wall": "stucco",
+   "color": "#a3a5a8"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=709412635473230",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410987,
+   16.95303
+  ],
+  "address": "Śródka 7",
+  "wall": "stone",
+  "color": "#c6c1b6",
+  "floors": 5,
+  "windows": "loft",
+  "top": "flat",
+  "ground": {
+   "wall": "stone",
+   "color": "#b9b4aa"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1483537039733164",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.411045,
+   16.952806
+  ],
+  "address": "Śródka 8/9",
+  "color": "#a39a87",
+  "trim": "#8d8575",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#968e7d"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1720769518928573",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.4113,
+   16.95235
+  ],
+  "address": "Ostrówek 15",
+  "color": "#8db66b",
+  "trim": "#dcdcd4",
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfd3d2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1720769518928573",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411205,
+   16.952247
+  ],
+  "address": "Cybińska 13",
+  "color": "#a69d8c",
+  "trim": "#b7ae9d",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8f8778"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1851587335700177",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41163,
+   16.952805
+  ],
+  "address": "Ostrówek 12",
+  "color": "#cdc6b7",
+  "trim": "#ddd7c9",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b196"
+  },
+  "signs": [
+   {
+    "text": "DYNX",
+    "shape": "letters",
+    "ink": "#23221f",
+    "light": "none",
+    "street": "Ostrówek"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1028522883064582",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411566,
+   16.952538
+  ],
+  "address": "Ostrówek 10/11",
+  "color": "#b59a78",
+  "trim": "#cbb596",
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#a8875f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1720769518928573",
+  "sure": 0.82,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411567,
+   16.952187
+  ],
+  "address": "Ostrówek 8",
+  "color": "#bf8a76",
+  "trim": "#a5705c",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1864133921657608",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411339,
+   16.951715
+  ],
+  "address": "Ostrówek 17/18",
+  "wall": "brick",
+  "color": "#a8705c",
+  "trim": "#d8d0c2",
+  "floors": 4,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=1864133921657608",
+  "sure": 0.7
+ },
+ {
+  "at": [
+   52.411538,
+   16.953777
+  ],
+  "address": "Filipińska 4",
+  "color": "#d9a765",
+  "trim": "#dcd8cd",
+  "floors": 2,
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d9a765"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1549450593541769",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410926,
+   16.954163
+  ],
+  "address": "Rynek Śródecki 3",
+  "color": "#d8bf85",
+  "trim": "#c9ab70",
+  "windows": "punched",
+  "top": "gable",
+  "ground": {
+   "wall": "stucco",
+   "color": "#a9634c"
+  },
+  "signs": [
+   {
+    "text": "POCZTA POLSKA",
+    "shape": "band",
+    "board": "#b8282c",
+    "ink": "#ffffff",
+    "light": "none",
+    "street": "Rynek Śródecki"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=709412635473230",
+  "sure": 0.93,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410749,
+   16.954083
+  ],
+  "address": "Rynek Śródecki 1",
+  "color": "#c4bba6",
+  "trim": "#aea590",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=709412635473230",
+  "sure": 0.8,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410577,
+   16.954719
+  ],
+  "address": "Rynek Śródecki 13/14",
+  "color": "#cdbf98",
+  "trim": "#e4dfd0",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#dcdad2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1248982643311340",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41072,
+   16.954953
+  ],
+  "address": "Rynek Śródecki 15",
+  "color": "#cbc3b2",
+  "trim": "#ddd7c8",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c4bba7"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1362303578558147",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410941,
+   16.954954
+  ],
+  "address": "Rynek Śródecki 17",
+  "color": "#ad7f68",
+  "trim": "#d6c8b4",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfc2ac"
+  },
+  "signs": [
+   {
+    "text": "HYĆKA",
+    "shape": "band",
+    "board": "#3b2c24",
+    "ink": "#efe6d2",
+    "light": "none",
+    "street": "Bydgoska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1614590185911426",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41106,
+   16.95506
+  ],
+  "address": "Bydgoska 6/7",
+  "color": "#d2c8ae",
+  "trim": "#b9ae93",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1614590185911426",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411186,
+   16.95506
+  ],
+  "address": "Bydgoska 5",
+  "color": "#ab9d8a",
+  "trim": "#c0b3a0",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=673877301819148",
+  "sure": 0.88,
+  "wall": "stucco"
+ }
+]
