@@ -1318,12 +1318,22 @@
    16.912052
   ],
   "address": "Dąbrowskiego 7",
-  "color": "#d6c07e",
-  "trim": "#e2d4a5",
+  "color": "#dccb91",
+  "trim": "#e6dbb5",
   "floors": 4,
   "windows": "punched",
-  "source": "https://www.mapillary.com/app/?pKey=1020809119639144",
-  "sure": 0.8,
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#0f6b33",
+    "ink": "#f4fff4",
+    "light": "lit",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=454830447242657",
+  "sure": 0.93,
   "wall": "stucco"
  },
  {
@@ -1343,6 +1353,72 @@
   },
   "source": "https://www.mapillary.com/app/?pKey=1020809119639144",
   "sure": 0.95,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411262,
+   16.912574
+  ],
+  "address": "Dąbrowskiego 5",
+  "name": "Teatr Nowy",
+  "color": "#a55a58",
+  "trim": "#dccfbd",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b9a48f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1533208287574892",
+  "sure": 0.93,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41094,
+   16.912758
+  ],
+  "address": "Dąbrowskiego 3",
+  "color": "#ad8c58",
+  "trim": "#c0a474",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=420832170752636",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410864,
+   16.913152
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#cfcabb",
+  "trim": "#dedacd",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=420832170752636",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410731,
+   16.911906
+  ],
+  "address": "Dąbrowskiego 8",
+  "color": "#cfae6a",
+  "trim": "#d9c08a",
+  "floors": 5,
+  "windows": "bay",
+  "top": "flat",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c7b48a"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=420832170752636",
+  "sure": 0.93,
   "wall": "stucco"
  }
 ]
