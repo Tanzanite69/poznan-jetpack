@@ -375,5 +375,60 @@
   "source": "https://www.mapillary.com/app/?pKey=673877301819148",
   "sure": 0.88,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411258,
+   16.949731
+  ],
+  "address": "Ostrów Tumski 1",
+  "name": "Pałac Arcybiskupi",
+  "color": "#d6c89c",
+  "trim": "#e6e2d2",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1388902781613451",
+  "sure": 0.8,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411718,
+   16.947274
+  ],
+  "address": "Ostrów Tumski 13",
+  "color": "#d9c8a8",
+  "trim": "#eae3d3",
+  "floors": 2,
+  "windows": "arched",
+  "source": "https://www.mapillary.com/app/?pKey=417936064307545",
+  "sure": 0.95,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411839,
+   16.947852
+  ],
+  "address": "Ostrów Tumski 14",
+  "color": "#a0988a",
+  "floors": 2,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=970305194475581",
+  "sure": 0.75,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411874,
+   16.948247
+  ],
+  "address": "Ostrów Tumski 15/16",
+  "color": "#c9ac78",
+  "trim": "#d8c49b",
+  "floors": 2,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=970305194475581",
+  "sure": 0.75,
+  "wall": "stucco"
  }
 ]
