@@ -1420,5 +1420,51 @@
   "source": "https://www.mapillary.com/app/?pKey=420832170752636",
   "sure": 0.93,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411749,
+   16.913679
+  ],
+  "address": "Roosevelta 6/7",
+  "color": "#bcb09a",
+  "trim": "#5b463a",
+  "floors": 4,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#ada18c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1679775049604959",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412192,
+   16.913882
+  ],
+  "address": "Franklina Roosevelta",
+  "color": "#d8d1c1",
+  "trim": "#e6e1d5",
+  "floors": 4,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=116863251081510",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412515,
+   16.914084
+  ],
+  "address": "Franklina Roosevelta",
+  "color": "#8f8677",
+  "trim": "#a69d8d",
+  "floors": 3,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=820389378947768",
+  "sure": 0.75,
+  "wall": "stucco"
  }
 ]
