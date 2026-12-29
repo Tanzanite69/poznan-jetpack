@@ -76,6 +76,14 @@ jobs:
         with:
           path: map-failed
           key: failed-${{ steps.name.outputs.key }}-${{ steps.name.outputs.day }}
+      # Yesterday's survey is better than none.
+      - name: Use the last map data that was kept
+        if: steps.kept_map.outputs.cache-hit != 'true' && steps.fetch.outputs.got != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.MAP_FILES }}
+          key: ${{ steps.name.outputs.key }}
+          restore-keys: poznan-map-
       # The tram lines are kept apart, so that either can fail without the other. The same rules: asked once, kept, and
       # after a failure not asked again before the next day.
       - name: Look for kept tram lines

@@ -16,7 +16,7 @@ function through({ lanes, turn }: { lanes: number; turn: number }) {
 
 /** The tiles join streets past changes of paving or bike lanes, and may turn them
  * round. Follow the original ways in both directions, ignoring crossing streets. */
-export function sections(lines: Line[], sheet: Sheet, size: number, driveLeft: boolean) {
+export function sections(lines: Line[], sheet: Sheet, size: number, driveLeft: boolean, /** The lanes are known for all main streets, so that a one-way carriageway is as wide as they are. */ exact = false) {
   const [left, right, lanes, stone, one, turn] = ['left', 'right', 'lanes', 'stone', 'one', 'turn'].map(k => sheet.list(k));
   const roads = sheet.shapes('street', size).map(p => ({ p })), pieces = new Pieces(roads, 3, 40);
   function match(l: Line, s: number): (Section & { turn: number }) | undefined {
@@ -68,7 +68,7 @@ export function sections(lines: Line[], sheet: Sheet, size: number, driveLeft: b
         if (turns.length) { last.turns = turns; last.lanes = turns[0].n; }
         const space = (Math.abs(last.left) + Math.abs(last.right)) / 20;
         // Two marked lanes with shoulders can be narrower than the class suggests.
-        part.half = last.lanes === 2 && !l.oneway && !space && !last.stone ? Math.min(l.half, 4.5) : Math.max(l.half, (last.lanes || (l.oneway ? 1 : 2)) * 1.65 + space);
+        part.half = exact && l.oneway && l.rank > 3 && last.lanes > 1 && !last.stone ? last.lanes * 1.65 + .4 + space : last.lanes === 2 && !l.oneway && !space && !last.stone ? Math.min(l.half, 4.5) : Math.max(l.half, (last.lanes || (l.oneway ? 1 : 2)) * 1.65 + space);
       }
       parts.push(part);
       start = a = b; last = next; turns = [];

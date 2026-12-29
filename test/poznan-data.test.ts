@@ -73,6 +73,8 @@ describe('paving', () => {
   it('leaves the question for other cities unchanged', () => {
     expect(streetQuery()).toContain('way[highway][surface~"^(sett|cobblestone|bricks)$"];way(around.t:14)');
     expect(streetQuery(true)).not.toContain('paving_stones');
+    expect(streetQuery(false, true, true)).toContain('way[highway~"^(primary|secondary|tertiary)$"][lanes~"^[1-9]$"];);out tags geom;');
+    expect(streetQuery()).not.toContain('[1-9]');
     expect(streetQuery(false, true)).toMatch(/living_street\)\$"\]\[surface~"\^\(sett\|.*paving_stones\)\(:\.\*\)\?\$"\];way\(around\.t:14\)/);
   });
 });

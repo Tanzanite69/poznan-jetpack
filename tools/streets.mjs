@@ -8,9 +8,11 @@ import { mx, my } from './seattle/shape.mjs';
 const LAID = '^(sett|cobblestone|unhewn_cobblestone|bricks|paving_stones)(:.*)?$', BRICKS = '^(sett|cobblestone|bricks)$';
 const DRIVEN = '^(primary|secondary|tertiary|residential|unclassified|living_street)$';
 
-export const streetQuery = (twoLane, paved = false) => 'way[railway=tram][!service]->.t;(way[highway][~"^cycleway(:left|:right|:both)?$"~"^(opposite_)?(lane|track)$"];' +
+export const streetQuery = (twoLane, paved = false, lanes = false) => 'way[railway=tram][!service]->.t;(way[highway][~"^cycleway(:left|:right|:both)?$"~"^(opposite_)?(lane|track)$"];' +
   (paved ? `way[highway~"${DRIVEN}"][surface~"${LAID}"];` : `way[highway][surface~"${BRICKS}"];`) + 'way(around.t:14)[highway~"^(primary|secondary|tertiary)$"][lanes~"^[4-9]$"];' +
   'way[highway~"^(primary|secondary|tertiary)$"]["lanes:both_ways"=1];way[highway~"^(primary|secondary|tertiary)$"][lanes~"^[3579]$"][~"^turn:lanes:(forward|backward)$"~"^left[|]([^l]|$)"];' +
+  // Every main street that says how many lanes it has, for a city that asks for them with "lanes": true.
+  (lanes ? 'way[highway~"^(primary|secondary|tertiary)$"][lanes~"^[1-9]$"];' : '') +
   (twoLane ? 'way[highway~"^(primary|secondary)$"][lanes=2][oneway!~"^(yes|1|true|-1)$"];way[highway~"^(primary|secondary)$"][!lanes][junction!=roundabout][oneway!~"^(yes|1|true|-1)$"];' : '') + ');out tags geom;';
 
 // Positive: number of lanes before a shared centre lane. Negative: a bay

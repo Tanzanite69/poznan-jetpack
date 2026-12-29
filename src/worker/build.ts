@@ -380,7 +380,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     return near && freeways?.length ? parts.flatMap(p => trunkLanes(p, freeways, region.left)) : parts;
   }) : highways ? drawn.flatMap((l) => (l.rank > 5 && l.rank < RAIL ? highways.ground(l) : [l])) : drawn;
   const crossSections = await streetsFile; tick('streets');
-  if (crossSections) lines = sections(lines, crossSections, size, region.left);
+  if (crossSections) lines = sections(lines, crossSections, size, region.left, !!region.stucco);
   let occupied = roadbed(lines, size);
   const widths = local ? new Map(lines.map(l => [l, l.half])) : undefined;
   highways?.level(g, plan?.cut);

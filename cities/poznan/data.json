@@ -2,7 +2,7 @@
   "area": [52.292, 16.732, 52.51, 17.072],
   "together": true,
   "lanes": { "url": "https://overpass-api.de/api/interpreter", "licence": "ODbL-1.0" },
-  "streets": { "url": "https://overpass-api.de/api/interpreter", "licence": "ODbL-1.0", "paved": true },
+  "streets": { "url": "https://overpass-api.de/api/interpreter", "licence": "ODbL-1.0", "paved": true, "lanes": true },
   "book": {
     "url": "https://overpass-api.de/api/interpreter", "licence": "ODbL-1.0", "plaster": true,
     "columns": { "wall": "building:material", "color": "building:colour", "floors": "building:levels", "year": "start_date" }

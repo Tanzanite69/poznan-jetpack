@@ -199,7 +199,7 @@ export async function data(slug, vite) {
   const { area, latitude, lanes, streets: roads, trees, pistes: ski, book: pages, heights: laser, together: once } = sources(slug), out = `public/${slug}/`;
   const size = tileSize(originAt(latitude, 0));
   // A large city asks once for all of its lines instead of once for each layer.
-  const parts = once ? [lanes && laneQuery, roads && streetQuery(roads.twoLane, roads.paved), pages && frontQuery(pages)] : [], asked = parts.filter(Boolean);
+  const parts = once ? [lanes && laneQuery, roads && streetQuery(roads.twoLane, roads.paved, roads.lanes), pages && frontQuery(pages)] : [], asked = parts.filter(Boolean);
   const answers = asked.length ? apart(await overpass(OVERPASS, `[out:json][timeout:180][bbox:${area}];${together(asked)}`, { limit: 200000 }), asked.length) : [];
   const [laneList, roadList, frontList] = parts.map(q => q && answers.shift());
   const files = pages ? book(await fronts(pages, frontList), pages.area, size) : new Map();
@@ -215,7 +215,7 @@ export async function data(slug, vite) {
     }
     files.set('lanes.bin', freeways(roads, box, corner, latitude));
   }
-  if (roads) streets(roadList ?? await ways(roads, roads.area ?? area, streetQuery(roads.twoLane, roads.paved)), size, files, roads.paved);
+  if (roads) streets(roadList ?? await ways(roads, roads.area ?? area, streetQuery(roads.twoLane, roads.paved, roads.lanes)), size, files, roads.paved);
   if (ski) {
     const list = process.env.PISTES_JSON ? JSON.parse(fs.readFileSync(process.env.PISTES_JSON)).elements :
       await ways(ski, ski.area ?? area, '(way["piste:type"];way["highway"~"^(service|track)$"];);out tags geom;');
