@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
 import { Facade, flood, lights, shine } from '../kit';
-import { beam, block, cornice, dye, Kit, outset, plate, post, prism, rect, type P2 } from './kit';
+import { beam, block, cornice, dye, Kit, ngon, outset, plate, post, prism, rect, type P2 } from './kit';
 import { on } from './stare';
 
 // New and post-war places. Outlines and bearings follow OpenStreetMap corner by corner, heights are read from photos against the
@@ -248,6 +248,35 @@ function palms() {
   return k.done(lights(bulbs, 0xffdfa8));
 }
 
+// ---- Hala Arena, 1974: a folded round roof on slanting concrete legs, glass all around below it, a small lantern with a mast on top.
+// ESTIMATED: heights and the number of folds (eighteen), counted from one photo of the front.
+function arena() {
+  const k = new Kit(), f = new Facade(), N = 18, CONC = 0xaaa69c, bulbs: G[] = [], rows = [50, 43, 35, 26, 17, 9, 4.6], roof: number[] = [];
+  const at = (i: number, r: number): [number, number, number] => { const a = i * Math.PI / N, y = 24.2 - 12.4 * (r / 50) ** 2 + (i % 2 ? 1 : -1) * 1.35 * (r / 50) ** 1.3; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  for (let i = 0; i < 2 * N; i++) for (let j = 0; j < rows.length - 1; j++) { const [a, b, c, d] = [at(i, rows[j]), at(i + 1, rows[j]), at(i + 1, rows[j + 1]), at(i, rows[j + 1])]; roof.push(...a, ...c, ...b, ...a, ...d, ...c); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(roof, 3)); g.computeVertexNormals(); k.add('copper', dye(g, 0xb4bab8)); }
+  for (let i = 0; i < 2 * N; i++) {
+    // White edge, a rib on every fold, the seams between.
+    const a = at(i, 50), b = at(i + 1, 50); k.add('paint', beam([a[0], a[1] - .3, a[2]], [b[0], b[1] - .3, b[2]], .42, 0xe9e9e2, 4));
+    for (let j = 0; j < 5; j++) k.add('steel', beam(at(i, rows[j]), at(i, rows[j + 1]), i % 2 ? .12 : .08, 0x8c9391, 3));
+    for (const r of [46, 39, 31]) k.add('steel', beam(at(i, r), at(i + 1, r), .05, 0x959c9a, 3));
+  }
+  // Legs: from the ground far outside, inwards under every low fold.
+  for (let i = 0; i < 2 * N; i += 2) {
+    const a = i * Math.PI / N, s = new THREE.Shape(); s.moveTo(58.6, 0); s.lineTo(56.4, 0); s.lineTo(43.5, 9.2); s.lineTo(43.5, 11.2); s.lineTo(49.4, 9.9); s.lineTo(50.2, 7.1); s.lineTo(58.6, .9); s.lineTo(58.6, 0);
+    k.add('concrete', plate(s, 1, -.5, CONC).rotateY(-a), block(3, .8, 1.6, 57.6, -.4, 0, 0x99958b).rotateY(-a));
+    bulbs.push(block(.3, .3, .3, 48, 8.9, 1.2, 0xfff0d0).rotateY(-a));
+  }
+  // Glass behind them, the gallery with its parapet half way up, a dark foot.
+  f.ring(ngon(43.4, 36), .6, 5, { style: 'glass', colour: 0x6b7f86, bay: 1.9, floor: 4.4 }); f.ring(ngon(44.2, 36), 6.2, 11.2, { style: 'glass', colour: 0x7a8f97, bay: 1.9, floor: 2.6, above: true });
+  k.add('concrete', prism(ngon(44.6, 36), 0, .6, 0x8d897f), prism(ngon(49.4, 36), 4.9, 5.5, CONC), prism(ngon(44.4, 36), 5.5, 6.2, 0x6e6b64)).add('paint', ...edges(ngon(49.2, 36)).flatMap(([a, b]) => [block(Math.hypot(b[0] - a[0], b[1] - a[1]) + .1, .85, .14, 0, 5.5, 0, 0xd8d6cc)].map(g => g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0])).translate((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2))));
+  for (const [r, h, y, c, g] of [[45, 5, 6.2, 0xc5c8c4, 36], [43.9, 4.3, .6, 0xc5c8c4, 36]] as number[][]) for (let i = 0; i < g; i++) k.add('steel', block(.16, h, .16, r, y, 0, c).rotateY(-(i + .5) * Math.PI * 2 / g));
+  // Porches at the four ways in, the lantern and its mast.
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; k.add('concrete', block(6, .4, 11, 46, 3.5, 0, CONC).rotateY(-a), ...[-5, 5].map(z => block(.5, 3.5, .5, 48.4, 0, z, CONC).rotateY(-a))).add('glass', block(.2, 2.9, 8, 44.3, .5, 0, 0x3d4d54).rotateY(-a)); }
+  k.add('paint', prism(ngon(4.8, 16), 23.3, 24.5, 0xd8d9d4), ...ngon(4.6, 16).map(([x, z]) => post(.06, .06, 1.1, x, 24.5, z, 0xd8d9d4, 5)), prism(ngon(4.7, 16), 25.5, 25.7, 0xd8d9d4), prism(ngon(2.4, 12), 24.5, 25.6, 0xb9bdb9), post(.16, .05, 9.4, 0, 25.6, 0, 0xe6e6e0, 7));
+  return k.done(f.mesh(), lights(bulbs, 0xffe2b0));
+}
+
 export default [
   { name: 'Andersia Tower', lat: 52.400999, lon: 16.925866, look: 30, build: andersia, move: night(0xd8e6ff, .25, 24) },
   { name: 'Poznańskie Centrum Finansowe', lat: 52.400714, lon: 16.926635, look: 30, build: pfc, move: night(0xd8e6ff, .25, 24) },
@@ -258,4 +287,5 @@ export default [
   { name: 'Avenida', lat: 52.400742, lon: 16.913441, look: 11.2, build: avenida, move: night(0xffe8c8, .25, 14) },
   { name: 'Brama Poznania', lat: 52.412324, lon: 16.951665, look: 4, build: brama, move: night(0xfff0dc, .4, 12) },
   { name: 'Palmiarnia', lat: 52.401899, lon: 16.901251, look: -9.7, build: palms, move: night(0xe8ffe0, .3, 12) },
+  { name: 'Hala Arena', lat: 52.397712, lon: 16.892078, build: arena, move: night(0xfff0d8, .35, 12) },
 ] satisfies Landmark[];
