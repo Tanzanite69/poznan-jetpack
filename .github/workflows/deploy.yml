@@ -120,6 +120,27 @@ jobs:
             rm -f cities/poznan/data.json public/poznan/lanes.bin public/poznan/s-*
           fi
 
+      # The outlines of the houses from Overture, kept beside the game: from Europe the big file in America answers slowly. Without them the game asks there, as before.
+      - name: Look for the kept outlines
+        id: kept_near
+        uses: actions/cache/restore@v6
+        with:
+          path: public/poznan/o-*
+          key: poznan-near-${{ hashFiles('tools/poznan/near.mjs', 'src/worker/overture.ts') }}
+      - name: Fetch the outlines
+        id: near
+        if: steps.kept_near.outputs.cache-hit != 'true'
+        run: |
+          if timeout --kill-after=10s 8m node tools/poznan/near.mjs; then echo "got=true" >> "$GITHUB_OUTPUT"
+          else rm -f public/poznan/o-*; echo "::warning title=Poznań outlines::Not fetched. This build asks Overture for each one."; fi
+      - name: Keep the outlines
+        if: steps.near.outputs.got == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: public/poznan/o-*
+          key: poznan-near-${{ hashFiles('tools/poznan/near.mjs', 'src/worker/overture.ts') }}
+
       # The city's own 3D model (GEOPOZ, CC BY 4.0): real roofs, heights, storeys, years and trees. About 950 open tiles of the inner city are read one after
       # another, once, and kept as small records until tools/poznan/geopoz.mjs changes. What does not fit into one day's 14 minutes is read the next day, from where it
       # stopped, and after a failure nobody asks again before the next day either. The middle of the city comes first, so half of it is already useful.

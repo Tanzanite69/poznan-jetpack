@@ -1,6 +1,8 @@
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { middle, pull } from './pull';
+import { coverage } from './survey';
+import { TILES } from '../shared/geo';
 
 // What the street map does not say about a building: how high it is where nobody has written it down in OpenStreetMap, what it is used for,
 // what it is made of and what shape its roof has. Overture Maps publishes that for the whole world as one very large file (PMTiles),
@@ -41,6 +43,17 @@ export function find(list: Entry[], id: number): Entry | null {
 }
 const inflate = async (b: ArrayBuffer) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
+/** Cities that keep the pieces they need next to the game (tools/poznan/near.mjs). The big file is in America, and from Europe each piece takes a second or two. */
+const KEEPS = ['poznan'];
+export const nearName = (theme: string, z: number, x: number, y: number) => `o-${theme}-${z}-${x}-${y}`;
+const lists = new Map<string, Promise<Set<string>>>();
+/** What such a city has of a theme. Never throws: without it the big file is asked. */
+function keeps(slug: string): Promise<Set<string>> {
+  let list = lists.get(slug);
+  if (!list) lists.set(slug, (list = pull({ url: `${import.meta.env.BASE_URL}${slug}/o-index.json`, ms: 6000 }).then((r) => new Set<string>(r.body ? JSON.parse(new TextDecoder().decode(r.body)) : [])).catch(() => new Set<string>())));
+  return list;
+}
+
 interface File { url: string; root: Entry[]; leaves: number; data: number }
 
 /** One theme of Overture's map. Answers null for what it cannot get: then the street map has to do. */
@@ -76,13 +89,28 @@ export class Overture {
       return { url, root: directory(await inflate(b.slice(at(8), at(8) + at(16)))), leaves: at(40), data: at(56) };
     })());
   }
+  /** The piece from beside the game, or null where there is none. */
+  private async beside(z: number, x: number, y: number): Promise<Uint8Array | null> {
+    if (typeof window === 'undefined' && typeof self === 'undefined') return null; // the tools read the big file itself
+    const k = TILES / 2 ** z, slug = coverage(Math.floor((x + .5) * k), Math.floor((y + .5) * k), 'survey')?.slug, name = nearName(this.theme, z, x, y);
+    if (!slug || !KEEPS.includes(slug) || !(await keeps(slug)).has(name)) return null;
+    try {
+      const r = await pull({ url: `${import.meta.env.BASE_URL}${slug}/${name}.bin`, ms: this.patience, at: middle(z, x, y) });
+      return r.body ? await inflate(r.body) : null;
+    } catch { return null; }
+  }
   private async load(z: number, x: number, y: number): Promise<VectorTile | null> {
+    const b = await this.beside(z, x, y) ?? await this.raw(z, x, y);
+    return b && new VectorTile(new PbfReader(b));
+  }
+  /** The bytes of a tile, from the big file. */
+  async raw(z: number, x: number, y: number): Promise<Uint8Array | null> {
     const f = await this.open(), id = tileId(z, x, y), at = middle(z, x, y);
     let list = f.root;
     for (let deep = 0; deep < 4; deep++) {
       const e = find(list, id);
       if (!e) return null;
-      if (e.run) return new VectorTile(new PbfReader(await inflate(await this.part(f.url, f.data + e.at, e.long, at))));
+      if (e.run) return inflate(await this.part(f.url, f.data + e.at, e.long, at));
       let next = this.lists.get(e.at);
       if (!next) {
         this.lists.set(e.at, (next = this.part(f.url, f.leaves + e.at, e.long, at).then(inflate).then(directory)));
