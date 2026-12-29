@@ -135,7 +135,7 @@ function old() {
 const STAIRS: [P2, P2, number][] = [[[-3.5, -181], [-7.5, -161], 3], [[19.5, -178], [15.5, -158], 4], [[88, -164.5], [84, -145], 3]];
 function flights() {
   const k = new Kit(), H = 6, BLUE = 0x2f5596, STONE = 0xb9ab8d;
-  for (const [a, b, w] of STAIRS) { const o = on(a, b), n = 30, r = o.L / n; k.add('stone', ...o.at(...Array.from({ length: n }, (_, i) => block(r + .01, H * (1 - (i + 1) / n) + .02, w, -o.L / 2 + (i + .5) * r, 0, 0, i % 2 ? STONE : 0xaea083)))));
+  for (const [a, b, w] of STAIRS) { const o = on(a, b), n = 30, r = o.L / n; k.add('stone', ...o.at(...Array.from({ length: n }, (_, i) => block(r + .01, H * (1 - (i + 1) / n) + .02, w, -o.L / 2 + (i + .5) * r, 0, 0, i % 2 ? STONE : 0xaea083))));
     for (const s of [-1, 1]) { k.add('stone', ...o.at(...Array.from({ length: 10 }, (_, i) => block(o.L / 10 + .02, H * (1 - i / 10) + .35, .3, -o.L / 2 + (i + .5) * o.L / 10, 0, s * (w / 2 + .15), STONE)))).add('steel', ...o.at(beam([-o.L / 2, H + 1.25, s * (w / 2 + .15)], [o.L / 2, 1.15, s * (w / 2 + .15)], .05, BLUE, 4), beam([-o.L / 2, H + .85, s * (w / 2 + .15)], [o.L / 2, .75, s * (w / 2 + .15)], .035, BLUE, 4), ...Array.from({ length: 11 }, (_, i) => post(.04, .04, 1, -o.L / 2 + i * o.L / 10, H * (1 - i / 10) + .2, s * (w / 2 + .15), BLUE, 4)))); }
     k.add('stone', ...o.at(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => block(.4, H + 4, .4, -o.L / 2 + 1.6 + u * 1.2, 0, w / 2 + 2.1 + v * 1.2, 0xc4bba4)), block(3, .5, 3, -o.L / 2 + 1.6, H + 3.6, w / 2 + 2.1, 0xc4bba4), block(3, .4, 3, -o.L / 2 + 1.6, H + .2, w / 2 + 2.1, 0xc4bba4))).add('glass', ...o.at(block(2.2, H + 3.6, 2.2, -o.L / 2 + 1.6, 0, w / 2 + 2.1, 0x7e98a4))); }
   return k.done();
