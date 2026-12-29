@@ -62,9 +62,9 @@ function stand() {
 // ---- Fontanna na Malcie: one tall jet out in the lake, falling back as spray. Height ESTIMATED.
 function jet() {
   const g = (r: number, h: number, o: number) => { const m = new THREE.Mesh(new THREE.LatheGeometry([[.12, 0], [.2, h * .5], [r * .5, h * .86], [r * .4, h * .97], [0, h]].map(([a, b]) => new THREE.Vector2(a, b)), 12), new THREE.MeshStandardMaterial({ color: 0xf2f7fa, transparent: true, opacity: o, roughness: .5, depthWrite: false, side: THREE.DoubleSide, emissive: 0xbfd8ee, emissiveIntensity: .05 })); return m; };
-  const veil = new THREE.Mesh(new THREE.LatheGeometry([[0, 24], [1.6, 21], [2.8, 12], [3.8, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 14), new THREE.MeshStandardMaterial({ color: 0xf2f7fa, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }));
+  const veil = new THREE.Mesh(new THREE.LatheGeometry([[0, 24], [1.1, 21], [2, 12], [2.9, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 14), new THREE.MeshStandardMaterial({ color: 0xf2f7fa, transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide }));
   const foam = new THREE.Mesh(new THREE.CircleGeometry(4.6, 20).rotateX(-Math.PI / 2).translate(0, .12, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false }));
-  return group(g(1.7, 26, .8), g(2.6, 24, .35), veil, foam);
+  return group(g(1, 26, .55), g(1.9, 24.5, .2), veil, foam);
 }
 const spray = (o: THREE.Object3D, t: number, n: number) => o.children.forEach((m, i) => { if (i < 3) { m.scale.y = 1 + .035 * Math.sin(t * 2.3 + i * 2) + .02 * Math.sin(t * 5.1 + i); ((m as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity = .05 + n * .5; } });
 
