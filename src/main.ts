@@ -962,7 +962,7 @@ function showHud(c: City) {
   if (run && run.name) ui.hud(run.name, run.detail, speed, unit);
   else if (here) ui.hud(here, area || town, speed, unit);
   else if (up > 60) ui.hud(area || town, area && area !== town && town !== 'Somewhere' ? town : '', speed, unit);
-  else ui.hud(street, [cross ? `${lang === 'pl' ? 'róg' : 'at'} ${cross}` : near && `${lang === 'pl' ? 'blisko' : 'near'} ${near}`, area || town].filter(Boolean).join(', '), speed, unit);
+  else ui.hud(street, [cross ? `${lang === 'pl' ? 'róg:' : 'at'} ${cross}` : near && `${lang === 'pl' ? 'blisko:' : 'near'} ${near}`, area === (cross || near) ? town : area || town].filter(Boolean).join(', '), speed, unit);
   rider.screenText(speed, unit);
   ui.drawMap(w, rider.x, rider.z, rider.yaw);
 }

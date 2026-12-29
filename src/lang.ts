@@ -21,7 +21,7 @@ export const POLISH: Record<string, string> = {
   'October afternoon': 'Październikowe popołudnie', 'Wet night': 'Mokra noc', 'Rainy afternoon': 'Deszczowe popołudnie', 'Rainy night': 'Deszczowa noc', 'Winter sun': 'Zimowe słońce', 'Snowy night': 'Śnieżna noc', 'Summer sun': 'Letnie słońce',
   'Link copied. It opens on this exact spot.': 'Link skopiowany. Otwiera się dokładnie w tym miejscu.', 'Labels are on': 'Etykiety włączone', 'Labels are off': 'Etykiety wyłączone',
   // Riding.
-  'Pedal': 'Pedałuj', 'Steer': 'Skręcaj', 'Brake': 'Hamuj', 'Up': 'W górę', 'Down': 'W dół', 'Sprint': 'Szybciej', 'Faster': 'Przyspiesz', 'Hop': 'Podskocz', 'Go': 'Jedź', 'Boost': 'Pełna moc', 'Drag to look around': 'Przeciągnij, aby się rozejrzeć',
+  'Pedal': 'Pedałuj', 'Steer': 'Skręcaj', 'Brake': 'Hamuj', 'Up': 'W górę', 'Down': 'W dół', 'Sprint': 'Szybciej', 'Faster': 'Przyspiesz', 'Hop': 'Skok', 'Go': 'Jedź', 'Boost': 'Pełna moc', 'Drag to look around': 'Przeciągnij, aby się rozejrzeć',
   'How to play': 'Jak grać', 'Ring the bell': 'Zadzwoń dzwonkiem', 'Expand map': 'Powiększ mapę', 'The city from the saddle of a bike': 'Miasto z siodełka roweru',
   'The scooter could not be loaded.': 'Nie udało się wczytać hulajnogi.', 'You will land on the scooter.': 'Wylądujesz na hulajnodze.', 'You will land on the bike.': 'Wylądujesz na rowerze.', 'Tap to skip': 'Dotknij, aby pominąć',
   'Ride out of the tunnel to take off.': 'Wyjedź z tunelu, żeby wystartować.', 'Staying up.': 'Zostajemy w górze.', 'Coming down…': 'Schodzę w dół…', 'Back on the street.': 'Z powrotem na ulicy.', 'Back again.': 'Znów działa.',

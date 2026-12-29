@@ -448,3 +448,4 @@ body:not(.riding) #help, .menu #help, .mapped #help, body:has(#guide:not([hidden
 
 #lessons footer a { color: inherit; }
 @media (max-aspect-ratio: 1/1) { #scene img { object-position: 50% 30%; } }
+#pads #ring { display: none; }
