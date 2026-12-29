@@ -2262,5 +2262,111 @@
   },
   "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
   "sure": 0.84
+ },
+ {
+  "at": [
+   52.40516,
+   16.92493
+  ],
+  "address": "Franciszka Ratajczaka 20",
+  "wall": "stucco",
+  "color": "#c9b796",
+  "trim": "#d9cbae",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b294"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40503,
+   16.92481
+  ],
+  "address": "Franciszka Ratajczaka 18A",
+  "wall": "stucco",
+  "color": "#b9b3aa",
+  "trim": "#cbc5bb",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stone",
+   "color": "#6e5f58"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.404899,
+   16.92473
+  ],
+  "address": "Ratajczaka / Pasaż Apollo",
+  "wall": "stucco",
+  "color": "#a99a78",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.40555,
+   16.92511
+  ],
+  "address": "Ratajczaka / Taczaka, north-east",
+  "wall": "stucco",
+  "color": "#c7bca8",
+  "floors": 6,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1577779196201309",
+  "sure": 0.7
+ },
+ {
+  "at": [
+   52.4053,
+   16.92446
+  ],
+  "address": "Franciszka Ratajczaka 19",
+  "wall": "stone",
+  "color": "#cfc8ba",
+  "trim": "#bcb5a7",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#c2bbad"
+  },
+  "signs": [
+   {
+    "text": "PHINANCE",
+    "shape": "letters",
+    "ink": "#2d4a7c",
+    "light": "none",
+    "street": "Franciszka Ratajczaka"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1577779196201309",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.404985,
+   16.92436
+  ],
+  "address": "Ratajczaka / Taczaka, south-west",
+  "wall": "stucco",
+  "color": "#93816c",
+  "trim": "#a5937d",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8a7966"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.92
  }
 ]
