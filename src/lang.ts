@@ -61,6 +61,8 @@ export function t(text: string): string {
   if (lang === 'en') return a + en + b;
   return a + (POLISH[en] ?? word) + b;
 }
+/** A distance in kilometres or miles, short. */
+export const figure = (q: number) => { const s = q < .1 ? '< 0.1' : q < 10 ? q.toFixed(1) : String(Math.round(q)); return lang === 'pl' ? s.replace('.', ',') : s; };
 /** Back to the English words, whichever language they are in now. */
 export const english = (text: string) => ENGLISH.get(text.trim()) ?? text;
 

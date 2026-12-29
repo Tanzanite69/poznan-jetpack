@@ -1,7 +1,7 @@
 import { ICONS, say, type Kind } from './guide';
 import { phone } from './machine';
 import { fits } from './cities';
-import { english, type Lang, speak, t } from './lang';
+import { english, figure, type Lang, speak, t } from './lang';
 import { around, START, stopsOf, type Nearby, type Place, type Stop } from './places';
 import { distance, tileAt, toLocal } from './shared/geo';
 import type { World } from './world';
@@ -244,6 +244,9 @@ export class Ui {
       if (!known.length) this.hint('Searching…');
       try {
         const more = await around(text, START, REACH, s.signal), at = this.at < 0 ? null : this.picks[this.at];
+        // What bears the name itself goes before what only stands on that street.
+        const named = (p: Nearby) => +p.name.toLocaleLowerCase('pl').includes(text.toLocaleLowerCase('pl'));
+        more.sort((a, b) => named(b) - named(a));
         const list = [...known, ...more.filter((m) => !known.some((k) => k.name === m.name && distance(k, m) < 700))].slice(0, 9);
         this.results(list);
         if (at) { this.at = list.findIndex((p) => p.name === at.name && p.lat === at.lat); this.mark(); }
@@ -287,7 +290,7 @@ export class Ui {
       box.replaceChildren(p);
       return;
     }
-    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? t('Here') : `${q < 0.1 ? '< 0.1' : q < 10 ? q.toFixed(1) : Math.round(q)} ${here.miles ? 'mi' : 'km'}`; };
+    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? t('Here') : `${figure(q)} ${here.miles ? 'mi' : 'km'}`; };
     const rows = list.map((s) => this.row(s.name, s.everyday ?? say(s.kind), ICONS[s.kind], () => { this.guide(false); $('view').focus(); this.act.jump(s); }, far(s)));
     const start = list.findIndex((s) => s.everyday);
     if (start >= 0) rows.splice(start, 0, el('li', 'everyday', 'Everyday'));

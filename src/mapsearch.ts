@@ -1,6 +1,6 @@
 import { fits, plain } from './cities';
 import { ICONS, say } from './guide';
-import { t } from './lang';
+import { figure, t } from './lang';
 import { around, type Nearby, type Stop } from './places';
 import { distance } from './shared/geo';
 
@@ -108,7 +108,7 @@ export class MapSearch {
   }
   private fill(picks: Nearby[]) {
     const here = this.act.here();
-    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? t('Here') : `${q < 0.1 ? '< 0.1' : q < 10 ? q.toFixed(1) : Math.round(q)} ${here.miles ? 'mi' : 'km'}`; };
+    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? t('Here') : `${figure(q)} ${here.miles ? 'mi' : 'km'}`; };
     this.picks = picks; this.at = -1; this.found = '';
     this.rows.replaceChildren(...picks.map((p) => this.row(p.name, p.detail, ICONS[p.kind], () => this.choose(p), far(p))));
   }
