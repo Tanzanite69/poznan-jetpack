@@ -217,6 +217,37 @@ function brama() {
   return k.done(f.mesh(), lights(bulbs, 0xffe6b8));
 }
 
+// ---- Palm house in Park Wilsona: glass halls of different height in a row, steep pale roofs, a sandstone foot, a brick chimney behind.
+// Shown as everybody knows it, before the great repair that closed it (until 2028 after OpenStreetMap). ESTIMATED: heights and the back.
+function palms() {
+  const k = new Kit(), WHITE = 0xe2e6e3, ROOF = 0xbfcac8, SAND = 0xc29a6c, bulbs: G[] = [];
+  /** One hall: x and z from-to, height of the eaves and of the ridge. */
+  const hall = (x0: number, x1: number, z0: number, z1: number, eave: number, top: number) => {
+    const p: P2[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, long = w > d, half = Math.min(w, d) / 2, end = half * .45, e = .35;
+    const R: [P2, P2] = long ? [[x0 + end, mz], [x1 - end, mz]] : [[mx, z0 + end], [mx, z1 - end]], [r, s] = R, q = .5;
+    // The ridge is a narrow flat strip.
+    const t: P2[] = long ? [[r[0], mz - q], [s[0], mz - q], [s[0], mz + q], [r[0], mz + q]] : [[mx - q, r[1]], [mx + q, r[1]], [mx + q, s[1]], [mx - q, s[1]]], o = outset(p, e);
+    k.add('stone', prism(p, 0, 1.1, SAND)).add('glass', prism(outset(p, -.1), 1.1, eave, 0x8aa8a0)).add('paint', prism(o, eave, top, ROOF, t), ...cornice(p, [[eave - .35, .2, .4], [1, .1, .15], [(eave + 1) / 2, .04, .14]], WHITE), ...edges(cw(p)).flatMap(([a, b]) => grid(a, b, 1.1, eave - .3, 1.9, 0, WHITE, { wide: .13, out: .16 })));
+    const lerp = (a: P2, b: P2, f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    for (let i = 0; i < 4; i++) {
+      const a = o[i], b = o[(i + 1) % 4], c = t[(i + 1) % 4], h = t[i], n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.9));
+      for (let j = 0; j <= n; j++) { const u = lerp(a, b, j / n), v = lerp(h, c, j / n); k.add('steel', beam([u[0], eave + .05, u[1]], [v[0], top + .05, v[1]], .06, 0x8d9896, 3)); }
+      for (const f of [.33, .66]) { const u = lerp(a, h, f), v = lerp(b, c, f), y = eave + (top - eave) * f + .05; k.add('steel', beam([u[0], y, u[1]], [v[0], y, v[1]], .06, 0x8d9896, 3)); }
+    }
+    k.add('paint', block(t[1][0] - t[0][0] + .3, .3, t[2][1] - t[1][1] + .3, mx, top - .05, mz, WHITE));
+  };
+  hall(-88.5, -66.5, -7.6, 10.4, 5, 10.5); hall(-66.5, -47.6, -17.6, 19.3, 7, 14.5); hall(-47.6, -31.5, -16.4, 1, 5, 10); hall(-31.5, -8.9, -17.7, 12.9, 8, 17.5); hall(-8.9, 8, -16.6, .8, 5, 10);
+  hall(8, 26.2, -17.8, 19.4, 7, 14.5); hall(26.2, 48.6, -8, 10.7, 5, 10.2); hall(48.6, 66.9, -9.4, 27.9, 7, 14.5); hall(66.9, 88.6, -11.6, 7, 5, 10.5);
+  // Low rooms at the back and the chimney.
+  { const back: P2[] = [[26.2, -17.2], [29.7, -17.2], [29.8, -20.4], [59.8, -20.3], [59.8, -11.3], [30, -11.3], [30, -13], [26.2, -13]]; k.add('stone', prism(back, 0, 3.8, 0xd2c7b2), ...cornice(back, [[3.7, .3, .3]], 0x8f8b82)); }
+  k.add('brick', prism(rect(2.2, 2.2, -14, -20), 0, 25, 0x8f5b45, rect(1.7, 1.7, -14, -20)), ...cornice(rect(1.7, 1.7, -14, -20), [[24.2, .2, .4], [25, .3, .3]], 0x7c4c3a));
+  // The way in: a low sandstone porch in front of the middle hall, a terrace with a railing and urns.
+  k.add('stone', block(12, 4.2, 5.4, -20.2, 0, 15.6, SAND), block(13, .4, 6.4, -20.2, 4.2, 15.8, 0xb48b5e), ...[-24.6, -22, -18.4, -15.8].map(x => block(.7, 4.2, .4, x, 0, 18.5, 0xd1ab7d)), block(40, .35, 9, -20, -.2, 23, 0xb9b1a2), ...[-38, -28, -12, -2].flatMap(x => [block(.9, 1, .9, x, 0, 26.6, 0xc9c2b2), post(.25, .6, .9, x, 1, 26.6, 0xc9c2b2, 10)]))
+    .add('glass', block(3, 3, .12, -20.2, .2, 18.33, 0x4a5a5c), ...[-23.3, -17.1].map(x => block(1.8, 2, .12, x, 1.2, 18.33, 0x4a5a5c)));
+  bulbs.push(...[-23.3, -17.1].map(x => block(.4, .4, .2, x, 3.5, 18.5, 0xffe8c0)));
+  return k.done(lights(bulbs, 0xffdfa8));
+}
+
 export default [
   { name: 'Andersia Tower', lat: 52.400999, lon: 16.925866, look: 30, build: andersia, move: night(0xd8e6ff, .25, 24) },
   { name: 'Poznańskie Centrum Finansowe', lat: 52.400714, lon: 16.926635, look: 30, build: pfc, move: night(0xd8e6ff, .25, 24) },
@@ -226,4 +257,5 @@ export default [
   { name: 'Dworzec Główny', lat: 52.402725, lon: 16.912854, look: 11.2, build: station, move: night(0xdfe8ff, .35, 16) },
   { name: 'Avenida', lat: 52.400742, lon: 16.913441, look: 11.2, build: avenida, move: night(0xffe8c8, .25, 14) },
   { name: 'Brama Poznania', lat: 52.412324, lon: 16.951665, look: 4, build: brama, move: night(0xfff0dc, .4, 12) },
+  { name: 'Palmiarnia', lat: 52.401899, lon: 16.901251, look: -9.7, build: palms, move: night(0xe8ffe0, .3, 12) },
 ] satisfies Landmark[];
