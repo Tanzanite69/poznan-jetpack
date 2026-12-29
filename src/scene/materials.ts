@@ -460,10 +460,13 @@ const FRONT = /* glsl */ `
   float brown = step(tone.b * 1.6, tone.r) * step(tone.g * 1.35, tone.r);
   // The details of a front, written down by skinOf in worker/buildings.ts. slats: 1 coloured shutters, 2 pale, 3 dark. bare: no mouldings and plain windows. slim: thin frames of metal.
   float slats = 0., bare = 0., slim = 0., mottled = 0., arches = 0., panels = 0., kind = floor(look / 4. + .01), few = look - kind * 4.;
+  // 15: the plaster of the years around 1900, see worker/stucco.ts. few: 0 pediments, 1 hoods, 2 bands of the 1930s, 3 brick above. kind: 1 grooves all the way up, 2 arches, 3 a strip of blocks.
+  float orn = step(14.5, style); vec3 pale = few > 2.5 ? vec3(.65, .57, .41) : pow(min(vTint.rgb * .72 + .2745, vec3(.933)), vec3(2.2));
+  if (orn > .5 && few > 2.5 && (cell.y < 1. || kind > 2.5)) { tone = vec3(.6, .51, .36); wall = tone; }
   int what = 0; // 1 brick, 2 plaster, 3 stone, 4 boards, 5 shingles, 6 metal sheets, 7 panels, 8 tiles
-  if (style > 11.5 || style < .5) { slim = mod(few, 2.); panels = step(1.5, few); slats = kind; } else if (style < 1.5) { slats = mod(few, 2.) * 3.; mottled = step(1.5, few); arches = kind; }
+  if (orn > .5) {} else if (style > 11.5 || style < .5) { slim = mod(few, 2.); panels = step(1.5, few); slats = kind; } else if (style < 1.5) { slats = mod(few, 2.) * 3.; mottled = step(1.5, few); arches = kind; }
   else if (style < 2.5) { bare = step(2.5, few); slats = few * (1. - bare); } else if (style > 9.5 && style < 10.5) mottled = step(1.5, few); else if (style > 10.5) slim = min(few, 1.);
-  if (style > 11.5) { what = style < 12.5 ? 5 : style < 13.5 ? 1 : 2; style = 0.; } else if (style < .5) what = 4;
+  if (orn > .5) { what = few > 2.5 && cell.y > .5 && kind < 2.5 ? 1 : 2; style = 2.; } else if (style > 11.5) { what = style < 12.5 ? 5 : style < 13.5 ? 1 : 2; style = 0.; } else if (style < .5) what = 4;
   else if (style > 8.5) what = style < 9.5 ? (brown > .5 ? 1 : 3) : style < 10.5 ? 1 : slim > .5 ? (few > 1.5 || fract(seed * 29.) < .55 ? 8 : 2) : 7; else if (style > 7.5) what = 2;
   else if (style < 1.5) what = 1; else if (style < 2.5) what = kind > 2.5 ? 4 : kind > 1.5 || (kind < .5 && bare < .5 && fract(seed * 17.3) > .62) ? 3 : 2; else if (style > 4.5 && style < 5.5) what = 6; else if (style > 5.5) what = brown > .5 ? 1 : style < 6.5 ? 3 : 2; else what = 2;
   if (shop > .5 && height < 0.) { what = 3; wall = vec3(.36, .33, .29); }
@@ -516,6 +519,41 @@ const FRONT = /* glsl */ `
     wall = mix(wall, trim * s.rel, k); bump = mix(bump, vec3(s.n * .4, 1.), k); if (arches < 2.5) wall *= 1. - .45 * has * closeUp * step(L.x - .1, m.x) * step(m.x, H.x + .1) * step(m.y, L.y - .13) * step(L.y - .2, m.y);
     bump.y += k * closeUp * ((1. - smoothstep(0., .05, abs(m.y - H.y - .24))) - (1. - smoothstep(0., .04, abs(m.y - H.y))) + (1. - smoothstep(0., .04, abs(m.y - L.y)))) * .8;
     }
+  } else if (orn > .5) {
+    float w = .17 + .08 * fract(seed * 5.3), px = pw.y * fh, low_ = step(cell.y, .5), up_ = 1. - low_, line = 0., shadow = 0.; bool inside_ = height < floors * fh && height > -.7;
+    lo = vec2(.5 - w, .13 + .1 * step(.5, fract(seed * 3.1))); hi = vec2(.5 + w, cell.y > floors - 1.5 && floors > 2.5 ? .77 : .8); trim = pale; frame = .14; deep = .2;
+    // A groove is finer than a dot from afar: it gets fainter, not wider.
+    float strong = kind > 2.5 ? .8 : low_ > .5 && few != 2. ? 1. : kind == 1. ? .55 : 0., tall_ = kind > 2.5 ? .42 : .43, row = height / tall_, joint = (.5 - abs(fract(row) - .5)) * tall_;
+    if (kind > 2.5 && few == 2.) { // brackets on the board under the cornice
+      vec2 m = vec2(abs(f.x - .5) * bay, f.y * fh); float on = step(1.5, count_), k = on * step(m.x, .085) * step(.06, m.y), dark_ = on * step(.085, m.x) * step(m.x, .13); wall = tone * mix(1., .66 - .16 * f.y, on); wall = mix(mix(wall, tone * .6, on * .4), mix(wall, tone * mix(.8, 1.1, f.y), k), seen) * (1. - .45 * dark_ * seen);
+      float foot = step(m.y, .05); wall = mix(wall, tone * 1.05, foot * seen); wall *= 1. - .4 * step(.05, m.y) * step(m.y, .065) * seen; strong = 0.;
+    }
+    if (strong > 0. && inside_) { float g = (1. - smoothstep(.012, .022 + px, joint)) * min(1., .034 / (px + .001)); if (kind > 2.5) { float odd = step(.5, fract(row * .5)); g = max(g, step(.7, f.x) * odd * .35 * seen); wall = mix(wall, pale, .75); } if (low_ > .5 && kind < 2.5 && height > .55 && fract(seed * 13.7) < .5) { float across = at.x / 1.05 + .5 * mod(floor(row), 2.), j = (.5 - abs(fract(across) - .5)) * 1.05, pw_ = pw.x * bay; g = max(g, .55 * (1. - smoothstep(.008, .016 + pw_, j)) * min(1., .024 / (pw_ + .001))); } wall *= 1. - .44 * g * strong; bump.y += g * closeUp * strong * (fract(row) < .5 ? -.7 : .7); }
+    if (kind > 2.5) { hi = lo; frame = 0.; }
+    else if (inside_) {
+      vec2 m = f * size, L = lo * size, H = hi * size; float ax = abs(m.x - .5 * bay), hw = w * bay, last_ = step(floors - 1.5, cell.y);
+      if (few == 2.) { // smooth, with bands that tie the windows together
+        w = min(.36, .9 / bay); lo = vec2(.5 - w, .3); hi = vec2(.5 + w, .8); frame = .05; bars = 3.; hw = w * bay; L = lo * size; H = hi * size;
+        float belt = step(L.y - .16, m.y) * step(m.y, L.y - .05) + step(H.y + .05, m.y) * step(m.y, H.y + .15), tied = step(L.y, m.y) * step(m.y, H.y) * up_; wall *= 1. - tied * .16; if (tied > .5) { float s_ = (.5 - abs(fract((m.y - L.y) / .3) - .5)) * .3; wall *= 1. - .3 * (1. - smoothstep(.01, .02 + px, s_)) * min(1., .03 / (px + .001)); }
+        line = belt * up_; wall = mix(wall, vec3(grey(wall)) * .62, low_ * step(height, fh * .22));
+      } else {
+        // The foot of the house is of a darker stone.
+        wall = mix(wall, vec3(grey(wall)) * vec3(.6, .58, .54), step(height, .55)); shadow = (1. - smoothstep(0., .03, abs(height - .55))) * .5;
+        float edge = hw + frame;
+        // Sill, the stone between frame and hood, and a panel below the window.
+        float S = L.y - frame; line = up_ * step(ax, edge + .07) * step(S - .06, m.y) * step(m.y, S + .02); shadow = max(shadow, up_ * step(ax, edge + .05) * step(S - .15, m.y) * step(m.y, S - .06) * .55);
+        line = max(line, up_ * (1. - last_) * step(ax, edge - .03) * step(H.y + frame, m.y) * step(m.y, .8 * fh + .22));
+        if (cell.y > 1.5 || few > .5) { float h_ = up_ * (1. - last_) * step(ax, edge + .13); line = max(line, h_ * step(.8 * fh + .2, m.y) * step(m.y, .8 * fh + .29)); shadow = max(shadow, h_ * step(.8 * fh + .1, m.y) * step(m.y, .8 * fh + .2) * .55); }
+        if (few < .5 && cell.y < 2.5) { float a = step(ax, hw) * step(.16, m.y) * step(m.y, S - .16) * up_; vec2 k = vec2(hw - ax, min(m.y - .16, S - .16 - m.y)); line = max(line, a * step(min(k.x, k.y), .05)); shadow = max(shadow, a * step(.05, min(k.x, k.y)) * step(min(k.x, k.y), .075) * .4); }
+        // Ears at the upper corners of the frame, and a keystone over the ground floor.
+        line = max(line, up_ * step(few, .5) * step(ax, edge + .06) * step(H.y - .2, m.y) * step(m.y, H.y + frame));
+        line = max(line, low_ * step(ax, .1 + .12 * (m.y - H.y)) * step(H.y + .02, m.y) * step(m.y, H.y + .36)); if (low_ > .5) frame = .09;
+        // A narrow course at every floor.
+        float c = up_ * smoothstep(.955, .96, f.y) * step(cell.y, floors - 1.5) * step(few + step(.5, fract(seed * 7.9)), 2.9); line = max(line, c); shadow = max(shadow, up_ * step(.93, f.y) * step(f.y, .955) * step(cell.y, floors - 1.5) * .3);
+        if (kind == 2. && up_ > .5 && ax < hw) arch = step(m.y, H.y - .2 * ax * ax / (hw * hw));
+      }
+      wall = mix(wall, pale * .97, min(line, 1.) * seen); wall *= 1. - shadow * seen; bump = mix(bump, vec3(0., 0., 1.), line * .7 * seen);
+    } else hi = lo;
   } else if (style < 2.5) {
     float w = .17 + .08 * fract(seed * 5.3); lo = vec2(.5 - w, .13 + .1 * step(.5, fract(seed * 3.1))); hi = vec2(.5 + w, .82); trim = tone * .75 + .16; frame = .13; deep = .2;
     if (bare > .5 && kind != 1.) { // Lodge windows, paired doors above the stone base
@@ -647,7 +685,7 @@ const FRONT = /* glsl */ `
       } else {
         float cross_ = 1.; if (bars > 2.5) { float n = max(2., floor(w.x / .85 + .5)); cross_ = step(.022, (.5 - abs(fract(u.x * n) - .5)) * w.x / n); if (door > 2.5) stile = .03; } else if (bars > 1.5) cross_ = step(.016, (.5 - abs(fract((q.x - L.x) / .46) - .5)) * .46) * step(.016, (.5 - abs(fract((q.y - L.y) / .52) - .5)) * .52); else if (bars > .5) cross_ = step(.05, abs(fract(q.x / bay * 2.) - .5) * bay * .5); else if (style > 2.5 && style < 3.5) stile = .0; else if (bars > 1.5) { } else if (shop * ground > .5) stile = .035;
         else { float mid = abs(u.y - .5) * w.y; cross_ = step(.028, mid); if (style < 1.5 || fract(seed * 41.) > .5) cross_ *= step(.013, abs(fract(u.x * (style < .5 ? 2. : 2.)) - .5) * w.x * .5); if (style > 1.5 && style < 8.5) cross_ *= step(.03, abs(u.x - .5) * w.x); if (fract(seed * 19.) > .6 && style < 2.5) cross_ *= step(.011, abs(fract(u.y * 4.) - .5) * w.y * .25); }
-        wood = (1. - step(stile, min(b.x, b.y)) * mix(1., cross_, closeUp)) * step(.1, seen); if (skin_ && shop * ground < .5) wood = 0.; vec3 lac = bars > 2.5 && slim + bare > .5 ? (fract(seed * 71.) < .5 ? vec3(.42, .43, .43) : vec3(.05, .048, .045)) : style < 2.5 ? mix(vec3(.62, .61, .57), vec3(.03, .035, .035), step(style > .5 && style < 1.5 ? .72 : .55, fract(seed * 71.))) : vec3(.06);
+        wood = (1. - step(stile, min(b.x, b.y)) * mix(1., cross_, closeUp)) * step(.1, seen); if (skin_ && shop * ground < .5) wood = 0.; vec3 lac = bars > 2.5 && slim + bare > .5 ? (fract(seed * 71.) < .5 ? vec3(.42, .43, .43) : vec3(.05, .048, .045)) : orn > .5 ? mix(vec3(.66, .65, .61), vec3(.16, .085, .05), step(.86, fract(seed * 71.))) : style < 2.5 ? mix(vec3(.62, .61, .57), vec3(.03, .035, .035), step(style > .5 && style < 1.5 ? .72 : .55, fract(seed * 71.))) : vec3(.06);
         wall = mix(wall, lac * mix(.5, 1., shade), in_ * wood); if (wood > .5 && in_ > .5) { bump = vec3(0., 0., 1.); sRough = .5; }
       }
       glass = in_ * (1. - wood);

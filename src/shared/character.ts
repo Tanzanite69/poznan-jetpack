@@ -3,7 +3,7 @@ import type { Region, Terraced } from './region';
 // What makes a city look like itself and no map says: the brick of Bogotá, the limestone of Jerusalem, the stucco of Phoenix.
 // Written from general knowledge. The lists for whole countries in region.ts apply wherever nothing is said here.
 
-type Look = Partial<Pick<Region, 'walls' | 'bricks' | 'roofs' | 'brick' | 'glass' | 'modern' | 'piers' | 'rows' | 'homes' | 'hip' | 'attic' | 'crest' | 'steps' | 'porch' | 'balconies' | 'gable' | 'fall' | 'palm' | 'conifer' | 'shutters' | 'pale' | 'stone' | 'stately' | 'stones' | 'tall' | 'bare' | 'cornices' | 'tiled' | 'bays' | 'garages' | 'bold' | 'setts' | 'slabs' | 'pebbles' | 'bricked' | 'blocks' | 'terraces' | 'lamps'>>;
+type Look = Partial<Pick<Region, 'walls' | 'bricks' | 'roofs' | 'brick' | 'glass' | 'modern' | 'piers' | 'rows' | 'homes' | 'hip' | 'attic' | 'crest' | 'steps' | 'porch' | 'balconies' | 'gable' | 'fall' | 'palm' | 'conifer' | 'shutters' | 'pale' | 'stone' | 'stately' | 'stones' | 'tall' | 'bare' | 'cornices' | 'tiled' | 'bays' | 'stucco' | 'garages' | 'bold' | 'setts' | 'slabs' | 'pebbles' | 'bricked' | 'blocks' | 'terraces' | 'lamps'>>;
 
 /** The Olympic Sculpture Park: its land runs from Western Avenue over Elliott Avenue and the railway down to the shore. Only the land, the path and empty bases are here: the works on them belong to their artists. */
 const SCULPTURES: Terraced = {
@@ -37,8 +37,8 @@ const TILE = [0xa9583a, 0xb5653f, 0x9c5038, 0xbd7450], SLATE = [0x4c5157, 0x565b
 const TENEMENT = [0xddd0b0, 0xd2c09a, 0xc9bda2, 0xb8ad98, 0xe3dac4, 0xcbab78, 0xa89c88, 0xd8c6a6, 0xc7b8a6, 0xd9b99a], CLINKER = [0x96543f, 0x8a4c3b, 0xa3624b, 0x7f4738], ROOFS = [0x9c5038, 0x8f4a36, 0xa9583a, 0x4c4a4c, 0x5a5552];
 const PANEL = [0xe4dcc4, 0xe6e4dc, 0xe2d3a4, 0xd5d3cb, 0xe0c890, 0xdcd8cc, 0xd9a98a, 0xe5dfd0, 0xc9d2c6, 0xc5c4be], FELT = [0x5a5a5b, 0x66645f, 0x4c4a4c, 0x72706a];
 // The map says which streets have setts (tools/streets.mjs). Guess only the narrowest lanes.
-const POZNAN: Look = { walls: TENEMENT, bricks: CLINKER, roofs: ROOFS, stones: TENEMENT, brick: 0.07, tall: 0.03, glass: 0.25, piers: 0.05, modern: 0.32, homes: [0.02, 0, 0.08], rows: 0.3, attic: 0.45, crest: 0, steps: 0.5, gable: 0.88, hip: 0.4, bays: 0, balconies: 0.35, stone: 0.08, stately: 0.4, cornices: 0.88, bare: 0.25, conifer: 0.12, bold: 0.36, setts: [6, 0, 0, 0x7a7772] };
-const WILHELMINE: Look = { ...POZNAN, brick: 0.1, modern: 0.1, glass: 0.15, rows: 0.6, attic: 0.8, crest: 0.16, steps: 0.08, balconies: 0.72, bays: 0.35, stone: 0.16, bare: 0.08, cornices: 0.95, conifer: 0.05 };
+const POZNAN: Look = { walls: TENEMENT, bricks: CLINKER, roofs: ROOFS, stones: TENEMENT, brick: 0.07, tall: 0.03, glass: 0.25, piers: 0.05, modern: 0.32, homes: [0.02, 0, 0.08], rows: 0.3, attic: 0.45, crest: 0, steps: 0.5, gable: 0.88, hip: 0.4, bays: 0, balconies: 0.35, stone: 0.08, stately: 0.4, cornices: 0.88, bare: 0.25, stucco: 0.75, conifer: 0.12, bold: 0.36, setts: [6, 0, 0, 0x7a7772] };
+const WILHELMINE: Look = { ...POZNAN, brick: 0.1, modern: 0.1, glass: 0.15, rows: 0.6, attic: 0.8, crest: 0.16, steps: 0.08, balconies: 0.72, bays: 0.35, stone: 0.16, bare: 0.08, stucco: 0.96, cornices: 0.95, conifer: 0.05 };
 const SLABS: Look = { ...POZNAN, walls: PANEL, roofs: FELT, brick: 0.02, modern: 0.8, glass: 0.12, rows: 0.15, attic: 0.03, gable: 0.7, balconies: 0.6, stone: 0, bare: 0.7, cornices: 0.1, conifer: 0.15, bold: 0.42 };
 
 const AT: [number, number, number, Look][] = [
@@ -137,7 +137,7 @@ const AT: [number, number, number, Look][] = [
 ];
 
 const DISTRICTS: typeof AT = [
-  [52.4075, 16.93, 0.0115, { ...POZNAN, walls: [...TENEMENT, 0xd9b0a0, 0xc3cbb8, 0xe2cf96, 0xb9c3c6], brick: 0.05, modern: 0.12, rows: 0.65, attic: 0.8, crest: 0.05, steps: 0, balconies: 0.35, bays: 0.12, stone: 0.12, bare: 0.1, cornices: 0.95, conifer: 0.04, bold: 0.4 }], // Stare Miasto, Śródmieście
+  [52.4075, 16.93, 0.0115, { ...POZNAN, walls: [...TENEMENT, 0xd9b0a0, 0xc3cbb8, 0xe2cf96, 0xb9c3c6], brick: 0.05, modern: 0.12, rows: 0.65, attic: 0.8, crest: 0.05, steps: 0, balconies: 0.35, bays: 0.12, stone: 0.12, bare: 0.1, stucco: 0.9, cornices: 0.95, conifer: 0.04, bold: 0.4 }], // Stare Miasto, Śródmieście
   [52.4113, 16.952, 0.005, { ...POZNAN, modern: 0.12, rows: 0.6, attic: 0.7, bare: 0.18, conifer: 0.05 }], // Ostrów Tumski, Śródka
   [52.4125, 16.9, 0.0095, WILHELMINE], [52.3985, 16.899, 0.0085, WILHELMINE], [52.3885, 16.924, 0.009, { ...WILHELMINE, balconies: 0.55, crest: 0.1, bare: 0.14 }], // Jeżyce, Łazarz, Wilda
   [52.4235, 16.905, 0.0068, { ...POZNAN, walls: [0xe6dcc4, 0xddd0b0, 0xece6d8, 0xd8c6a6, 0xcfc6b4, 0xd6bb92], roofs: [0x9c5038, 0x8f4a36, 0xa9583a, 0x7f4738], brick: 0.05, glass: 0.1, modern: 0.15, homes: [0.03, 0, 0.06], rows: 0.04, gable: 0.96, hip: 0.65, attic: 0.65, balconies: 0.3, bays: 0.2, conifer: 0.18 }], // Sołacz

@@ -43,6 +43,7 @@ export interface Region {
   /** Share of plaster fronts without any mouldings; of flat fronts with a cornice. */ bare: number; cornices: number;
   /** East Asia: the share of low town houses with tiles or bare concrete, wide windows and air conditioners. Tall ones nearly always have them. 0 elsewhere. */ tiled: number;
   /** Where people build their own houses of hollow bricks, as in the favelas of Rio. */ raw: boolean;
+  /** Of the plain old town houses, the share dressed as around 1900: see worker/stucco.ts. Nothing where nobody has looked at the fronts of the city. */ stucco?: number;
   /** Share of narrow town houses with a bay window, and of those with a garage under it, as in San Francisco. */ bays: number; garages: number;
   /** Share of brick row houses with steps up to the door; of small houses with a chimney of brick. */ stoops: number; chimneys: number;
   /** How strong the colours of walls may be: a saturation. */ bold: number;
