@@ -1010,5 +1010,312 @@
   "color": "#c3bdb3",
   "source": "https://commons.wikimedia.org/wiki/File:Półwiejska_7,_Poznań.jpg",
   "sure": 0.62
+ },
+ {
+  "at": [
+   52.406235,
+   16.92683
+  ],
+  "address": "Święty Marcin 28",
+  "wall": "stucco",
+  "color": "#b9b4a2",
+  "trim": "#cbc6b5",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c4bfae"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.406172,
+   16.92705
+  ],
+  "address": "Święty Marcin 26",
+  "wall": "stucco",
+  "color": "#c8c3b4",
+  "trim": "#d8d4c8",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.406258,
+   16.926637
+  ],
+  "address": "Święty Marcin 30",
+  "wall": "stucco",
+  "color": "#b8b4a7",
+  "trim": "#c9c5b9",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0bcb0"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.406285,
+   16.92642
+  ],
+  "address": "Święty Marcin 32",
+  "wall": "stucco",
+  "color": "#cfcdc2",
+  "trim": "#dddbd1",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "KANTOR",
+    "shape": "band",
+    "board": "#b3222b",
+    "ink": "#f4f2ee",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.406,
+   16.926642
+  ],
+  "address": "Święty Marcin 23",
+  "wall": "stucco",
+  "color": "#8f7564",
+  "trim": "#cdbb94",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b9b2a2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40599,
+   16.926789
+  ],
+  "address": "Święty Marcin 21",
+  "wall": "stucco",
+  "color": "#8e8b84",
+  "trim": "#a5a29a",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#98958c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.405985,
+   16.926955
+  ],
+  "address": "Święty Marcin 19",
+  "wall": "stucco",
+  "color": "#aaa9a4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.406108,
+   16.927866
+  ],
+  "address": "Święty Marcin 24",
+  "name": "Galeria MM",
+  "wall": "panels",
+  "color": "#a39d90",
+  "trim": "#8d877b",
+  "windows": "none",
+  "ground": {
+   "wall": "glass",
+   "color": "#5c6064"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406024,
+   16.928745
+  ],
+  "address": "Święty Marcin 18",
+  "wall": "stucco",
+  "color": "#d9d6cc",
+  "trim": "#e6e3da",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.405852,
+   16.927145
+  ],
+  "address": "Piekary 26",
+  "wall": "stucco",
+  "color": "#b59660",
+  "trim": "#d3c7a6",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.4058,
+   16.92714
+  ],
+  "address": "Piekary 25",
+  "wall": "stucco",
+  "color": "#8d938a",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.406023,
+   16.92883
+  ],
+  "address": "Święty Marcin 16",
+  "wall": "stucco",
+  "color": "#c3c1ba",
+  "trim": "#d3d1ca",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b7b5ae"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.78
+ },
+ {
+  "at": [
+   52.406018,
+   16.92893
+  ],
+  "address": "Święty Marcin 14",
+  "wall": "stucco",
+  "color": "#b5705c",
+  "trim": "#a86552",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d5d5d1"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406,
+   16.92908
+  ],
+  "address": "Święty Marcin 12",
+  "wall": "stucco",
+  "color": "#d4cfbe",
+  "trim": "#e2decf",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cbc6b4"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.405982,
+   16.929275
+  ],
+  "address": "Święty Marcin 10",
+  "wall": "stucco",
+  "color": "#cdb998",
+  "trim": "#ddceb4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.405811,
+   16.928972
+  ],
+  "address": "Święty Marcin 11",
+  "wall": "stucco",
+  "color": "#d6d3c9",
+  "trim": "#e2e0d8",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d2cfc5"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.405807,
+   16.92929
+  ],
+  "address": "Święty Marcin 9",
+  "wall": "stucco",
+  "color": "#8a6a58",
+  "trim": "#a48a72",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdb895"
+  },
+  "signs": [
+   {
+    "text": "CZARNY LAS",
+    "shape": "letters",
+    "ink": "#3a3632",
+    "light": "none",
+    "street": "Romana Szymańskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1426208025363507",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.4059,
+   16.9302
+  ],
+  "address": "Święty Marcin 2",
+  "wall": "stucco",
+  "color": "#d9d5ca",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1426208025363507",
+  "sure": 0.65
  }
 ]
