@@ -18,6 +18,8 @@ import { flight, type Spot, stepGround, Trim } from './trim';
 import { EXT, Pieces, type Way } from './ways';
 
 /** Kinds of front, drawn by the shader in scene/materials.ts. */
+/** Bare render, old plaster, brick. */
+const BLIND = [0xa39d91, 0xb0a794, 0x8f8b83, 0x9c9384, 0xb7afa0, 0x8d5f4c, 0xa89a82, 0x97938b];
 export const HOME = 0, BRICK = 1, PLASTER = 2, GLASS = 3, BANDS = 4, SHED = 5, HALL = 6, BLANK = 7, DECKS = 8, PIERS = 9, LOFT = 10, MODERN = 11;
 /** Small houses with shingles, brick or plaster instead of boards. */
 const SHINGLED = 12, BRICKED = 13, PLASTERED = 14;
@@ -806,11 +808,14 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     const car = homely && !b.villa && !b.shop && !b.ghost && b.use !== 'small' && b.use !== 'office' && (region.cc === 'us' || region.cc === 'ca' || region.cc === 'au') && b.area > 115 ? garage(b, parts, door, g, ref, Math.min(top, ref + storey * 1.32 - .15), trim, mask, drives, aprons, onRoad, face && region.porch >= .5 ? face : undefined) : false;
     const main = near && b.grand && !b.min && !b.civic ? parts.filter((p) => p.outer && p.street && p.style !== BLANK).sort((p, q) => q.len - p.len)[0] : null;
     const cityRoof = b.form ? new CityRoof(b.form) : null, eaves = top, storeys = levels;
+    // Where a neighbour stood or stands, nobody painted: the blind walls of an old town are bare render or brick, whatever colour the front has.
+    const blind = region.stucco && !b.grand && !b.civic && !b.hanok && !b.storage && b.h > 7 && b.style !== BLANK && b.style !== GLASS ? BLIND[Math.floor(b.seed * 53 % 1 * BLIND.length)] : undefined;
     cityRoof?.fit(parts, ref, eaves - ref);
     for (const p of parts) {
       const { ax, az, bx, bz, nx, nz, len, ga, gb, street, style, bays } = p;
       const top = p.top ?? eaves, levels = p.top === undefined ? storeys : Math.max(1, Math.min(255, Math.floor((top - b.ref) / storey + .2)));
       const door = p.drop ? { ...p.drop, part: p } : landing;
+      const tone = style === BLANK && blind !== undefined ? blind : b.rgb;
       const ornate = style >= ORNATE, foot = ornate && (baseSkin === undefined || Math.floor(baseSkin) === PLASTER) ? style : ground && (style !== BLANK || b.style === BLANK) ? baseSkin ?? style : style;
       const ordinary = (foot >= BRICK && foot < SHED) || (foot >= PIERS && foot < SHINGLED) || foot >= ORNATE;
       const convert = b.shops && b.use !== 'house' && (foot < BRICK || foot === SHED || (foot >= SHINGLED && !ornate) || (b.lettered && b.book?.windows === 'none'));
@@ -828,7 +833,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         }
       }
       // In a reflection the whole side shares one plane, even where a hill splits it into strips.
-      if (near && !b.ghost && !b.cover && len >= 2.4) faces.push(ax, az, bx - ax, bz - az, ref, top, fh, b.min ? base : Math.min(ga, gb), b.rgb, (ornate ? b.style : Math.floor(style)) + (shopsHere ? 16 : 0), b.seed, bays);
+      if (near && !b.ghost && !b.cover && len >= 2.4) faces.push(ax, az, bx - ax, bz - az, ref, top, fh, b.min ? base : Math.min(ga, gb), tone, (ornate ? b.style : Math.floor(style)) + (shopsHere ? 16 : 0), b.seed, bays);
       // Only a lobby needs a pavement offset. A shop has its own floor.
       if (here && lobby) p.lobby = door.ground - ref;
       const dressed = near && !b.hanok && street && p.outer && (foot !== BLANK || b.book?.top);
@@ -836,7 +841,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       // Lowering the roof can turn a row with window boxes into the top floor.
       const frontSkin = fitted && street && style === MODERN && floors > 1 && floors <= FLOWER_ROWS + 1 ? coat(MODERN, SILLS) : style;
       if (!shop && !b.hanok) for (let upper = ground && floors > 1 ? 1 : 0; upper >= 0; upper--) {
-        const split = ground && !upper, high = split ? ref + fh : top, skin = split ? foot : frontSkin, rgb = split ? baseRGB ?? b.rgb : b.rgb;
+        const split = ground && !upper, high = split ? ref + fh : top, skin = split ? foot : frontSkin, rgb = split && style !== BLANK ? baseRGB ?? b.rgb : tone;
         const entry = here && (!upper || lobby) ? door.bay : -1, a = upper ? ref + fh : y0, c = upper ? ref + fh : y1;
         if (near && skin !== BLANK && skin !== GLASS && skin !== DECKS && (p.engines || len > g.cell / 2 || Math.max(ga, gb) + RISE.walk > ref + 0.2)) {
           windows(wall, p, g, walk, upper || b.min ? a : undefined, high, ref, fh, floors, rgb, skin, b.seed, entry);
@@ -957,8 +962,9 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
     }
     if (cityRoof) {
       cityRoof.draw(parts, ref, b.roof, shade(b.seed), near ? .06 : .8, roof, (ax, az, bx, bz, nx, nz, lowA, lowB, highA, highB) => {
-        const i = wall.vert(ax, lowA, az, nx, 0, nz, 0, 0, b.rgb, BLANK), l = Math.hypot(bx - ax, bz - az);
-        wall.vert(bx, lowB, bz, nx, 0, nz, 1, 0, b.rgb, BLANK); wall.vert(bx, highB, bz, nx, 0, nz, 1, 1, b.rgb, BLANK); wall.vert(ax, highA, az, nx, 0, nz, 0, 1, b.rgb, BLANK);
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2, tone = blind !== undefined && parts.some(p => p.style === BLANK && p.nx * nx + p.nz * nz > .95 && Math.abs((mx - p.ax) * p.nx + (mz - p.az) * p.nz) < .6 && Math.hypot(mx - (p.ax + p.bx) / 2, mz - (p.az + p.bz) / 2) < p.len / 2 + 1) ? blind : b.rgb;
+        const i = wall.vert(ax, lowA, az, nx, 0, nz, 0, 0, tone, BLANK), l = Math.hypot(bx - ax, bz - az);
+        wall.vert(bx, lowB, bz, nx, 0, nz, 1, 0, tone, BLANK); wall.vert(bx, highB, bz, nx, 0, nz, 1, 1, tone, BLANK); wall.vert(ax, highA, az, nx, 0, nz, 0, 1, tone, BLANK);
         for (let m = 0; m < 4; m++) wall.more(l, Math.max(highA - lowA, highB - lowB), b.seed, 1);
         // Seen from outside the wall runs from left to right if the way out is on the right of it.
         if ((bz - az) * nx - (bx - ax) * nz > 0) wall.quad(i, i + 3, i + 2, i + 1); else wall.quad(i, i + 1, i + 2, i + 3);

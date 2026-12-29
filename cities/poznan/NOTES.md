@@ -16,6 +16,7 @@
 - Posnania, Politechnika, stadium, universities, theatre, synagogue, Kupiec, Concordia, more bridges. Wikimedia Commons: Posnania Gallery in Poznan.jpg and (5), Centrum Wykladowe Politechnika Poznanska.JPG and (4) (MOs810, CC BY-SA 4.0), Stadion Miejski Poznań.jpg (Chris8686, CC0), Collegium Altum Uniwersytet Ekonomiczny w Poznaniu (cropped).jpg (PromocjaUEP, CC BY-SA 4.0). Mapillary (CC BY-SA 4.0): Fixtor, bacza, jwpoznan, fundacja_geolife, jacekb, km2bp, masterofnoroad, racibo. Heights of Collegium Altum: Polish Wikipedia.
 - Banks of the Warta, Malta and the parks. Mapillary (CC BY-SA 4.0): km2bp, masterofnoroad, Mik1900, racibo, bacza, moje_konto, mateopoznan. Wikimedia Commons: Malta Lake, Poznan, view (2) and Termy Maltanskie rail stop Poznan (MOs810, CC BY-SA 3.0), Termy Maltanskie Maltanka Poznan (MOs810, CC BY-SA 4.0), Termy Maltańskie entrance, 2020 (Misiek2, CC BY-SA 4.0), Cytadela Muzeum - panoramio (2) (Panoramio, CC BY-SA 3.0), Fontanna lwów, Poznań, 2010 (Bardrock, CC BY-SA 4.0), Park Sołacki Jesień RB1 (Radomil, CC BY-SA 3.0).
 - Nowy Rynek. Mapillary (CC BY-SA 4.0): Fixtor, 6b17d8c50e264a46, and987. Height of the tower: English Wikipedia, List of tallest buildings in Poznań. State of building C: urbanity.pl and Skanska, 2025 and 2026.
+- Station yard and old station house. Mapillary (CC BY-SA 4.0): mateopoznan, masterofnoroad, km2bp, 2020 to 2026. Tracks, platforms, roofs: OpenStreetMap.
 - Second round by the river, Malta and Fredry. Wikimedia Commons: Kościół Najświętszego Zbawiciela Poznań 2017.jpg (Ggolob, CC BY-SA 4.0), Malta, Poznań. Trybuny.jpg (Паўлюк Шапецька, CC BY 4.0). Mapillary (CC BY-SA 4.0): mezazis, Fixtor. State of the Garbary plant: press pages of ROBYG, 2026.
 - Shopping centres, two more colleges, the hospital in Długa, the old western station: Mapillary (CC BY-SA 4.0): chuck, 6b17d8c50e264a46, km2bp, jacekb, mateopoznan, moje_konto. Galeria Malta is shown as a building site: demolished since February 2024 (kb.pl), gone in OpenStreetMap in September 2025.
 - Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
@@ -73,6 +74,7 @@ The same eight every round. All are `lat,lon,look`.
 | King Cross Marcelin, Collegium Da Vinci, Galeria Malta (building site) | outline | nearly all looks |
 | Nowy Rynek A, B, D, E | outline, street fronts from photos of 2024 to 2026, 66 m of the tower | sides to the yards, southern steps of the tower, how far the glass boxes stand out |
 | Nowy Rynek C (building site) | plot | how far it has grown, cranes, cabins |
+| Station yard, old station house, Avenida car park | tracks, platforms, canopies, colours from photos | heights, gantries, which trains stand where, the timetable, back of the house |
 | Fontanna Wolności, Poznańskie Krzyże | look | exact place |
 | Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
 | Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |

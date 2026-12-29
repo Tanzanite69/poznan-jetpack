@@ -188,10 +188,15 @@ function avenida() {
   f.ring(cw(outset(p, .06)), 0, 5.4, { style: 'bands', colour: 0x8c8a82, bay: 5, floor: 5.4, shop: true, skip: [] });
   // The car park over the tracks, 80 m to the west: an open deck with posts below and louvres in front.
   const PARK = ([[-34.8, -73.9], [-35.1, -93.7], [-32.5, -95.8], [-32.4, -101], [-28, -101], [-28, -95.7], [14.2, -95.5], [14.3, -100.9], [18.3, -101], [18.3, -95.5], [28.9, -95.5], [29.1, -101], [33.1, -101], [32.7, 101.1], [-33.1, 101], [-33.1, 87.6], [-35, 87.6], [-35.1, 67.2], [-33, 65.6], [-32.7, -69.8]] as P2[]).map(([x, z]): P2 => [x - 80, z - 85.6]), q = cw(PARK);
-  k.add('concrete', prism(q, DECK - 1.1, DECK, 0xa7a59c), prism(q, 11.4, 12.2, 0x9c9a92)).add('paint', prism(outset(q, -.8), DECK, 11.4, 0x4c5254), ...edges(q).flatMap(([a, b]) => { const o = on(a, b); return o.L < 8 ? [] : o.at(...Array.from({ length: Math.floor(o.L / 1.5) }, (_, i) => block(.5, 5.6, .18, -o.L / 2 + (i + .5) * 1.5, DECK, -.05, 0xb3b4ae)), block(o.L, 1.1, .15, 0, 12.2, .1, 0xb9bab4)); }));
+  // Its walls are upright metal blades: coral at the northern end, then orange, gold and brown; the last part is bare concrete. ESTIMATED: heights.
+  { const TOPS = 17.4; k.add('concrete', prism(q, DECK - 1.1, DECK, 0xa7a59c), ...[9.6, 13.4].map(y => prism(q, y - .4, y, 0x9c9a92)), prism(outset(q, -.1), TOPS - .5, TOPS, 0x9c9a92)).add('paint', prism(outset(q, -1.4), DECK, TOPS - .5, 0x3f4345));
+    const tones = [[0xd9705c, 0xe08a74, 0xc65b4b, 0xb24d42], [0xdf8a4a, 0xe5a062, 0xcf7638, 0xb5653a], [0xd6a73e, 0xe0b957, 0xb98c32, 0x9c7430], [0x6d5436, 0xb08a45, 0x57452f, 0x8b6c3c]], wob = (i: number) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    for (const [a, b] of edges(q)) { const o = on(a, b); if (o.L < 8) continue; const n = Math.round(o.L / 1.15); for (let i = 0; i < n; i++) { const t = (i + .5) / n, z = a[1] + (b[1] - a[1]) * t, u = THREE.MathUtils.clamp((z + 186) / 200, 0, 1), r = wob(i * 3 + Math.round(a[0])), x = -o.L / 2 + t * o.L; if (u > .74) { if (i % 3 === 0) k.add('concrete', ...o.at(block(.5, TOPS - DECK, .5, x, DECK, .2, 0xa3a098))); continue; }
+        const row = tones[Math.min(3, Math.floor(u * 5.6 + (r - .5) * .5) < 0 ? 0 : Math.floor(u * 5.6 + (r - .5) * .5))], up = u < .2 ? 1.6 : u < .27 ? 1.6 * (.27 - u) / .07 : 0, cut = DECK + 3 + wob(i * 7) * 5; if (r > .9) { k.add('glass', ...o.at(block(.9, TOPS - DECK, .1, x, DECK, -.05, 0x5c6a70))); continue; }
+        k.add('paint', ...o.at(block(.86, cut - DECK, .22, x, DECK - .2, -.12, row[Math.floor(r * 3.99)]), block(.86, TOPS + up - cut, .22, x, cut, -.2, row[Math.floor(wob(i * 5) * 3.99)]))); } } }
   for (let z = -178; z < 14; z += 13) for (const x of [-108, -95, -81, -67, -52]) k.add('concrete', post(.5, .5, DECK - 1, x, 0, z, 0x9b9990, 8));
   // Roof: ramps, plant and skylights.
-  for (let i = 0; i < 9; i++) k.add('paint', block(12, 3, 9, i % 2 ? -26 : 14, H, -160 + i * 34, 0xa9aba7)); k.add('glass', ...Array.from({ length: 6 }, (_, i) => block(8, 1.4, 22, -6, H, -130 + i * 40, 0x6d8590)), ...Array.from({ length: 4 }, (_, i) => block(20, .8, 6, -80, 12.2, -150 + i * 40, 0x6d8590)));
+  for (let i = 0; i < 9; i++) k.add('paint', block(12, 3, 9, i % 2 ? -26 : 14, H, -160 + i * 34, 0xa9aba7)); k.add('glass', ...Array.from({ length: 6 }, (_, i) => block(8, 1.4, 22, -6, H, -130 + i * 40, 0x6d8590)), ...Array.from({ length: 4 }, (_, i) => block(20, .8, 6, -80, 17.4, -150 + i * 40, 0x6d8590)));
   return k.done(f.mesh());
 }
 
