@@ -74,6 +74,7 @@ export const PLOT = { bush: 0, bloom: 1, fern: 2, agave: 3, hedge: 4, fence: 5, 
 export type Layer = 'land' | 'use' | 'green' | 'fields' | 'water' | 'walk' | 'curb' | 'road' | 'mark' | 'deck' | 'roof' | 'wall' | /** Woods far away. */ 'woods';
 
 export interface TileData {
+  /** Milliseconds until each part of the work was done, for finding out what is slow: ride.info().clocks. */ clock?: Record<string, number>;
   /** Match late trees to the exact build of this square. */ request?: number;
   /** Walls seen in glass: start in the tile and vector along it, floor zero, top, storey height, foot, colour, style (+16 for shops), seed, bays. */ faces?: Float32Array;
   /** Walls to a street for scene/fittings.ts, FIT numbers each: x and z of both ends, the ground at both, the lowest floor, the top, how many floors and bays, the bay with the door or -1, 1 for a shop plus 2 for a house of wood or 4 for a lobby, the seed. */ fits?: Float32Array;

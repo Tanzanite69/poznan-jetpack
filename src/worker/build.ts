@@ -81,7 +81,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const { origin } = site, region = { ...site.region, ...quarterAt(latOf((ty + .5) / TILES), lonOf((tx + .5) / TILES)) }, near = lod === 0, seed = Math.floor(hash(tx, ty) * 1e9);
   const size = tileSize(origin), [x0, z0] = tileCorner(origin, tx, ty), n = CELLS, k = size / EXT;
   // Ordinary map inputs share one deadline. A genuine empty answer is complete.
-  const until = performance.now() + (first ? 1800 : patient ? 12000 : 4500);
+  const until = performance.now() + (first ? 1800 : patient ? 12000 : 4500); const clock: Record<string, number> = {}, begun = performance.now(), tick = (name: string) => { clock[name] = Math.round(performance.now() - begun); };
   let missing = 0;
   async function soon<T>(bit: number, p: Promise<T>, deadline = until) {
     const got = await within(p.then((value) => ({ value }), () => null), deadline - performance.now());
@@ -108,7 +108,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const roofs = lod < 2 ? soon(BOOK, site.survey.get('heights', tx, ty)) : null;
   const own = near && region.cc === 'us' && habitsNear(tx, ty), habits = own && soon(BOOK, own);
   const pages = site.survey.get('book', tx, ty), book = lod < 2 ? soon(BOOK, pages) : pages.catch(() => null);
-  const [tile, area, heights] = await Promise.all([center, Promise.all(around), site.elev.need(tx / TILES, ty / TILES, (tx + 1) / TILES, (ty + 1) / TILES, 22, lod === 2, until)]);
+  const [tile, area, heights] = await Promise.all([center, Promise.all(around), site.elev.need(tx / TILES, ty / TILES, (tx + 1) / TILES, (ty + 1) / TILES, 22, lod === 2, until)]); tick('map');
   const onMap = (p: number[]) => p.map((v, i) => i % 2 ? ty * EXT + (v - z0) / k : tx * EXT + (v - x0) / k);
   const rails = site.rails.map(onMap), roofed = site.under;
   const passages = roofed?.length ? { rings: roofed.map(onMap), unit: k } : undefined;
@@ -118,11 +118,11 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     return w.rank > 1 || !piste.hill(x0 + (w.p[i]-tx*EXT)*k, z0 + (w.p[i+1]-ty*EXT)*k);
   });
   const frontage = lod < 2 && !!serviceDrives(tx, ty);
-  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage, passages) : null;
+  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage, passages) : null; tick('bridges');
   if (!heights) missing |= 16384;
   // Mountain streets use the lane count to grade the junction. Give it the
   // street survey deadline, since a late change can move the rider's floor.
-  const freeways = laned && await within(laned, first && !region.alpine ? 0 : until - performance.now());
+  const freeways = laned && await within(laned, first && !region.alpine ? 0 : until - performance.now()); tick('lanes');
   if (laned && !freeways) missing |= LANES;
   const mask = new Mask(size), layers: VectorTile['layers'] = tile?.layers ?? {};
   const stadiums = (site.stadiums ?? []).filter(m => Math.abs(m.x - x0 - size / 2) < size / 2 + 220 && Math.abs(m.z - z0 - size / 2) < size / 2 + 220);
@@ -153,7 +153,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const locks = tx === 2621 && (ty === 5717 || ty === 5718) ? (await import('./locks')).locksAt(tx, ty, size) : null;
   locks?.flood(mask);
   const ground = terrainOf(area, tx, ty, size, n, site.elev, site.elev.floor), g = ground.g;
-  const scanned = await roofs;
+  const scanned = await roofs; tick('roofs');
   if (scanned && heights) readGround(g, scanned);
   plan?.raise(g); locks?.shape(ground);
   for (const t of region.terraces ?? []) { const [x, z] = toLocal(origin, t.lat, t.lon); if (x > x0 && z > z0 && x < x0 + size && z < z0 + size) sink(t, g, x - x0, z - z0); }
@@ -261,7 +261,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       }
     }
   });
-  const [seen, fallow] = await coverMap ?? [], listed = await listing !== false, known = await grown;
+  const [seen, fallow] = await coverMap ?? [], listed = await listing !== false, known = await grown; tick('cover');
   let forms: number[] = [];
   for (const rings of fallow ?? []) soil.fill(rings, WILD);
   if (!listed) for (const rings of seen ?? []) mask.fill(rings, WOOD);
@@ -305,9 +305,9 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       if (cls === 'pitch' || cls === 'stadium' || cls === 'track') sports.push({ x, z, kind: cls, tag: String(q.sport ?? sub) });
     }
   });
-  const more = await facts, raw = more ? fromOverture(more, size) : fromStreets(layers.building, size, region.cc === 'kr' || region.cc === 'kp');
+  const more = await facts, raw = more ? fromOverture(more, size) : fromStreets(layers.building, size, region.cc === 'kr' || region.cc === 'kp'); tick('houses');
   const games = pitches(plotsOfSport, sports, region.cc === 'us', inside, raw);
-  const entries = await book ?? (missing & BOOK ? await site.survey.local(tx, ty) : null);
+  const entries = await book ?? (missing & BOOK ? await site.survey.local(tx, ty) : null); tick('book');
   const fronts = entries && readBook(raw, entries, tx, ty, size);
   if (scanned && more) readHeights(raw, size, scanned);
   // Outside surveyed districts, small unclassified buildings in a retail
@@ -379,7 +379,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     const parts = mainStreet({ ...l, rank: TRUNK - 1 }, drawn, mask, lincoln());
     return near && freeways?.length ? parts.flatMap(p => trunkLanes(p, freeways, region.left)) : parts;
   }) : highways ? drawn.flatMap((l) => (l.rank > 5 && l.rank < RAIL ? highways.ground(l) : [l])) : drawn;
-  const crossSections = await streetsFile;
+  const crossSections = await streetsFile; tick('streets');
   if (crossSections) lines = sections(lines, crossSections, size, region.left);
   let occupied = roadbed(lines, size);
   const widths = local ? new Map(lines.map(l => [l, l.half])) : undefined;
@@ -427,7 +427,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     }
   }
   // Keep the map samples used to calibrate the aerial and thin the woods across the whole square.
-  const measured = local && await local, mapped = lines;
+  const measured = local && await local, mapped = lines; tick('local');
   if (measured?.length) lines = kit!.align(lines, measured);
   if ((near && clearCorners(lines, houses)) || measured?.length) occupied = roadbed(lines, size, widths);
   // A square in a park lies on its lawn, and the flower beds of a square lie on the square. What a photo shows of a park is better than one large lawn.
@@ -855,7 +855,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     }
     for (let i = 0; i < props.cars.length; i += 7) keep(disc(props.cars[i] - x0, props.cars[i + 2] - z0, 3.5, 8));
   }
-  const drifts = cleared && streetsPlan ? (await import('./snowbanks')).plough(streetsPlan, cleared.areas, g, mask, curb, region.snow, under) : undefined;
+  const drifts = cleared && streetsPlan ? (await import('./snowbanks')).plough(streetsPlan, cleared.areas, g, mask, curb, region.snow, under) : undefined; tick('snow');
   for (let i = 0; i < props.cars.length; i += 7) parkedLines(region.cc, props.cars, i, solid, solid.length, x0, z0);
 
   if (near) parkLamps(lines, props, x0, z0, region.left, { parks, campus, dark, risen, away, g, mask, posts, solid, occupied, under, playing: closed, avoid });
@@ -941,7 +941,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     ...seats && { lawns: seats }, ...ledges.length && { ledges: f32(ledges) },
     ...stream && { channel: f32(stream.floors), abutments: world(stream.under), promenades: near ? stream.promenades : undefined },
     publicWays: publicWays.length ? world(publicWays.flat()) : undefined,
-    key: `${tx}/${ty}`, tx, ty, lod, x: x0, z: z0, size, cells: ride.n, heights: pending ? ride.h.slice() : ride.h, banks: pending ? bank?.slice() : bank, cover: finish, paving: (photo ? 0 : region.europe ? 2 : 1) + (trails && finish ? 3 : 0), relief: reliefOf(houses, mask, props.trees, x0, z0, size, forms),
+    clock: (tick('done'), clock), key: `${tx}/${ty}`, tx, ty, lod, x: x0, z: z0, size, cells: ride.n, heights: pending ? ride.h.slice() : ride.h, banks: pending ? bank?.slice() : bank, cover: finish, paving: (photo ? 0 : region.europe ? 2 : 1) + (trails && finish ? 3 : 0), relief: reliefOf(houses, mask, props.trees, x0, z0, size, forms),
     meshes: {
       land: surface, use: use.mesh(size), green: green.mesh(size), woods: blanket?.mesh(size), water: wet.mesh(size), walk: walk.mesh(size), curb: curb.mesh(size),
       fields: region.snow ? ink?.mesh() : paint(g, games, ink), road: road.mesh(size), mark: mark.mesh(size), deck: deck.mesh(size), roof: roof.mesh(size), wall: wall.mesh(size),
