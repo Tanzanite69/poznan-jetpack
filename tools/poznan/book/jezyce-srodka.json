@@ -1466,5 +1466,111 @@
   "source": "https://www.mapillary.com/app/?pKey=820389378947768",
   "sure": 0.75,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412635,
+   16.904799
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#d9cda9",
+  "trim": "#cdb27c",
+  "floors": 5,
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c7ab74"
+  },
+  "signs": [
+   {
+    "text": "CUKIERNIA ELITE",
+    "shape": "band",
+    "board": "#efe6d2",
+    "ink": "#6e2430",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=125645166310663",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412725,
+   16.904461
+  ],
+  "address": "Dąbrowskiego 51",
+  "color": "#9c9485",
+  "trim": "#aea696",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#0f6b33",
+    "ink": "#f4fff4",
+    "light": "lit",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=125645166310663",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412825,
+   16.904191
+  ],
+  "address": "Dąbrowskiego 53/55",
+  "color": "#cfc8b2",
+  "trim": "#ddd7c5",
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=125645166310663",
+  "sure": 0.75,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411995,
+   16.90584
+  ],
+  "address": "Dąbrowskiego 44",
+  "color": "#cdbd8f",
+  "trim": "#dccfa9",
+  "floors": 4,
+  "windows": "punched",
+  "top": "mansard",
+  "source": "https://www.mapillary.com/app/?pKey=674377627864130",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41253,
+   16.90367
+  ],
+  "address": "Dąbrowskiego",
+  "color": "#c9c2b3",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=125645166310663",
+  "sure": 0.62,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412536,
+   16.905168
+  ],
+  "address": "Dąbrowskiego 47",
+  "color": "#a08a72",
+  "trim": "#b49f86",
+  "floors": 4,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=873434605608885",
+  "sure": 0.78,
+  "wall": "stucco"
  }
 ]
