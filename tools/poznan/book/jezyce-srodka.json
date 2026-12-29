@@ -1149,5 +1149,200 @@
   "source": "https://www.mapillary.com/app/?pKey=831692255649516",
   "sure": 0.82,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41176,
+   16.909323
+  ],
+  "address": "Dąbrowskiego 25",
+  "color": "#d9bb68",
+  "trim": "#e8d9a8",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=1187179059084133",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411693,
+   16.909602
+  ],
+  "address": "Dąbrowskiego 23",
+  "color": "#dccb8d",
+  "trim": "#e9e0bd",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdb774"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=359188390086086",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411015,
+   16.910038
+  ],
+  "address": "Dąbrowskiego 20/22",
+  "color": "#c8b48c",
+  "floors": 7,
+  "windows": "punched",
+  "top": "flat",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c2ad86"
+  },
+  "signs": [
+   {
+    "text": "T-MOBILE",
+    "shape": "band",
+    "board": "#d8127c",
+    "ink": "#ffffff",
+    "light": "lit",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=808045177928827",
+  "sure": 0.85,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410962,
+   16.91038
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "wall": "panels",
+  "color": "#b9b3a7",
+  "trim": "#6e4a3b",
+  "windows": "punched",
+  "top": "flat",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cbbf95"
+  },
+  "signs": [
+   {
+    "text": "GOSPODARSTWO DOMOWE",
+    "shape": "band",
+    "board": "#39404a",
+    "ink": "#f3f1ec",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=870540318160291",
+  "sure": 0.75
+ },
+ {
+  "at": [
+   52.410862,
+   16.910648
+  ],
+  "address": "Dąbrowskiego 12",
+  "wall": "concrete",
+  "color": "#a99289",
+  "trim": "#c4bfb6",
+  "windows": "piers",
+  "top": "parapet",
+  "source": "https://www.mapillary.com/app/?pKey=870540318160291",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.410919,
+   16.91086
+  ],
+  "address": "Dąbrowskiego 12",
+  "wall": "concrete",
+  "color": "#a99289",
+  "trim": "#c4bfb6",
+  "floors": 5,
+  "windows": "piers",
+  "top": "parapet",
+  "source": "https://www.mapillary.com/app/?pKey=1152519079320758",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.411353,
+   16.911107
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#c3a6a0",
+  "trim": "#d5c0b9",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#dcd8d2"
+  },
+  "signs": [
+   {
+    "text": "PĄCZEK W MAŚLE",
+    "shape": "band",
+    "board": "#4a2f22",
+    "ink": "#f4efe6",
+    "light": "none",
+    "street": "Jana Henryka Dąbrowskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1152519079320758",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411214,
+   16.911711
+  ],
+  "address": "Jana Henryka Dąbrowskiego",
+  "color": "#cfc5a6",
+  "trim": "#ddd5bc",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c1b490"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1020809119639144",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411063,
+   16.912052
+  ],
+  "address": "Dąbrowskiego 7",
+  "color": "#d6c07e",
+  "trim": "#e2d4a5",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1020809119639144",
+  "sure": 0.8,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41076,
+   16.911522
+  ],
+  "address": "Mickiewicza 22",
+  "color": "#b89f7c",
+  "trim": "#a68c69",
+  "floors": 4,
+  "windows": "punched",
+  "top": "mansard",
+  "ground": {
+   "wall": "stucco",
+   "color": "#ae9470"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1020809119639144",
+  "sure": 0.95,
+  "wall": "stucco"
  }
 ]
