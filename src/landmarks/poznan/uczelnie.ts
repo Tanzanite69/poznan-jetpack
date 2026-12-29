@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
 import { Facade, flood, lights, shine } from '../kit';
-import { beam, block, column, cornice, Kit, lathe, ngon, outset, plate, post, prism, type P2 } from './kit';
-import { between, cw, edges, grid, len, panes, slab, solid, spread, word } from './bits';
-import { on, type G } from './stare';
+import { balustrade, beam, block, column, cornice, Kit, lathe, ngon, opening, outset, plate, post, prism, rect, type P2 } from './kit';
+import { between, cw, edges, grid, house, len, panes, slab, solid, spread, word } from './bits';
+import { along, curls, on, skin, type G } from './stare';
 
-// Universities of Poznań. Outlines after OpenStreetMap corner by corner, looks after photos (see the commit), backs ESTIMATED.
+// Universities of Poznań and well-known houses near them. Outlines after OpenStreetMap corner by corner, looks after photos (see the commit), backs ESTIMATED.
 const night = (c: number, p: number, r: number) => (o: THREE.Object3D, _t: number, n: number) => { flood(o, n, c, p, r); shine(o, n); };
 
 // ---- Politechnika by the Warta: lecture centre in the north, library in the south, between them a round hall of glass that opens to the green.
@@ -149,6 +149,100 @@ function maius() {
   return k.done(f.mesh());
 }
 
+// ---- Biblioteka Uniwersytecka: grey sandstone of 1902, banded below, a row of great round-headed windows above. Behind it the plain store of books.
+function biblioteka() {
+  const k = new Kit(), f = new Facade(), STONE = 0xa9a08c, TRIM = 0xbcb39e, H = 17, N: P2 = [-22, -26.4], S: P2 = [-21.6, 29], M = between(N, S, .905);
+  const old: P2[] = [[-22, -26.4], M, [-4.3, 24], [-4.4, -26.6]], o = on(M, N), n = 12, b = o.L / n, xs = spread(n, o.L);
+  skin(k, o, 'ashlar', 0, 4.6, xs.map(x => ({ x, y: 1.2, w: 2, h: 2.6, round: true, trim: 0, bars: 1 })), STONE); skin(k, o, 'ashlar', 4.6, 9.4, xs.map(x => ({ x, y: 5.2, w: 2.2, h: 3.6, trim: .2, bars: 1, sill: true })), STONE, { trim: TRIM }); skin(k, o, 'stone', 9.4, H - 1.6, xs.map(x => ({ x, y: 10.4, w: 2.7, h: 4.4, round: true, trim: .24, bars: 2 })), STONE, { trim: TRIM });
+  // Bands of the banded stone, pilasters, the heavy cornice, a parapet with small posts, obelisks at the corners.
+  k.add('stone', ...o.at(...[.8, 4.4, 9.1].map(y => slab(o.L + .4, .4, .35, 0, y, TRIM)), ...Array.from({ length: n + 1 }, (_, i) => [slab(.7, 5.6, .26, -o.L / 2 + i * b, 9.5, TRIM), slab(.95, .5, .36, -o.L / 2 + i * b, 14.7, TRIM)]).flat(), slab(o.L + .6, .7, .5, 0, H - 1.7, TRIM), slab(o.L + 1.2, .5, 1, 0, H - 1, TRIM)), ...balustrade([M[0] + .2, M[1]], [N[0] + .2, N[1]], H - .5, TRIM, .9, 1.2), ...[M, N].flatMap(([x, z]) => [block(1.5, 1.6, 1.5, x + .8, H - .5, z + (z > 0 ? -.8 : .8), TRIM), post(.5, .12, 3, x + .8, H + 1.1, z + (z > 0 ? -.8 : .8), TRIM, 4)]));
+  const p = cw(old); f.ring(p, 0, H - .5, { style: 'plaster', colour: STONE, bay: 4, floor: 5.4, skip: [edges(p).findIndex(([a, c]) => a[0] < -21 && c[0] < -21)] }); k.add('slate', prism(outset(p, -.4), H - .6, H + 3.4, 0x5b5a57, [[-13.8, -19], [-13.6, 17], [-12.8, 17], [-13, -19]]));
+  // The gate at the southern end, the taller house behind.
+  { const g: P2[] = [M, S, [-4.3, 28.8], [-4.3, 24]]; k.add('ashlar', prism(cw(g), 0, 7.4, STONE)).add('stone', ...cornice(cw(g), [[7.1, .25, .5]], TRIM)); const q = on(S, M); k.add('wood', ...q.at(plate(opening(0, .1, 2.4, 4.2, true, new THREE.Shape()) as THREE.Shape, .3, -.2, 0x5a3324))).add('stone', ...q.at(slab(2.6, .9, .2, 0, 5.4, TRIM))); }
+  house(k, f, [[-4.2, 6.4], [.3, 6.4], [.3, 5.7], [23.1, 6.1], [23.1, -11.9], [-4.1, -12.7]], 0, 25, { style: 'bands', colour: 0xcfc9ba, bay: 3.2, floor: 3.55 }); k.add('concrete', block(8, 3, 6, 10, 25, -3, 0xb4afa3));
+  return k.done(f.mesh());
+}
+
+// ---- Urząd Wojewódzki: eight floors of glass and blinds in a frame of white stone on tall piers, a longer lower wing behind it.
+function urzad() {
+  const k = new Kit(), f = new Facade(), WHITE = 0xd2cfc4, BLIND = 0x9fb0b7, SASH = 0x6e8790, H = 32, A: P2[] = [[-22.2, -6.2], [5, -6.4], [5.4, 34], [-11.9, 35.1], [-15.9, 33.7], [-21.5, 34.7]], p = cw(A), foot = 5.2, n = 8, fh = (H - foot - 1.4) / n;
+  f.ring(outset(p, -2.6), 0, foot, { style: 'glass', colour: 0x5b6a6e, bay: 3, floor: foot }); f.ring(outset(p, -.25), foot, H - 1.2, { style: 'glass', colour: SASH, bay: 1.5, floor: fh, above: true });
+  for (const [a, b, bays] of [[[-21.5, 34.7], [-22.2, -6.2], 5], [[5.4, 34], [-21.5, 34.7], 3], [[-22.2, -6.2], [5, -6.4], 3]] as [P2, P2, number][]) { const o = on(a, b), L = o.L;
+    k.add('stone', ...o.at(...Array.from({ length: bays + 1 }, (_, i) => slab(i % bays ? .7 : 1.5, H - foot + .6, .55, -L / 2 + (i % bays ? 0 : i ? -.75 : .75) + i * L / bays, foot - .6, WHITE)), slab(L, 1.6, .6, 0, H - 1.6, WHITE), slab(L, 1, .6, 0, foot - .6, WHITE), ...Array.from({ length: bays + 1 }, (_, i) => block(.9, foot, 1.8, -L / 2 + .6 + i * (L - 1.2) / bays, 0, 1, WHITE))));
+    k.add('paint', ...o.at(...Array.from({ length: n }, (_, i) => [slab(L - 2, .85, .22, 0, foot + .5 + i * fh, 0x8398a0), slab(L - 2, .12, .5, 0, foot + 2.5 + i * fh, BLIND), slab(L - 2, .12, .5, 0, foot + 2.95 + i * fh, BLIND)]).flat())); }
+  k.add('concrete', prism(outset(p, -.4), H - .4, H - .2, 0x77756e)).add('stone', block(12, 3.2, 14, -7, H - .4, 12, 0xb9b5aa)).add('steel', post(.08, .05, 6, -16, H, 28, 0xc9cccc, 5), post(.08, .05, 5, 0, H, 26, 0xc9cccc, 5), ...[0, 2.4, 4.8].map(d => post(.07, .05, 9, -27, 0, -9 - d, 0xe2e4e4, 6)));
+  for (const r of [[[4.5, -44.1], [17.4, -44.3], [18.6, 34.3], [5.4, 34.4], [5, -6.4]]] as P2[][]) { house(k, f, r, 0, 20.4, { style: 'bands', colour: 0xb9b5aa, bay: 2.4, floor: 3.4 }, { rim: WHITE }); }
+  return k.done(f.mesh());
+}
+
+// ---- Teatr Nowy: an ochre front of four floors in the row of Dąbrowskiego, wide windows in threes, arches at the pavement. ESTIMATED: the stage house behind.
+function nowy() {
+  const k = new Kit(), f = new Facade(), OCHRE = 0xb9a070, TRIM = 0xa38c62, H = 18, F: P2[] = [[14.5, 38.8], [-12.5, 38.8], [-12.4, 25], [14.5, 24.8]], o = on([14.5, 38.8], [-12.5, 38.8]), xs = spread(5, o.L);
+  skin(k, o, 'stone', 0, 5, xs.map((x, i) => ({ x, y: i % 2 ? .1 : .5, w: 3, h: 4.1, round: true, trim: .2, bars: 3 })), OCHRE, { trim: TRIM }); skin(k, o, 'stone', 5, H, xs.flatMap(x => [6.2, 10.2, 14].map(y => ({ x, y, w: 3.4, h: y > 13 ? 2 : 2.6, trim: .18, bars: 2, sill: true }))), OCHRE, { trim: TRIM });
+  k.add('stone', ...o.at(...[4.9, 9.3, 13.3].map(y => slab(o.L, .3, .3, 0, y, TRIM)), slab(o.L + .8, .6, .9, 0, H - .3, TRIM), ...Array.from({ length: 6 }, (_, i) => slab(.7, 12.6, .28, -o.L / 2 + i * o.L / 5, 5.1, TRIM)), ...along(curls(11, H + .2, 4.4), TRIM, .3, .4)), ...o.at(((c) => { const s = new THREE.Shape(); c.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return plate(s, .6, 0, OCHRE); })(curls(11, H, 4.4))));
+  f.ring(cw(F), 0, H, { style: 'plaster', colour: 0xb7a27c, bay: 3.4, floor: 4.5, skip: [edges(cw(F)).findIndex(([a, b]) => a[1] > 38 && b[1] > 38)] }); k.add('tiles', prism(cw([[14.5, 38.4], [-12.5, 38.4], [-12.4, 25], [14.5, 24.8]]), H, H + 5, 0x7d4a3a, [[11, 32], [-9, 32], [-9, 31.6], [11, 31.6]]));
+  house(k, f, [[-12.3, 18], [-8.1, 18], [-8.2, 25], [14.5, 25], [14.4, -6.3], [-12.2, -6.3]], 0, 14, { style: 'plaster', colour: 0xbdb098, bay: 4, floor: 4.6 }); house(k, f, [[-11.9, -35.2], [2.5, -35], [2.5, -44.9], [10.2, -44.9], [10.2, -13], [3.4, -13], [3.4, -6.3], [-12.2, -6.3]], 0, 11, { style: 'plaster', colour: 0xb3a78f, bay: 4.4, floor: 3.7 });
+  k.add('stone', block(18, 21, 13, -1, 0, 2, 0xb7ab93)).add('concrete', block(18.6, .5, 13.6, -1, 21, 2, 0x77756e)).add('paint', ...o.at(block(12, .25, 2.4, 0, 4.7, -1.1, 0x2c2f31), ...word('TEATR NOWY', 0, 5, .95, 0xf0e6cc, { thick: .15 }).map(g => g.translate(0, 0, -.45))));
+  return k.done(f.mesh(), lights(o.at(slab(11, .1, 1.8, 0, 4.58, 0xffe7c0)), 0xffe0b0));
+}
+
+// ---- Bazylika św. Józefa on the hill: cream plaster, a broad front with pilasters and shell niches, stairs. ESTIMATED: the gable and the roof.
+function jozef() {
+  const k = new Kit(), f = new Facade(), CREAM = 0xd9c79c, TRIM = 0xe9dfc4, TILE = 0x96513d, E: P2 = [24.6, 10.1], W: P2 = [24.5, -13.4], o = on(W, E), A = 11.5;
+  const AISLE: P2[] = [[-24.1, -12.7], [23.8, -11.2], [23.8, 7.7], [2.6, 9.5], [2.6, 13.6], [-23.9, 13.6]], p = cw(AISLE);
+  f.ring(p, 0, A, { style: 'hall', colour: CREAM, bay: 6, floor: A }); k.add('stone', ...cornice(p, [[0, .25, 1], [A - .5, .4, .6]], TRIM), prism(rect(47, 13.6, .2, -1.6), A - .5, 17.5, CREAM), ...cornice(cw(rect(47, 13.6, .2, -1.6)), [[17, .45, .6]], TRIM));
+  k.add('glass', ...[-1, 1].flatMap(s => [-18, -10, -2, 6, 14].map(x => block(2, 2.8, 13.75, x, 13.4, -1.6, 0x3a474d)).slice(0, s > 0 ? 5 : 0)));
+  k.add('tiles', prism(outset(p, .3), A, A + 2.6, TILE, [[-23.9, -8.6], [23.6, -8.6], [23.6, 5.4], [2.6, 5.4], [2.6, 5.5], [-23.9, 5.5]]), prism(rect(48, 14.6, .2, -1.6), 17.5, 25, TILE, rect(46, .2, .2, -1.6)));
+  // The front to the east: two storeys, the upper one narrower between scrolls, a pointed gable.
+  skin(k, o, 'stone', 0, A + .6, [{ x: 0, y: .9, w: 2.6, h: 4.6, round: true, trim: .4, bars: 1 }], CREAM, { deep: .9, trim: TRIM });
+  k.add('stone', ...o.at(...[-10.6, -7.2, -3.4, 3.4, 7.2, 10.6].map(x => slab(1, A - 1.6, .4, x, 1.2, TRIM)), slab(o.L + .4, 1.2, .5, 0, 0, TRIM), slab(o.L + .8, .9, .9, 0, A - .4, TRIM), ...[-8.9, -5.3, 5.3, 8.9].flatMap(x => [2.6, 7].map(y => plate(opening(x, y, 1.3, 2.9, true, new THREE.Shape()) as THREE.Shape, .12, -.12, 0xbca97c, 6)))));
+  { const s = new THREE.Shape(), T = A + .5; s.moveTo(-11.2, T); s.quadraticCurveTo(-7.8, T + .6, -7.2, T + 5.6); s.lineTo(-7.2, T + 6.6); s.lineTo(0, T + 13); s.lineTo(7.2, T + 6.6); s.lineTo(7.2, T + 5.6); s.quadraticCurveTo(7.8, T + .6, 11.2, T); s.lineTo(-11.2, T); k.add('stone', ...o.at(plate(s, .9, 0, CREAM, 8), ...[-6, -2.6, 2.6, 6].map(x => slab(.9, 5.4, .35, x, T + .4, TRIM)), slab(15.2, .6, .7, 0, T + 6, TRIM), ...along([[-7.4, T + 6.8], [0, T + 13.2], [7.4, T + 6.8]], TRIM, .45, .6))).add('glass', ...o.at(plate(opening(0, T + 1.2, 2.4, 4, true, new THREE.Shape()) as THREE.Shape, .1, -.1, 0x3a474d, 8), slab(1.4, 1.4, .1, 0, T + 7.8, 0x3a474d))).add('gold', ...o.at(block(.14, 2, .14, 0, T + 13, .4, 0xc9a24a), block(1, .14, .14, 0, T + 14.2, .4, 0xc9a24a))); }
+  k.add('stone', ...o.at(...Array.from({ length: 7 }, (_, i) => block(12 + i * .8, (7 - i) * .16, .42, 0, 0, -.6 - i * .42, 0xcfc4a6))));
+  return k.done(f.mesh());
+}
+
+// ---- Nowa Synagoga: since the war without its domes, for long a swimming bath. A heavy cube of grey plaster, corner blocks, blind round arches. ESTIMATED but for the base and the plan.
+function synagoga() {
+  const k = new Kit(), GREY = 0x8d877a, DARK = 0x787266, TRIM = 0x9c9587, H = 17.5;
+  const OUT: P2[] = [[-25.1, -13.7], [-25.1, -7.5], [-21.8, -7.5], [-21.9, 7.3], [-25.2, 7.2], [-25.3, 13.5], [-8.1, 13.7], [-8.8, 16.9], [8.7, 17.1], [8.2, 13.5], [25.1, 13.6], [25.1, 7.3], [24.4, 7.3], [25.3, -13.2], [8.3, -13.3], [8.8, -16.9], [-8.5, -17], [-8, -13.6]], p = cw(OUT);
+  k.add('stone', prism(p, 0, H, GREY)).add('ashlar', prism(outset(p, .3), 0, 3.4, DARK)).add('stone', ...cornice(p, [[3.3, .4, .4], [H - 1, .3, .4], [H - .4, .6, .7]], TRIM)).add('slate', prism(outset(p, -.6), H + .2, H + 1.6, 0x55534f, outset(p, -3)), prism(rect(30, 20), H + 1, H + 6.4, 0x55534f, rect(17, 8)));
+  for (const [a, b] of edges(p)) { const L = len(a, b); if (L < 5) continue; const o = on(a, b), mid = L > 15 && L < 18.5 && Math.abs(between(a, b, .5)[0]) < 3; k.add('stone', ...o.at(...[-1, 1].map(s => slab(1.4, H - 4.6, .3, s * (L / 2 - .7), 3.6, TRIM))));
+    if (mid) k.add('glass', ...o.at(plate(opening(0, 5.4, 8.6, 9.6, true, new THREE.Shape()) as THREE.Shape, .1, -.1, 0x3b4246, 14))).add('stone', ...o.at(((s) => { s.holes.push(opening(0, 5.4, 8.6, 9.6)); return plate(s, .4, -.42, TRIM, 14); })(opening(0, 5.4, 9.8, 10.2, true, new THREE.Shape()) as THREE.Shape), ...[-2.1, 0, 2.1].map(x => slab(.4, 8.6, .35, x, 5.4, GREY)), slab(8.6, .5, .3, 0, 10.4, GREY)));
+    else k.add('glass', ...o.at(...spread(Math.max(1, Math.round(L / 4.2)), L).flatMap(x => [plate(opening(x, 4.6, 1.5, 4, true, new THREE.Shape()) as THREE.Shape, .08, -.08, 0x3b4246, 5), slab(1.5, 2.2, .08, x, 10.4, 0x3b4246), slab(1.1, 1.2, .1, x, 1.2, 0x2b3034)]))).add('stone', ...o.at(...spread(Math.max(1, Math.round(L / 4.2)), L).flatMap(x => [slab(2, .22, .25, x, 4.4, TRIM), slab(2, .22, .25, x, 10.2, TRIM), slab(2, .3, .25, x, 12.8, TRIM)]))); }
+  return k.done();
+}
+
+// ---- Kupiec Poznański: cream walls on a base of grey stone, pairs of white pipes, green glass, and on top a bow of slanting glass under a wide thin roof.
+function kupiec() {
+  const k = new Kit(), CREAM = 0xe4dcc6, GREY = 0x85827b, SASH = 0x57837c, WHITE = 0xe9e9e4, bulbs: G[] = [], H = 17.4;
+  const OUT: P2[] = [[29.4, -37.2], [29.4, -35.6], [34.5, -35.6], [34.5, -37.2], [39.7, -37.3], [41, 26.2], [24.4, 26.5], [21.7, 25.1], [13.7, 25.8], [13, 1.8], [6.3, 1.4], [-5.3, 4], [-5.5, 26.5], [-16.7, 27.4], [-42.9, 27.7], [-46.2, 26.9], [-49.8, 24.3], [-52.9, 19.4], [-57.3, 6.3], [-55.3, 5.5], [-57.5, -.6], [-59.5, .1], [-60.3, -2.6], [-45.9, -7.1], [-50.1, -19.1], [-3.3, -35.2], [.2, -35.3], [5.5, -31.7], [11.3, -34.2], [13.7, -34.3], [20.2, -32.2]], p = cw(OUT);
+  k.add('stone', prism(p, 5.2, H, CREAM), prism(p, 0, 5.2, GREY), ...cornice(p, [[5, .1, .3], [H - .5, .2, .6]], 0xcfc8b4)).add('concrete', prism(outset(p, -.3), H, H + .1, 0x77756e));
+  for (const [a, b] of edges(p)) { const L = len(a, b), m = between(a, b, .5); if (L < 4 || m[0] > -5 && m[0] < 14 && m[1] > -5 && m[1] < 25) continue; const o = on(a, b), n = Math.max(1, Math.round(L / 5.6)), xs = spread(n, L);
+    panes(k, a, b, xs.flatMap((x): [number, number, number, number][] => [[x, .5, 3.6, 3.8], [x, 6.6, 2.4, 2.6], [x - .9, 11, 1.2, 1.2], [x + .9, 11, 1.2, 1.2], [x, 14, 2.6, 1.6]]), { glass: SASH, frame: 0x3f5652, every: 1.3, floor: 1.5 });
+    k.add('paint', ...o.at(...Array.from({ length: n + 1 }, (_, i) => i % 2 ? [] : [-.35, .35].map(d => post(.2, .2, H - 3.4, THREE.MathUtils.clamp(-L / 2 + i * L / n, -L / 2 + .8, L / 2 - .8) + d, 3, -.35, WHITE, 8))).flat())); }
+  // The bow at the square and along both streets: glass leans back, a ring of brackets, the roof reaches far out.
+  { const bow: P2[] = [[-50.1, -19.1], [-46.4, -8], [-59, -2], [-55.8, 6], [-51.8, 19.4], [-49, 23.6], [-45.8, 26.2], [-42.9, 27], [-16.7, 26.8], [-5.8, 26], [-5.6, 3.6], [6.3, .8], [13.4, 1.4], [14, 25], [40.4, 25.6], [39.2, -36.6], [20.2, -31.6], [13.7, -33.6], [5.5, -31], [0, -34.6], [-3.3, -34.4]], q = cw(bow), t = outset(q, -2.4); k.add('glass', prism(q, H + .1, H + 4.8, 0x7aa9a6, t)).add('paint', prism(outset(t, 1.5), H + 4.8, H + 5.15, 0xd9dbd7), ...edges(q).flatMap(([a, b], i) => { const [c, d] = [t[i], t[(i + 1) % t.length]], n = Math.max(1, Math.round(len(a, b) / 1.9)); return [...Array.from({ length: n }, (_, j) => { const u = between(a, b, j / n), v = between(c, d, j / n); return beam([u[0], H + .1, u[1]], [v[0], H + 4.8, v[1]], .07, 0xdfe3e1, 4); }), beam([a[0], H + 2.4, a[1]].map((w, z) => z === 1 ? w : (w + (z ? c[1] : c[0])) / 2) as [number, number, number], [(b[0] + d[0]) / 2, H + 2.4, (b[1] + d[1]) / 2], .07, 0xdfe3e1, 4)]; })).add('concrete', prism(outset(t, 1.2), H + 5.1, H + 5.2, 0x8d8c86), block(20, 2.6, 10, -20, H + 5.1, 4, 0xa9aba7), block(12, 2.2, 14, 27, H + 5.1, -10, 0xa9aba7)); }
+  // The great door at the square.
+  { const o = on([-57.3, 6.3], [-60.3, -2.6]); panes(k, [-57, 7.4], [-61, -3.4], [[0, .1, 7, 7.4]], { glass: SASH, frame: 0x3f5652, every: 1.4, floor: 1.6, out: .5 }); k.add('paint', ...o.at(block(8.4, .3, 2.6, 0, 7.6, -1, WHITE))); bulbs.push(...o.at(slab(6.4, .14, 1.4, 0, 7.4, 0xfff0d0))); }
+  return k.done(lights(bulbs, 0xffeccb));
+}
+
+// ---- Concordia Design: a printing house of yellow brick with round-topped stepped gables, wide dark windows, roofs of grey metal.
+function concordia() {
+  const k = new Kit(), BRICK = 0xb39a66, EDGE = 0x98814f, METAL = 0x7f868a, H = 11.8;
+  const OUT: P2[] = [[9.9, -29.3], [9.9, -30.9], [4.1, -31], [3.8, -29.3], [-2.1, -29.3], [-2.2, -21.1], [-.2, -20.8], [-.6, .3], [-16.2, .5], [-16.7, 26], [-7.8, 26.3], [-7.6, 27.9], [6, 28.1], [6.2, 26.5], [15.1, 26.4], [15.5, .9], [13.5, .6], [13.9, -20.5], [15.9, -20.8], [16.1, -28.9]], p = cw(OUT);
+  for (const [a, b] of edges(p)) { const L = len(a, b), o = on(a, b), n = Math.max(1, Math.round(L / 4.4)); if (L < 4.5) { k.add('brick', ...o.at(block(L, H, .45, 0, 0, .22, BRICK))); continue; } skin(k, o, 'brick', 0, H, spread(n, L).flatMap(x => [[.6, 3], [4.6, 2.8], [8.3, 2.5]].map(([y, h]) => ({ x, y, w: Math.min(3, L / n - 1.2), h, trim: 0, bars: 3 }))), BRICK, { deep: .5, glass: 0x33444c }); k.add('brick', ...o.at(...[4, 7.7, H - .5].map(y => slab(L, .3, .14, 0, y, EDGE)), ...Array.from({ length: n + 1 }, (_, i) => slab(.6, H, .16, -L / 2 + .3 + i * (L - .6) / n, 0, EDGE)))); }
+  k.add('concrete', prism(outset(p, -.3), H - .4, H - .2, 0x77756e));
+  // Gables to the east and the west with their saddle roofs.
+  const top = (w: number): THREE.Shape => { const s = new THREE.Shape(), t = w / 2; s.moveTo(-t, 0); s.lineTo(t, 0); s.lineTo(t, 1.2); s.lineTo(t * .8, 1.2); s.lineTo(t * .8, 2.8); s.lineTo(t * .52, 2.8); s.lineTo(t * .52, 4.2); s.quadraticCurveTo(t * .4, 6.4, 0, 6.5); s.quadraticCurveTo(-t * .4, 6.4, -t * .52, 4.2); s.lineTo(-t * .52, 2.8); s.lineTo(-t * .8, 2.8); s.lineTo(-t * .8, 1.2); s.lineTo(-t, 1.2); s.lineTo(-t, 0); return s; };
+  for (const [z, w, x0, x1] of [[-24.8, 8, -1.8, 15.6], [7.2, 12.4, -16, 15.2], [19.8, 12.4, -16.2, 15]]) {
+    for (const o of [on([x1, z - 6], [x1, z + 6]), on([x0, z + 6], [x0, z - 6])]) k.add('brick', ...o.at(plate(top(w), .5, 0, BRICK, 6).translate(0, H - .2, 0), slab(w * .5, .25, .15, 0, H + 3.8, EDGE), slab(w * .8, .25, .15, 0, H + 1, EDGE))).add('glass', ...o.at(...[-1.3, 0, 1.3].map(d => slab(.9, 1.7, .06, d, H + 1.5, 0x33444c)), ...[-.6, .6].map(d => slab(.7, .9, .06, d, H + 4.3, 0x33444c))));
+    k.add('paint', prism([[x0 + .5, z - w * .46], [x1 - .5, z - w * .46], [x1 - .5, z + w * .46], [x0 + .5, z + w * .46]], H - .2, H + 5, METAL, [[x0 + .5, z - .1], [x1 - .5, z - .1], [x1 - .5, z + .1], [x0 + .5, z + .1]])); }
+  k.add('paint', prism([[-.2, -20.6], [13.6, -20.6], [13.4, .6], [-.4, .6]], H - .2, H + 3.6, METAL, [[4, -20.6], [9.6, -20.6], [9.4, .6], [3.8, .6]])).add('glass', ...[-16, -10, -4].map(z => block(5, .3, 3.4, 6.8, H + 3.6, z, 0x6d8590)));
+  k.add('paint', ...on([15.5, .9], [15.1, 26.4]).at(block(5, .25, 1.8, 6, 3.9, -.8, 0x2c2f31)));
+  return k.done();
+}
+
 export default [
   { name: 'Politechnika Poznańska', lat: 52.404176, lon: 16.949673, look: 0, build: politechnika, move: night(0xffe9c9, .3, 12) },
   { name: 'Collegium Novum', lat: 52.403652, lon: 16.921302, look: -31, build: novum },
@@ -156,4 +250,11 @@ export default [
   { name: 'Uniwersytet Ekonomiczny', lat: 52.406198, lon: 16.918384, look: -30, build: ekonomiczny },
   { name: 'Collegium Iuridicum', lat: 52.4079, lon: 16.914838, look: 10, build: iuridicum },
   { name: 'Collegium Maius', lat: 52.409831, lon: 16.919156, look: 20, high: true, build: maius, move: night(0xffdca0, .3, 18) },
+  { name: 'Biblioteka Uniwersytecka', lat: 52.406946, lon: 16.925669, look: 5, build: biblioteka },
+  { name: 'Wielkopolski Urząd Wojewódzki', lat: 52.410479, lon: 16.919563, look: 23, build: urzad },
+  { name: 'Teatr Nowy', lat: 52.411262, lon: 16.912574, look: 20, build: nowy, move: night(0xffdca0, .3, 12) },
+  { name: 'Bazylika św. Józefa', lat: 52.413588, lon: 16.930384, look: -8, build: jozef, move: night(0xffdca0, .4, 14) },
+  { name: 'Nowa Synagoga', lat: 52.410961, lon: 16.935033, look: 0, build: synagoga },
+  { name: 'Kupiec Poznański', lat: 52.4052, lon: 16.932196, look: 38, build: kupiec, move: night(0xffeccb, .2, 10) },
+  { name: 'Concordia Design', lat: 52.407259, lon: 16.910958, look: 13, build: concordia },
 ] satisfies Landmark[];
