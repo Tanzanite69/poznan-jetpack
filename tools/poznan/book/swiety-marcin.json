@@ -2454,5 +2454,247 @@
   },
   "source": "https://www.mapillary.com/app/?pKey=1262302402645703",
   "sure": 0.76
+ },
+ {
+  "at": [
+   52.4069,
+   16.93302
+  ],
+  "address": "Wrocławska 6",
+  "wall": "stucco",
+  "color": "#c99c7c",
+  "trim": "#d9b598",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c69879"
+  },
+  "signs": [
+   {
+    "text": "SKLEP PAPIERNICZY WASZAK",
+    "shape": "band",
+    "board": "#3a3f3c",
+    "ink": "#f0eee8",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40671,
+   16.93292
+  ],
+  "address": "Wrocławska 8",
+  "wall": "stucco",
+  "color": "#c9ccc4",
+  "trim": "#4d6150",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#4a4038"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.40712,
+   16.93307
+  ],
+  "address": "Wrocławska 4",
+  "wall": "stucco",
+  "color": "#a3a898",
+  "trim": "#b6baab",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#9ea393"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=198295655280558",
+  "sure": 0.74
+ },
+ {
+  "at": [
+   52.407265,
+   16.93338
+  ],
+  "address": "Wrocławska 3",
+  "wall": "stucco",
+  "color": "#d3c5a0",
+  "trim": "#dfd4b5",
+  "floors": 3,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1180682585707202",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.40711,
+   16.93337
+  ],
+  "address": "Wrocławska 5",
+  "wall": "stucco",
+  "color": "#cfc9b8",
+  "trim": "#dedacb",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c6c0b0"
+  },
+  "signs": [
+   {
+    "text": "NALEŚNIKARNIA GRAMOFON",
+    "shape": "band",
+    "board": "#25231f",
+    "ink": "#efeae0",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=194111492546454",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40702,
+   16.93335
+  ],
+  "address": "Wrocławska 7",
+  "wall": "stucco",
+  "color": "#8d8c87",
+  "trim": "#a5a39d",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#393c40"
+  },
+  "signs": [
+   {
+    "text": "#HASHTAG",
+    "shape": "band",
+    "board": "#2c3034",
+    "ink": "#d9dadb",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1180682585707202",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40692,
+   16.93332
+  ],
+  "address": "Wrocławska 9",
+  "wall": "stucco",
+  "color": "#b7ab97",
+  "trim": "#c9bfad",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40685,
+   16.9333
+  ],
+  "address": "Wrocławska 11",
+  "wall": "stucco",
+  "color": "#cdc4ae",
+  "trim": "#dcd5c2",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40679,
+   16.93329
+  ],
+  "address": "Wrocławska 13",
+  "wall": "stucco",
+  "color": "#b9b58e",
+  "trim": "#cbc8a6",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "RESTAURACJA",
+    "shape": "band",
+    "board": "#8e2a26",
+    "ink": "#f2ede2",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.76
+ },
+ {
+  "at": [
+   52.406335,
+   16.93318
+  ],
+  "address": "Wrocławska 21",
+  "wall": "stucco",
+  "color": "#a5a5a2",
+  "trim": "#b9b9b6",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#a09f9b"
+  },
+  "signs": [
+   {
+    "text": "WAWEL",
+    "shape": "band",
+    "board": "#2a2321",
+    "ink": "#f6f1ea",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3751844948260996",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40622,
+   16.93314
+  ],
+  "address": "Wrocławska 23",
+  "wall": "stucco",
+  "color": "#8b8881",
+  "trim": "#9f9c95",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#5c5c5a"
+  },
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#2f7d32",
+    "ink": "#e9f6e4",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3751844948260996",
+  "sure": 0.82
  }
 ]
