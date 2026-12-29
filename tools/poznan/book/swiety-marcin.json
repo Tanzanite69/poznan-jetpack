@@ -647,21 +647,34 @@
   ],
   "address": "Półwiejska 10",
   "wall": "brick",
-  "color": "#9a7b4f",
-  "trim": "#8b3f2c",
+  "color": "#80563f",
+  "trim": "#94604c",
   "windows": "arched",
   "signs": [
    {
-    "text": "SPOKO SERWIS",
-    "shape": "hanging",
-    "board": "#17191c",
-    "ink": "#ffffff",
+    "text": "A.R. MODA",
+    "shape": "band",
+    "board": "#2a2624",
+    "ink": "#f3efe9",
     "light": "none",
-    "street": "Ogrodowa"
+    "street": "Półwiejska"
+   },
+   {
+    "text": "PIEROŻAK",
+    "shape": "band",
+    "board": "#e6dccb",
+    "ink": "#4a433c",
+    "light": "none",
+    "street": "Półwiejska"
    }
   ],
-  "source": "https://commons.wikimedia.org/wiki/File:Ulica_Ogrodowa_w_Poznaniu.jpg",
-  "sure": 0.9
+  "source": "https://www.mapillary.com/app/?pKey=210907987627784",
+  "sure": 0.94,
+  "floors": 5,
+  "ground": {
+   "wall": "stucco",
+   "color": "#c08c76"
+  }
  },
  {
   "at": [
@@ -756,10 +769,34 @@
   ],
   "address": "Półwiejska 18",
   "wall": "stucco",
-  "color": "#d3cbb4",
-  "windows": "bay",
-  "source": "https://commons.wikimedia.org/wiki/File:Poznań_-_Kamienica,_ul._Półwiejska_22_-_MF-IMG_1504.jpg",
-  "sure": 0.66
+  "color": "#c9bba6",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=282234933442378",
+  "sure": 0.9,
+  "trim": "#dccfba",
+  "floors": 4,
+  "ground": {
+   "wall": "stucco",
+   "color": "#b5a38a"
+  },
+  "signs": [
+   {
+    "text": "STEFCZYK",
+    "shape": "band",
+    "board": "#4a5a2f",
+    "ink": "#f4d94a",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "DA GRASSO",
+    "shape": "band",
+    "board": "#a3202b",
+    "ink": "#f3efe4",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ]
  },
  {
   "at": [
@@ -1010,5 +1047,1654 @@
   "color": "#c3bdb3",
   "source": "https://commons.wikimedia.org/wiki/File:Półwiejska_7,_Poznań.jpg",
   "sure": 0.62
+ },
+ {
+  "at": [
+   52.406235,
+   16.92683
+  ],
+  "address": "Święty Marcin 28",
+  "wall": "stucco",
+  "color": "#b9b4a2",
+  "trim": "#cbc6b5",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c4bfae"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.406172,
+   16.92705
+  ],
+  "address": "Święty Marcin 26",
+  "wall": "stucco",
+  "color": "#c8c3b4",
+  "trim": "#d8d4c8",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.406258,
+   16.926637
+  ],
+  "address": "Święty Marcin 30",
+  "wall": "stucco",
+  "color": "#b8b4a7",
+  "trim": "#c9c5b9",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0bcb0"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.406285,
+   16.92642
+  ],
+  "address": "Święty Marcin 32",
+  "wall": "stucco",
+  "color": "#cfcdc2",
+  "trim": "#dddbd1",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "KANTOR",
+    "shape": "band",
+    "board": "#b3222b",
+    "ink": "#f4f2ee",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.406,
+   16.926642
+  ],
+  "address": "Święty Marcin 23",
+  "wall": "stucco",
+  "color": "#8f7564",
+  "trim": "#cdbb94",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b9b2a2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40599,
+   16.926789
+  ],
+  "address": "Święty Marcin 21",
+  "wall": "stucco",
+  "color": "#8e8b84",
+  "trim": "#a5a29a",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#98958c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.405985,
+   16.926955
+  ],
+  "address": "Święty Marcin 19",
+  "wall": "stucco",
+  "color": "#aaa9a4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1247220493720354",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.406108,
+   16.927866
+  ],
+  "address": "Święty Marcin 24",
+  "name": "Galeria MM",
+  "wall": "panels",
+  "color": "#a39d90",
+  "trim": "#8d877b",
+  "windows": "none",
+  "ground": {
+   "wall": "glass",
+   "color": "#5c6064"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406024,
+   16.928745
+  ],
+  "address": "Święty Marcin 18",
+  "wall": "stucco",
+  "color": "#d9d6cc",
+  "trim": "#e6e3da",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.405852,
+   16.927145
+  ],
+  "address": "Piekary 26",
+  "wall": "stucco",
+  "color": "#b59660",
+  "trim": "#d3c7a6",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.4058,
+   16.92714
+  ],
+  "address": "Piekary 25",
+  "wall": "stucco",
+  "color": "#8d938a",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1062046435898941",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.406023,
+   16.92883
+  ],
+  "address": "Święty Marcin 16",
+  "wall": "stucco",
+  "color": "#c3c1ba",
+  "trim": "#d3d1ca",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b7b5ae"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.78
+ },
+ {
+  "at": [
+   52.406018,
+   16.92893
+  ],
+  "address": "Święty Marcin 14",
+  "wall": "stucco",
+  "color": "#b5705c",
+  "trim": "#a86552",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d5d5d1"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406,
+   16.92908
+  ],
+  "address": "Święty Marcin 12",
+  "wall": "stucco",
+  "color": "#d4cfbe",
+  "trim": "#e2decf",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cbc6b4"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.405982,
+   16.929275
+  ],
+  "address": "Święty Marcin 10",
+  "wall": "stucco",
+  "color": "#cdb998",
+  "trim": "#ddceb4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.405811,
+   16.928972
+  ],
+  "address": "Święty Marcin 11",
+  "wall": "stucco",
+  "color": "#d6d3c9",
+  "trim": "#e2e0d8",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d2cfc5"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=741023934996085",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.405807,
+   16.92929
+  ],
+  "address": "Święty Marcin 9",
+  "wall": "stucco",
+  "color": "#8a6a58",
+  "trim": "#a48a72",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdb895"
+  },
+  "signs": [
+   {
+    "text": "CZARNY LAS",
+    "shape": "letters",
+    "ink": "#3a3632",
+    "light": "none",
+    "street": "Romana Szymańskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1426208025363507",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.4059,
+   16.9302
+  ],
+  "address": "Święty Marcin 2",
+  "wall": "stucco",
+  "color": "#d9d5ca",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1426208025363507",
+  "sure": 0.65
+ },
+ {
+  "at": [
+   52.406345,
+   16.926
+  ],
+  "address": "Święty Marcin 34",
+  "wall": "stucco",
+  "color": "#b7b0a3",
+  "trim": "#a69a8c",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c3beb2"
+  },
+  "signs": [
+   {
+    "text": "MOLLINI",
+    "shape": "band",
+    "board": "#4a3d36",
+    "ink": "#e8e2d6",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406364,
+   16.92581
+  ],
+  "address": "Święty Marcin 36",
+  "wall": "stucco",
+  "color": "#b3aa9b",
+  "trim": "#c6beaf",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.406125,
+   16.925935
+  ],
+  "address": "Święty Marcin 29",
+  "wall": "stucco",
+  "color": "#d3c9b2",
+  "trim": "#ded6c3",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfc8b8"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.406108,
+   16.9261
+  ],
+  "address": "Święty Marcin 27",
+  "wall": "stucco",
+  "color": "#b8a274",
+  "trim": "#d1c29a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cac3b2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.406075,
+   16.92636
+  ],
+  "address": "Święty Marcin 25",
+  "wall": "stucco",
+  "color": "#aa9f83",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b9a9"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.66
+ },
+ {
+  "at": [
+   52.40675,
+   16.92171
+  ],
+  "address": "Święty Marcin 63",
+  "wall": "stucco",
+  "color": "#bda37f",
+  "trim": "#d3c3a4",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#a99a82"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=870705858002033",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.40672,
+   16.92193
+  ],
+  "address": "Święty Marcin 61",
+  "wall": "stucco",
+  "color": "#b9b4a2",
+  "trim": "#cdc8b8",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#9d988b"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=870705858002033",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.4067,
+   16.9222
+  ],
+  "address": "Święty Marcin 59",
+  "wall": "metal",
+  "color": "#6c7177",
+  "trim": "#2f4f86",
+  "floors": 6,
+  "windows": "ribbon",
+  "ground": {
+   "wall": "glass",
+   "color": "#33373c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=160884212621397",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.40666,
+   16.9224
+  ],
+  "address": "Święty Marcin 57",
+  "wall": "concrete",
+  "color": "#a09b93",
+  "trim": "#bdb8b0",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "glass",
+   "color": "#5d564c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=362404075211041",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40661,
+   16.92268
+  ],
+  "address": "Święty Marcin 53/55",
+  "name": "Telewizory",
+  "wall": "concrete",
+  "color": "#a09b93",
+  "trim": "#bdb8b0",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "glass",
+   "color": "#5d564c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=362404075211041",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.40656,
+   16.92299
+  ],
+  "address": "Święty Marcin 51",
+  "wall": "stucco",
+  "color": "#c9bba4",
+  "trim": "#b5583f",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8e8579"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=874739807522274",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40651,
+   16.92324
+  ],
+  "address": "Święty Marcin 49",
+  "wall": "stucco",
+  "color": "#b7968b",
+  "trim": "#cdb6ad",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#5c5652"
+  },
+  "signs": [
+   {
+    "text": "GAME BOX",
+    "shape": "band",
+    "board": "#e9e8e4",
+    "ink": "#1d1d1d",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=874739807522274",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40647,
+   16.92347
+  ],
+  "address": "Święty Marcin 47",
+  "wall": "stucco",
+  "color": "#c0bca3",
+  "trim": "#d3cfb9",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8d8878"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=892677449384604",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40643,
+   16.92366
+  ],
+  "address": "Święty Marcin 45",
+  "wall": "stucco",
+  "color": "#bba88c",
+  "trim": "#cdbfa7",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=892677449384604",
+  "sure": 0.78
+ },
+ {
+  "at": [
+   52.4064,
+   16.9238
+  ],
+  "address": "Święty Marcin 43",
+  "wall": "stucco",
+  "color": "#b5ad9d",
+  "trim": "#c8c1b3",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1252911502392404",
+  "sure": 0.7
+ },
+ {
+  "at": [
+   52.40638,
+   16.92398
+  ],
+  "address": "Święty Marcin 41",
+  "wall": "stucco",
+  "color": "#c6c2b6",
+  "trim": "#d8d5cb",
+  "floors": 4,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfccc2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1252911502392404",
+  "sure": 0.74
+ },
+ {
+  "at": [
+   52.4033,
+   16.92982
+  ],
+  "address": "Półwiejska 16",
+  "wall": "stucco",
+  "color": "#d0c5af",
+  "trim": "#ddd4c1",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9bda6"
+  },
+  "signs": [
+   {
+    "text": "FLYING TIGER",
+    "shape": "band",
+    "board": "#f2f0ea",
+    "ink": "#1f1f1f",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=368443168325028",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.40342,
+   16.92993
+  ],
+  "address": "Półwiejska 14",
+  "wall": "stucco",
+  "color": "#c48f8f",
+  "trim": "#d5a9a6",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b98382"
+  },
+  "signs": [
+   {
+    "text": "CARREFOUR EXPRESS",
+    "shape": "band",
+    "board": "#2a2523",
+    "ink": "#d9552b",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "CEX",
+    "shape": "band",
+    "board": "#c1272d",
+    "ink": "#f6f2ee",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1353720995029773",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.4035,
+   16.93003
+  ],
+  "address": "Półwiejska 12",
+  "wall": "brick",
+  "color": "#97503f",
+  "trim": "#d3b98a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9ac7c"
+  },
+  "signs": [
+   {
+    "text": "SKLEP KIBICA",
+    "shape": "band",
+    "board": "#1e3f87",
+    "ink": "#f2f4f8",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1230717620736219",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.403967,
+   16.930325
+  ],
+  "address": "Półwiejska 8",
+  "wall": "stucco",
+  "color": "#d9c597",
+  "trim": "#e8dab9",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfba8d"
+  },
+  "signs": [
+   {
+    "text": "LILOU",
+    "shape": "letters",
+    "ink": "#ffffff",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.95
+ },
+ {
+  "at": [
+   52.40314,
+   16.93013
+  ],
+  "address": "Półwiejska 19",
+  "wall": "stucco",
+  "color": "#cfc8b8",
+  "trim": "#e0dacb",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#a39f97"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=368443168325028",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40341,
+   16.93024
+  ],
+  "address": "Półwiejska 17",
+  "name": "Pasaż Handlowy",
+  "wall": "stone",
+  "color": "#b9b0a3",
+  "trim": "#8b8f93",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stone",
+   "color": "#a89d8e"
+  },
+  "signs": [
+   {
+    "text": "DOM LEKÓW",
+    "shape": "band",
+    "board": "#f4f4f0",
+    "ink": "#c5272d",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "PASAŻ",
+    "shape": "band",
+    "board": "#aeb2b8",
+    "ink": "#24356e",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1230717620736219",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.40358,
+   16.93037
+  ],
+  "address": "Półwiejska 15",
+  "wall": "stucco",
+  "color": "#a79f94",
+  "trim": "#bdb5a9",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#6b5b52"
+  },
+  "signs": [
+   {
+    "text": "POCZTA POLSKA",
+    "shape": "band",
+    "board": "#c1202c",
+    "ink": "#f7f4ef",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=244736710899692",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40375,
+   16.9305
+  ],
+  "address": "Półwiejska 13",
+  "wall": "stucco",
+  "color": "#cbc3b4",
+  "trim": "#d8d1c3",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b7a7"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.403965,
+   16.93068
+  ],
+  "address": "Półwiejska 11",
+  "wall": "stucco",
+  "color": "#91867a",
+  "trim": "#a89c8d",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9bb9c"
+  },
+  "signs": [
+   {
+    "text": "TELEFONY.POZNAN.PL",
+    "shape": "band",
+    "board": "#d9d0b8",
+    "ink": "#2b2b29",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1687650568106716",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40296,
+   16.92996
+  ],
+  "address": "Półwiejska 21",
+  "wall": "stucco",
+  "color": "#cbb68e",
+  "trim": "#ddd0b2",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b09c78"
+  },
+  "signs": [
+   {
+    "text": "OLIVIA AZARO",
+    "shape": "band",
+    "board": "#1d1d1f",
+    "ink": "#f4f4f2",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=338577631349753",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.40262,
+   16.9298
+  ],
+  "address": "Półwiejska 23",
+  "wall": "stucco",
+  "color": "#c9bfa9",
+  "trim": "#d9d0bc",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c4baa3"
+  },
+  "signs": [
+   {
+    "text": "PARFOIS",
+    "shape": "blade",
+    "board": "#3b4452",
+    "ink": "#e9eaec",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "FOOD MARKET",
+    "shape": "band",
+    "board": "#222222",
+    "ink": "#f0efec",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=383794616542512",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.4024,
+   16.92958
+  ],
+  "address": "Półwiejska 25",
+  "wall": "stucco",
+  "color": "#cbb98c",
+  "trim": "#dccda6",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.4023,
+   16.92948
+  ],
+  "address": "Półwiejska 27",
+  "wall": "stucco",
+  "color": "#867868",
+  "trim": "#a19382",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#6b625a"
+  },
+  "signs": [
+   {
+    "text": "SKŁAD GIER",
+    "shape": "band",
+    "board": "#242322",
+    "ink": "#e8e6e0",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "WUJO",
+    "shape": "band",
+    "board": "#1f1f1f",
+    "ink": "#efeeea",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40236,
+   16.92918
+  ],
+  "address": "Półwiejska 28",
+  "wall": "stucco",
+  "color": "#ab9a7b",
+  "trim": "#c0b08f",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40219,
+   16.9289
+  ],
+  "address": "Półwiejska 30",
+  "wall": "stucco",
+  "color": "#b8a07a",
+  "trim": "#cbb692",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.76
+ },
+ {
+  "at": [
+   52.4025,
+   16.92927
+  ],
+  "address": "Półwiejska 26",
+  "wall": "stucco",
+  "color": "#7e7b76",
+  "trim": "#94918b",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.4016,
+   16.92904
+  ],
+  "address": "Półwiejska 35",
+  "wall": "stucco",
+  "color": "#b5a28f",
+  "trim": "#c9b9a6",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b09d89"
+  },
+  "signs": [
+   {
+    "text": "FOTOMA",
+    "shape": "letters",
+    "ink": "#d5304a",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3993499257553481",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.40146,
+   16.92905
+  ],
+  "address": "Półwiejska 37",
+  "wall": "stucco",
+  "color": "#c2ae88",
+  "trim": "#d6c6a3",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#bfae8c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=334980742682834",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40128,
+   16.92886
+  ],
+  "address": "Półwiejska 39",
+  "wall": "brick",
+  "color": "#8f4d3a",
+  "trim": "#c9b79a",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8a7a68"
+  },
+  "signs": [
+   {
+    "text": "PYRALAND",
+    "shape": "band",
+    "board": "#34302b",
+    "ink": "#efe6d2",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "VENUS",
+    "shape": "band",
+    "board": "#b5202c",
+    "ink": "#f6f1ee",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=334980742682834",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.4011,
+   16.92876
+  ],
+  "address": "Półwiejska 41",
+  "wall": "stucco",
+  "color": "#7f7466",
+  "trim": "#93887a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#4a4640"
+  },
+  "signs": [
+   {
+    "text": "ODZIEŻ • BIELIZNA",
+    "shape": "band",
+    "board": "#1f1f1f",
+    "ink": "#eeeeea",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=2616124481879603",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40722,
+   16.92503
+  ],
+  "address": "Franciszka Ratajczaka 33",
+  "wall": "stucco",
+  "color": "#9b8466",
+  "trim": "#b39c7e",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.4074,
+   16.92505
+  ],
+  "address": "Franciszka Ratajczaka 35",
+  "wall": "stucco",
+  "color": "#cfc7b6",
+  "trim": "#dcd5c6",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#beb39c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.40753,
+   16.92505
+  ],
+  "address": "Franciszka Ratajczaka 37",
+  "wall": "stucco",
+  "color": "#c6baa2",
+  "trim": "#d5cab4",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#bfb39b"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40772,
+   16.92507
+  ],
+  "address": "Franciszka Ratajczaka 39",
+  "wall": "stucco",
+  "color": "#a8866f",
+  "trim": "#c2a68f",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.64
+ },
+ {
+  "at": [
+   52.40735,
+   16.9255
+  ],
+  "address": "Franciszka Ratajczaka 40",
+  "name": "Biblioteka Uniwersytecka",
+  "wall": "stucco",
+  "color": "#9e978b",
+  "trim": "#c9c4b8",
+  "windows": "ribbon",
+  "ground": {
+   "wall": "stone",
+   "color": "#5d5a55"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40766,
+   16.92555
+  ],
+  "address": "Franciszka Ratajczaka 42",
+  "wall": "stone",
+  "color": "#cbc4b5",
+  "trim": "#d8d2c5",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#beb6a6"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1183236530157917",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40516,
+   16.92493
+  ],
+  "address": "Franciszka Ratajczaka 20",
+  "wall": "stucco",
+  "color": "#c9b796",
+  "trim": "#d9cbae",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b294"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40503,
+   16.92481
+  ],
+  "address": "Franciszka Ratajczaka 18A",
+  "wall": "stucco",
+  "color": "#b9b3aa",
+  "trim": "#cbc5bb",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stone",
+   "color": "#6e5f58"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.404899,
+   16.92473
+  ],
+  "address": "Ratajczaka / Pasaż Apollo",
+  "wall": "stucco",
+  "color": "#a99a78",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.40555,
+   16.92511
+  ],
+  "address": "Ratajczaka / Taczaka, north-east",
+  "wall": "stucco",
+  "color": "#c7bca8",
+  "floors": 6,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1577779196201309",
+  "sure": 0.7
+ },
+ {
+  "at": [
+   52.4053,
+   16.92446
+  ],
+  "address": "Franciszka Ratajczaka 19",
+  "wall": "stone",
+  "color": "#cfc8ba",
+  "trim": "#bcb5a7",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#c2bbad"
+  },
+  "signs": [
+   {
+    "text": "PHINANCE",
+    "shape": "letters",
+    "ink": "#2d4a7c",
+    "light": "none",
+    "street": "Franciszka Ratajczaka"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1577779196201309",
+  "sure": 0.93
+ },
+ {
+  "at": [
+   52.404985,
+   16.92436
+  ],
+  "address": "Ratajczaka / Taczaka, south-west",
+  "wall": "stucco",
+  "color": "#93816c",
+  "trim": "#a5937d",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8a7966"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=585518174539641",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40794,
+   16.9313
+  ],
+  "address": "Paderewskiego / Ludgardy",
+  "wall": "stone",
+  "color": "#b3a28a",
+  "trim": "#c2b39c",
+  "floors": 5,
+  "windows": "arched",
+  "ground": {
+   "wall": "stone",
+   "color": "#ab9a82"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=213576603557632",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.407885,
+   16.93185
+  ],
+  "address": "Paderewskiego / Sieroca",
+  "wall": "stucco",
+  "color": "#a49a7e",
+  "trim": "#e2ded2",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#ada386"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=295710538838941",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.4077,
+   16.9325
+  ],
+  "address": "Stary Rynek / Paderewskiego",
+  "wall": "stucco",
+  "color": "#b5725c",
+  "trim": "#d9d2c4",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1338099056560474",
+  "sure": 0.74
+ },
+ {
+  "at": [
+   52.40774,
+   16.9311
+  ],
+  "address": "Ignacego Paderewskiego 6",
+  "wall": "stucco",
+  "color": "#d3cec3",
+  "trim": "#e3dfd5",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d9d5cb"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1262302402645703",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40773,
+   16.93135
+  ],
+  "address": "Ignacego Paderewskiego 3/5",
+  "wall": "stucco",
+  "color": "#a9877a",
+  "trim": "#c4a89c",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#97382f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1262302402645703",
+  "sure": 0.76
+ },
+ {
+  "at": [
+   52.4069,
+   16.93302
+  ],
+  "address": "Wrocławska 6",
+  "wall": "stucco",
+  "color": "#c99c7c",
+  "trim": "#d9b598",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c69879"
+  },
+  "signs": [
+   {
+    "text": "SKLEP PAPIERNICZY WASZAK",
+    "shape": "band",
+    "board": "#3a3f3c",
+    "ink": "#f0eee8",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40671,
+   16.93292
+  ],
+  "address": "Wrocławska 8",
+  "wall": "stucco",
+  "color": "#c9ccc4",
+  "trim": "#4d6150",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#4a4038"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.68
+ },
+ {
+  "at": [
+   52.40712,
+   16.93307
+  ],
+  "address": "Wrocławska 4",
+  "wall": "stucco",
+  "color": "#a3a898",
+  "trim": "#b6baab",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#9ea393"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=198295655280558",
+  "sure": 0.74
+ },
+ {
+  "at": [
+   52.407265,
+   16.93338
+  ],
+  "address": "Wrocławska 3",
+  "wall": "stucco",
+  "color": "#d3c5a0",
+  "trim": "#dfd4b5",
+  "floors": 3,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1180682585707202",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.40711,
+   16.93337
+  ],
+  "address": "Wrocławska 5",
+  "wall": "stucco",
+  "color": "#cfc9b8",
+  "trim": "#dedacb",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c6c0b0"
+  },
+  "signs": [
+   {
+    "text": "NALEŚNIKARNIA GRAMOFON",
+    "shape": "band",
+    "board": "#25231f",
+    "ink": "#efeae0",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=194111492546454",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40702,
+   16.93335
+  ],
+  "address": "Wrocławska 7",
+  "wall": "stucco",
+  "color": "#8d8c87",
+  "trim": "#a5a39d",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#393c40"
+  },
+  "signs": [
+   {
+    "text": "#HASHTAG",
+    "shape": "band",
+    "board": "#2c3034",
+    "ink": "#d9dadb",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1180682585707202",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40692,
+   16.93332
+  ],
+  "address": "Wrocławska 9",
+  "wall": "stucco",
+  "color": "#b7ab97",
+  "trim": "#c9bfad",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40685,
+   16.9333
+  ],
+  "address": "Wrocławska 11",
+  "wall": "stucco",
+  "color": "#cdc4ae",
+  "trim": "#dcd5c2",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40679,
+   16.93329
+  ],
+  "address": "Wrocławska 13",
+  "wall": "stucco",
+  "color": "#b9b58e",
+  "trim": "#cbc8a6",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "RESTAURACJA",
+    "shape": "band",
+    "board": "#8e2a26",
+    "ink": "#f2ede2",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=805546237027441",
+  "sure": 0.76
+ },
+ {
+  "at": [
+   52.406335,
+   16.93318
+  ],
+  "address": "Wrocławska 21",
+  "wall": "stucco",
+  "color": "#a5a5a2",
+  "trim": "#b9b9b6",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#a09f9b"
+  },
+  "signs": [
+   {
+    "text": "WAWEL",
+    "shape": "band",
+    "board": "#2a2321",
+    "ink": "#f6f1ea",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3751844948260996",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.40622,
+   16.93314
+  ],
+  "address": "Wrocławska 23",
+  "wall": "stucco",
+  "color": "#8b8881",
+  "trim": "#9f9c95",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#5c5c5a"
+  },
+  "signs": [
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#2f7d32",
+    "ink": "#e9f6e4",
+    "light": "none",
+    "street": "Wrocławska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3751844948260996",
+  "sure": 0.82
  }
 ]
