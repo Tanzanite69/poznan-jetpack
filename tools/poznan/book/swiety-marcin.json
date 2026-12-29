@@ -1317,5 +1317,301 @@
   "windows": "punched",
   "source": "https://www.mapillary.com/app/?pKey=1426208025363507",
   "sure": 0.65
+ },
+ {
+  "at": [
+   52.406345,
+   16.926
+  ],
+  "address": "Święty Marcin 34",
+  "wall": "stucco",
+  "color": "#b7b0a3",
+  "trim": "#a69a8c",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c3beb2"
+  },
+  "signs": [
+   {
+    "text": "MOLLINI",
+    "shape": "band",
+    "board": "#4a3d36",
+    "ink": "#e8e2d6",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.406364,
+   16.92581
+  ],
+  "address": "Święty Marcin 36",
+  "wall": "stucco",
+  "color": "#b3aa9b",
+  "trim": "#c6beaf",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.406125,
+   16.925935
+  ],
+  "address": "Święty Marcin 29",
+  "wall": "stucco",
+  "color": "#d3c9b2",
+  "trim": "#ded6c3",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfc8b8"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.406108,
+   16.9261
+  ],
+  "address": "Święty Marcin 27",
+  "wall": "stucco",
+  "color": "#b8a274",
+  "trim": "#d1c29a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cac3b2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.406075,
+   16.92636
+  ],
+  "address": "Święty Marcin 25",
+  "wall": "stucco",
+  "color": "#aa9f83",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c0b9a9"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=595157889915954",
+  "sure": 0.66
+ },
+ {
+  "at": [
+   52.40675,
+   16.92171
+  ],
+  "address": "Święty Marcin 63",
+  "wall": "stucco",
+  "color": "#bda37f",
+  "trim": "#d3c3a4",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#a99a82"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=870705858002033",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.40672,
+   16.92193
+  ],
+  "address": "Święty Marcin 61",
+  "wall": "stucco",
+  "color": "#b9b4a2",
+  "trim": "#cdc8b8",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#9d988b"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=870705858002033",
+  "sure": 0.8
+ },
+ {
+  "at": [
+   52.4067,
+   16.9222
+  ],
+  "address": "Święty Marcin 59",
+  "wall": "metal",
+  "color": "#6c7177",
+  "trim": "#2f4f86",
+  "floors": 6,
+  "windows": "ribbon",
+  "ground": {
+   "wall": "glass",
+   "color": "#33373c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=160884212621397",
+  "sure": 0.82
+ },
+ {
+  "at": [
+   52.40666,
+   16.9224
+  ],
+  "address": "Święty Marcin 57",
+  "wall": "concrete",
+  "color": "#a09b93",
+  "trim": "#bdb8b0",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "glass",
+   "color": "#5d564c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=362404075211041",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.40661,
+   16.92268
+  ],
+  "address": "Święty Marcin 53/55",
+  "name": "Telewizory",
+  "wall": "concrete",
+  "color": "#a09b93",
+  "trim": "#bdb8b0",
+  "floors": 6,
+  "windows": "bay",
+  "ground": {
+   "wall": "glass",
+   "color": "#5d564c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=362404075211041",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.40656,
+   16.92299
+  ],
+  "address": "Święty Marcin 51",
+  "wall": "stucco",
+  "color": "#c9bba4",
+  "trim": "#b5583f",
+  "floors": 6,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8e8579"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=874739807522274",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40651,
+   16.92324
+  ],
+  "address": "Święty Marcin 49",
+  "wall": "stucco",
+  "color": "#b7968b",
+  "trim": "#cdb6ad",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stone",
+   "color": "#5c5652"
+  },
+  "signs": [
+   {
+    "text": "GAME BOX",
+    "shape": "band",
+    "board": "#e9e8e4",
+    "ink": "#1d1d1d",
+    "light": "none",
+    "street": "Święty Marcin"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=874739807522274",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40647,
+   16.92347
+  ],
+  "address": "Święty Marcin 47",
+  "wall": "stucco",
+  "color": "#c0bca3",
+  "trim": "#d3cfb9",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8d8878"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=892677449384604",
+  "sure": 0.88
+ },
+ {
+  "at": [
+   52.40643,
+   16.92366
+  ],
+  "address": "Święty Marcin 45",
+  "wall": "stucco",
+  "color": "#bba88c",
+  "trim": "#cdbfa7",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=892677449384604",
+  "sure": 0.78
+ },
+ {
+  "at": [
+   52.4064,
+   16.9238
+  ],
+  "address": "Święty Marcin 43",
+  "wall": "stucco",
+  "color": "#b5ad9d",
+  "trim": "#c8c1b3",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1252911502392404",
+  "sure": 0.7
+ },
+ {
+  "at": [
+   52.40638,
+   16.92398
+  ],
+  "address": "Święty Marcin 41",
+  "wall": "stucco",
+  "color": "#c6c2b6",
+  "trim": "#d8d5cb",
+  "floors": 4,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfccc2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1252911502392404",
+  "sure": 0.74
  }
 ]
