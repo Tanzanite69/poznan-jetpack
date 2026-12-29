@@ -1,19 +1,23 @@
 import { ICONS, say, type Kind } from './guide';
 import { phone } from './machine';
-import { fits, join, suggest, type Found } from './cities';
-import { READY, search, SOON, type Place, type Stop } from './places';
+import { fits } from './cities';
+import { english, type Lang, speak, t } from './lang';
+import { around, START, stopsOf, type Nearby, type Place, type Stop } from './places';
 import { distance, tileAt, toLocal } from './shared/geo';
 import type { World } from './world';
 import type { BigMap, MapRide } from './map';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = t(text); return e; };
 const SVG = 'http://www.w3.org/2000/svg';
 const icon = (name: string) => { const s = document.createElementNS(SVG, 'svg'), u = document.createElementNS(SVG, 'use'); u.setAttribute('href', `#i-${name}`); s.append(u); return s; };
 const swap = (id: string, name: string) => $(id).querySelector('use')!.setAttribute('href', `#i-${name}`);
 /** The little picture that goes with a kind of place. */
 export const symbol = (k: Kind | ''): SVGElement | null => (k ? icon(ICONS[k]) : null);
 const SKIES: Record<string, string> = { 'October afternoon': 'sun', 'Wet night': 'moon', 'Rainy afternoon': 'rain', 'Rainy night': 'rain', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
+
+/** How far from the middle of Poznań the search looks, in metres. */
+const REACH = 14000;
 
 export interface Actions {
   at(): MapRide | null;
@@ -35,10 +39,10 @@ function lessons(skiing: boolean, scooter: boolean) {
     for (const [sign, words] of rows) {
       const line = el('li'), mark = el('span');
       const keys = /^[A-Z]/.test(sign);
-      if (keys) mark.append(...sign.split(' ').map((k) => el('kbd', '', k)));
+      if (keys) mark.append(...sign.split(' ').map((k) => { const b = el('kbd'); b.textContent = k; return b; }));
       else mark.append(icon(sign));
       if (phone || !keys) mark.setAttribute('aria-hidden', 'true');
-      line.append(mark, words); list.append(line);
+      line.append(mark, t(words)); list.append(line);
     }
     section.append(el('h3', '', title), list);
     $('lessons').querySelector('footer')!.before(section);
@@ -47,7 +51,7 @@ function lessons(skiing: boolean, scooter: boolean) {
     ['expand', phone ? 'Tap anywhere on the map to drop in' : 'Click anywhere on the map to drop in'],
     ['search', 'Find a street or place by name'],
     phone ? ['pin', 'Tap Landmarks to visit a sight'] : ['L', 'Visit a landmark'],
-    phone ? ['down', 'Tap the city name to switch cities'] : ['C', 'Search all cities'],
+    phone ? ['search', 'Tap Poznań to search the city'] : ['C', 'Search the city'],
     phone ? ['more', 'Tap Time and weather in the menu'] : ['T', 'Change the time of day and the weather'],
   ]);
   if (skiing) group('On skis', phone ? [
@@ -75,10 +79,9 @@ function lessons(skiing: boolean, scooter: boolean) {
 
 export class Ui {
   open = false;
-  private map = $<HTMLCanvasElement>('map'); private note = 0; private copied = 0; private wait = 0; private hello = 0; private seek: AbortController | null = null; private picks: Place[] = []; private at = -1;
+  private map = $<HTMLCanvasElement>('map'); private note = 0; private wait = 0; private hello = 0; private seek: AbortController | null = null; private picks: Nearby[] = []; private at = -1;
   /** What the results on show belong to, and whether Enter was pressed before they came. */
   private found = ''; private eager = false;
-  /** Everything the search has answered so far. */ private heard: Found[] = [];
   private sights: Stop[] | null | 'none' = null;
   private how = $<HTMLDialogElement>('how');
   /** Comes when somebody opens it for the first time. */ private big: BigMap | null = null;
@@ -120,8 +123,8 @@ export class Ui {
     $('season').onclick = () => act.season();
     $('light').onclick = () => act.light();
     $('sound').onclick = () => this.sound(act.mute());
-    $('back').onclick = () => act.reset();
-    $('names').onclick = $('tags').onclick = () => { const on = act.names(); this.names(on); this.say(on ? 'Labels are on' : 'Labels are off'); };
+    for (const b of document.querySelectorAll<HTMLElement>('#langs button')) b.onclick = () => { speak(b.dataset.lang as Lang); this.words(); this.guide(false); if (this.open) this.toggle(true); };
+    $('tags').onclick = () => { const on = act.names(); this.names(on); this.say(on ? 'Labels are on' : 'Labels are off'); };
     $('seat').onclick = () => this.view(act.view());
     $('pack').onclick = () => act.pack();
     $('trade').onclick = () => act.trade();
@@ -134,7 +137,7 @@ export class Ui {
     $('panel').onclick = (e) => { if (e.target === $('panel')) this.toggle(false); };
     const input = $<HTMLInputElement>('search');
     input.oninput = () => { this.eager = false; this.look(input.value); };
-    $<HTMLFormElement>('form').onsubmit = (e) => { e.preventDefault(); const text = input.value.trim(), p = this.picks[Math.max(0, this.at)] as Found | undefined;
+    $<HTMLFormElement>('form').onsubmit = (e) => { e.preventDefault(); const text = input.value.trim(), p = this.picks[Math.max(0, this.at)] as Nearby | undefined;
       // What was picked with the arrows, or a name that is plainly the one: no need to wait for the search.
       if (p && (this.at >= 0 || this.found === text || fits(text, p.name) > 2)) { this.choose(p); return; }
       if (this.found !== text) { this.eager = true; this.look(input.value, 0); } };
@@ -143,21 +146,6 @@ export class Ui {
       e.preventDefault();
       this.at = (this.at + (e.key === 'ArrowDown' ? 1 : -1) + this.picks.length) % this.picks.length;
       this.mark();
-    };
-    const lands = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
-    const land = (c: Place) => (c.cc === 'hk' ? 'China' : (lands?.of(c.cc.toUpperCase()) ?? ''));
-    $('ready').append(...READY.map((c) => this.row(c.name, land(c), 'bike', () => this.choose(c))));
-    $('cities').append(...SOON.map((c) => this.row(c.name, land(c), 'bike', () => this.choose(c))));
-    const wish = $<HTMLInputElement>('addcity'), tell = () => { $('promptcity').textContent = wish.value.trim() || '<city>'; };
-    // What was typed into the search is most likely the city that is missing. On a phone the keyboard would hide the steps.
-    $('add').onclick = () => { wish.value = input.value.trim(); tell(); this.adding(true); if (matchMedia('(pointer: fine)').matches) wish.focus(); };
-    $('addback').onclick = () => { this.adding(false); $('add').focus(); };
-    wish.oninput = tell;
-    const copy = $('addcopy'), answer = (t: string) => { copy.textContent = t; clearTimeout(this.copied); this.copied = window.setTimeout(() => { copy.textContent = 'Copy prompt'; }, 5000); };
-    copy.onclick = () => {
-      if (!wish.value.trim()) { answer('Type your city first'); wish.focus(); return; }
-      // Some browsers have no clipboard here, or do not allow it: then select the text, so that it can be copied by hand.
-      (navigator.clipboard?.writeText($('prompt').textContent ?? '') ?? Promise.reject()).then(() => answer(matchMedia('(pointer: fine)').matches ? 'Copied. Now give it to your agent' : 'Copied. Paste it on your computer'), () => { getSelection()?.selectAllChildren($('prompt')); answer('Selected. Now copy it by hand'); });
     };
     addEventListener('pointermove', (e) => this.wave(e));
     // Phones have room for two buttons in the bar. The others are in a list behind the second one.
@@ -179,8 +167,11 @@ export class Ui {
     return li;
   }
 
-  /** The page of the panel that says how to add a city. */
-  private adding(on: boolean) { $('adding').hidden = !on; $('popular').hidden = on || this.picks.length > 0; $('form').hidden = $('add').hidden = $('results').hidden = on; this.hint(''); }
+  /** What people look for most, below the line to type in. */
+  private popular() {
+    const list = (Array.isArray(this.sights) && this.sights.length ? this.sights : stopsOf(START)).filter((s) => !s.everyday);
+    $('ready').replaceChildren(...list.map((s) => this.row(s.name, say(s.kind), ICONS[s.kind], () => { this.toggle(false); this.act.jump(s); })));
+  }
   /** Whoever waves the mouse about looks for something: then the line comes back that says which key does what. */
   private wave(e: PointerEvent) {
     const w = this.waved;
@@ -202,7 +193,7 @@ export class Ui {
   private async enlarge() {
     try {
       const { BigMap } = await import('./map');
-      this.big ??= new BigMap({ ...this.act, sights: () => (Array.isArray(this.sights) ? this.sights : null), world: (text) => { this.toggle(true); $<HTMLInputElement>('search').value = text; this.look(text, 0); } });
+      this.big ??= new BigMap({ ...this.act, sights: () => (Array.isArray(this.sights) ? this.sights : null) });
     } catch (e) { console.warn('map', e); this.say('The map could not be loaded.'); return; }
     if (this.open || this.helping) return;
     this.guide(false); this.menu(false); this.big.show();
@@ -220,7 +211,7 @@ export class Ui {
     $('eased').textContent = eased ? text : '';
   }
   toggle(open: boolean, why = '') {
-    if (open) { this.big?.close(); this.adding(false); }
+    if (open) { this.big?.close(); this.popular(); }
     this.open = open;
     $('panel').hidden = !open;
     if (open) this.guide(false);
@@ -229,58 +220,55 @@ export class Ui {
     this.act.opened(open);
     if (open) { const i = $<HTMLInputElement>('search'); i.value = ''; this.eager = false; this.results([]); this.hint(why); if (!phone) i.focus(); } else { this.seek?.abort(); clearTimeout(this.wait); $('view').focus(); }
   }
-  private choose(p: Place) {
+  private choose({ detail: _, ...s }: Nearby) {
     this.toggle(false);
-    if (p.result && this.act.at()?.world.pistes?.stops.includes(p.result)) { this.act.jump(p.result); return; }
-    this.act.go({ name: p.name, lat: p.lat, lon: p.lon, cc: p.cc, look: p.look, exact: p.exact, town: p.town, result: p.result });
+    if (s.look !== undefined || !s.site) { this.act.jump(s); return; }
+    const world = this.act.at()?.world;
+    if (world) this.act.drop(...toLocal(world.origin, s.lat, s.lon), s); else this.act.jump(s);
   }
-  private hint(t: string) { $('hint').textContent = t; }
+  private hint(text: string) { $('hint').textContent = t(text); }
   private look(typed: string, wait = 250) {
     const text = typed.trim();
     clearTimeout(this.wait);
     this.seek?.abort();
     if (!text) { this.results([]); this.hint(''); return; }
-    // First what is known here: well-known cities and whatever was found before. The rest of the world follows a moment later.
-    const world = this.act.at()?.world;
-    const runs = (world?.pistes?.stops ?? []).filter(s => fits(text, s.name)).sort((a,b) => fits(text,b.name)-fits(text,a.name)).slice(0, 4);
-    const local = runs.map(s => ({ ...s, result: s, cc: world!.region.cc, detail: s.everyday! }));
-    const have = join([...local, ...suggest(text)], this.heard.filter((p) => fits(text, p.name, p.detail)));
-    this.results(have);
+    // First the sights that are known already. Streets, shops and addresses of the city follow a moment later.
+    const known = (Array.isArray(this.sights) ? this.sights : stopsOf(START)).map((s) => ({ s, fit: fits(text, s.name, t(s.everyday ?? say(s.kind))) })).filter((o) => o.fit).sort((a, b) => b.fit - a.fit).slice(0, 5)
+      .map(({ s }): Nearby => ({ ...s, detail: s.everyday ?? say(s.kind) }));
+    this.results(known);
     this.hint('');
-    // One letter says too little to ask the whole world about, unless the script needs no more.
-    if (text.length < 2 && /^[\u0000-\u024f]$/.test(text)) { this.found = text; if (this.eager && have.length) this.choose(have[0]); return; }
+    // One letter says too little to ask about.
+    if (text.length < 2) { this.found = text; if (this.eager && known.length) this.choose(known[0]); return; }
     this.wait = window.setTimeout(async () => {
       const s = (this.seek = new AbortController());
-      if (!have.length) this.hint('Searching…');
+      if (!known.length) this.hint('Searching…');
       try {
-        const r = await search(text, s.signal);
-        for (const p of r) if (!this.heard.some((o) => o.name === p.name && o.detail === p.detail)) this.heard.unshift(p);
-        this.heard.length = Math.min(this.heard.length, 200);
-        const fit = (p: Found) => +(fits(text, p.name, p.detail) > 0), list = join([...local, ...suggest(text)], [...r].sort((a, b) => fit(b) - fit(a))), at = this.at < 0 ? null : this.picks[this.at];
+        const more = await around(text, START, REACH, s.signal), at = this.at < 0 ? null : this.picks[this.at];
+        const list = [...known, ...more.filter((m) => !known.some((k) => k.name === m.name && distance(k, m) < 700))].slice(0, 9);
         this.results(list);
         if (at) { this.at = list.findIndex((p) => p.name === at.name && p.lat === at.lat); this.mark(); }
         this.found = text;
         if (this.eager && list.length) { this.choose(list[0]); return; }
-        this.hint(list.length ? '' : 'Nothing found. Try the city together with its country.');
+        this.hint(list.length ? '' : 'Nothing found in Poznań.');
       } catch (e) {
         if ((e as Error).name === 'AbortError') return;
         this.found = text;
-        if (this.eager && have.length) { this.choose(have[0]); return; }
-        this.hint(have.length ? '' : 'The search is not answering. Pick a city below, or enter coordinates like 47.61, -122.33.');
+        if (this.eager && known.length) { this.choose(known[0]); return; }
+        this.hint(known.length ? '' : 'The search is not answering. Pick a place below.');
       }
     }, wait);
   }
-  private results(list: (Place & { detail?: string })[]) {
+  private results(list: Nearby[]) {
     this.picks = list; this.at = -1; this.found = '';
-    $('results').replaceChildren(...list.map((p) => this.row(p.name, p.detail ?? '', 'pin', () => this.choose(p))));
+    $('results').replaceChildren(...list.map((p) => this.row(p.name, p.detail, ICONS[p.kind], () => this.choose(p))));
     $('popular').hidden = list.length > 0;
   }
   private mark() { [...$('results').querySelectorAll('.row')].forEach((b, i) => { b.classList.toggle('on', i === this.at); if (i === this.at) b.scrollIntoView({ block: 'nearest' }); }); }
 
   city(p: Place) {
-    document.title = `${p.name} by bike · Jetpack City`;
+    document.title = 'Poznań 3D';
     $('title').textContent = $('cityname').textContent = p.name;
-    $('guidename').textContent = `Landmarks in ${p.name}`;
+    $('guidename').textContent = t('Landmarks in Poznań');
     this.guide(false);
   }
   /** Places to see: a list, null while it is on its way, 'none' when it could not be had. */
@@ -299,7 +287,7 @@ export class Ui {
       box.replaceChildren(p);
       return;
     }
-    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? 'Here' : `${q < 0.1 ? '< 0.1' : q < 10 ? q.toFixed(1) : Math.round(q)} ${here.miles ? 'mi' : 'km'}`; };
+    const far = (s: Stop) => { if (!here) return ''; const m = distance(here, s), q = here.miles ? m / 1609.34 : m / 1000; return m < 60 ? t('Here') : `${q < 0.1 ? '< 0.1' : q < 10 ? q.toFixed(1) : Math.round(q)} ${here.miles ? 'mi' : 'km'}`; };
     const rows = list.map((s) => this.row(s.name, s.everyday ?? say(s.kind), ICONS[s.kind], () => { this.guide(false); $('view').focus(); this.act.jump(s); }, far(s)));
     const start = list.findIndex((s) => s.everyday);
     if (start >= 0) rows.splice(start, 0, el('li', 'everyday', 'Everyday'));
@@ -309,39 +297,39 @@ export class Ui {
   cover(on: boolean, text = '') { $('cover').classList.toggle('gone', !on); if (on) this.status(text, 0.04); }
   /** What is going on while the city is built, and how far it is, from 0 to 1. */
   status(text: string, done?: number, failed = false) {
-    if (text) $('status').textContent = text;
+    if (text) $('status').textContent = t(text);
     if (done !== undefined) $('gauge').style.transform = `scaleX(${done})`;
     $('again').hidden = !failed; $('track').hidden = failed;
     document.body.classList.toggle('stuck', failed);
   }
   riding(on: boolean) { if (!on) { this.big?.close(true); this.how.close(); } else $('note').classList.remove('on'); document.body.classList.toggle('riding', on); }
-  names(on: boolean) { $('names').setAttribute('aria-pressed', String(on)); $('tags').setAttribute('aria-checked', String(on)); }
+  names(on: boolean) { $('tags').setAttribute('aria-checked', String(on)); }
   private onSkis = false; private onScooter = false;
   /** Some keys have other names on skis and on the scooter. */
   private words() {
     for (const e of document.querySelectorAll<HTMLElement>('[data-ski], [data-kick]')) {
-      e.dataset.bike ??= e.lastChild!.textContent!;
-      e.lastChild!.textContent = (this.onSkis && e.dataset.ski) || (this.onScooter && e.dataset.kick) || e.dataset.bike;
+      e.dataset.bike ??= english(e.lastChild!.textContent!);
+      e.lastChild!.textContent = t((this.onSkis && e.dataset.ski) || (this.onScooter && e.dataset.kick) || e.dataset.bike);
     }
   }
   /** The button shows what it changes to. */
   scooter(on: boolean, outside: boolean) {
     this.onScooter = on; this.words(); swap('trade', on ? 'bike' : 'scooter');
-    $('trade').dataset.tip = on ? 'Bike' : 'Scooter'; $('trade').setAttribute('aria-label', on ? 'Ride the bike' : 'Ride a scooter');
+    $('trade').dataset.tip = t(on ? 'Bike' : 'Scooter'); $('trade').setAttribute('aria-label', t(on ? 'Ride the bike' : 'Ride a scooter'));
     this.view(outside);
   }
   skiing(on: boolean, outside: boolean) {
     if (on === this.onSkis) return;
     this.onSkis = on; document.body.classList.toggle('skiing', on);
     this.words();
-    $('view').setAttribute('aria-label', on ? 'Skiing down the mountain' : 'The city from the saddle of a bike');
+    $('view').setAttribute('aria-label', t(on ? 'Skiing down the mountain' : 'The city from the saddle of a bike'));
     this.view(outside); this.keys(true);
   }
-  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : this.onScooter ? 'scooter' : 'bike' : 'eye'); $('seat').setAttribute('aria-label', outside ? 'View: from behind' : this.onSkis ? 'View: on skis' : this.onScooter ? 'View: on the scooter' : 'View: from the saddle'); }
+  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : this.onScooter ? 'scooter' : 'bike' : 'eye'); $('seat').setAttribute('aria-label', t(outside ? 'View: from behind' : this.onSkis ? 'View: on skis' : this.onScooter ? 'View: on the scooter' : 'View: from the saddle')); }
   /** With the jetpack on, keys and buttons mean something else. */
   flying(on: boolean) {
-    document.body.classList.toggle('aloft', on); $('pack').setAttribute('aria-pressed', String(on)); $('pack').setAttribute('aria-label', on ? 'Land' : 'Jetpack'); $('pack').dataset.tip = on ? 'Land' : 'Jetpack';
-    $('fly').setAttribute('aria-label', on ? 'Land' : 'Jetpack'); $('fly').lastElementChild!.textContent = on ? 'Land' : 'Fly';
+    document.body.classList.toggle('aloft', on); $('pack').setAttribute('aria-pressed', String(on)); $('pack').setAttribute('aria-label', t(on ? 'Land' : 'Jetpack')); $('pack').dataset.tip = t(on ? 'Land' : 'Jetpack');
+    $('fly').setAttribute('aria-label', t(on ? 'Land' : 'Jetpack')); $('fly').lastElementChild!.textContent = t(on ? 'Land' : 'Fly');
   }
   height(text: string) { const e = $('high'); if (e.textContent !== text) e.textContent = text; e.hidden = !text; }
   sound(muted: boolean) { swap('sound', muted ? 'mute' : 'sound'); $('sound').setAttribute('aria-pressed', String(!muted)); }
@@ -353,12 +341,12 @@ export class Ui {
     b.querySelector('span')!.textContent = snow ? 'Winter' : 'Summer';
     swap('season', snow ? 'snow' : 'sun');
   }
-  lightName(t: string) { $('light').querySelector('span')!.textContent = t; swap('light', SKIES[t] ?? 'sun'); }
-  say(t: string, long = 3.2) { $('note').textContent = t; $('note').classList.add('on'); clearTimeout(this.note); this.note = window.setTimeout(() => $('note').classList.remove('on'), long * 1000); }
+  lightName(name: string) { $('light').querySelector('span')!.textContent = t(name); swap('light', SKIES[name] ?? 'sun'); }
+  say(text: string, long = 3.2) { $('note').textContent = t(text); $('note').classList.add('on'); clearTimeout(this.note); this.note = window.setTimeout(() => $('note').classList.remove('on'), long * 1000); }
   /** The name of the place that you have come to, for a few seconds. */
   arrive(name: string, more: string) {
     const [a, b] = $('arrive').children;
-    a.textContent = name; b.textContent = more;
+    a.textContent = name; b.textContent = t(more);
     $('arrive').classList.add('on');
     clearTimeout(this.hello);
     this.hello = window.setTimeout(() => $('arrive').classList.remove('on'), 4200);

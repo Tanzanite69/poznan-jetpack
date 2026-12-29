@@ -2,9 +2,9 @@
 import { begin } from './crew';
 import { districts } from './landmarks/districts';
 import { stuck } from './machine';
-import { HOME, readHash, START } from './places';
+import { HOME, wanted } from './places';
 
-const place = readHash(location.hash) ?? START;
+const place = wanted(location.hash);
 if (!stuck) {
   begin(place);
   // Warm the module cache. The deadline for using these files still starts in landmarksNear.

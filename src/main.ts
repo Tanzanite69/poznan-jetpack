@@ -10,7 +10,7 @@ import { bodiesOf, clearingsOf, floorsOf, frontagesOf, Landmarks, landmarksNear,
 import { blend, say, sightsNear, type Kind } from './guide';
 import { Labels, type Pin } from './labels';
 import { countCity, countVisit } from './count';
-import { CITIES, readHash, START, stopsNear, stopsOf, writeHash, type Place, type Stop } from './places';
+import { CITIES, stopsNear, stopsOf, wanted, writeHash, type Place, type Stop } from './places';
 import { inSteamboat } from './shared/region';
 import { Flurries, capLandmark } from './scene/snow';
 import { Rider, type Input } from './rider';
@@ -38,6 +38,7 @@ import { FARTHER } from './scene/shade';
 import { lightFor, rains, skiesOf, Sky } from './scene/sky';
 import { clamp, distance, originAt, smooth, toLatLon, toLocal } from './shared/geo';
 import { bestLocals, destination, EVERYDAY, heartOf, livelier } from './shared/locals';
+import { lang, t, translate } from './lang';
 import { symbol, Ui } from './ui';
 import { Cells, World } from './world';
 import { WHEELS } from './manner';
@@ -67,12 +68,12 @@ try {
     let tried = true; try { tried = !!sessionStorage.getItem(BLIND); sessionStorage.setItem(BLIND, '1'); } catch { /* not allowed here */ }
     if (!old && !tried) setTimeout(() => location.reload(), 1500);
     else {
-      says.textContent = old ? 'This browser is too old for the city. An iPhone needs iOS 16.4 or later.' : 'The phone gave this page no graphics. Close other tabs and apps, then try again.';
+      says.textContent = t(old ? 'This browser is too old for the city. An iPhone needs iOS 16.4 or later.' : 'The phone gave this page no graphics. Close other tabs and apps, then try again.');
       document.getElementById('track')!.hidden = true;
       const b = document.getElementById('again')!; b.hidden = false; b.onclick = () => location.reload();
       document.body.classList.add('stuck');
     }
-  } else says.textContent = 'This ride needs WebGL 2 with floating-point color buffers. Turn on graphics acceleration or try another browser or device.';
+  } else says.textContent = t('This ride needs WebGL 2 with floating-point color buffers. Turn on graphics acceleration or try another browser or device.');
   throw e;
 }
 renderer.autoClear = false;
@@ -91,6 +92,7 @@ interface City { extras: Extra[]; flakes?: Flurries; downpour?: Downpour; splash
 let city: City | null = null, mode: 'loading' | 'flying' | 'riding' = 'loading', fly = 0, turnOfCity = 0, lightNo = 0, shownVersion = -1;
 const storm = new Storm(); let covered = false, coverWait = 0;
 
+translate();
 const ui = new Ui({
   at: () => city && mode === 'riding' ? { world: city.world, x: rider.x, z: rider.z, yaw: rider.yaw, find: (name) => city!.marks.find(name) } : null,
   go,
@@ -110,7 +112,7 @@ const ui = new Ui({
   reset,
   opened: (open) => { if (open) letGo(); },
   firstMap: () => tips.firstMap(),
-  again: () => void load(readHash(location.hash) ?? START),
+  again: () => void load(wanted(location.hash)),
   here: () => { if (!city) return null; const [lat, lon] = toLatLon(city.world.origin, rider.x, rider.z); return { lat, lon, miles: city.world.region.mph }; },
   guide: () => void findPlaces(asked()),
   view: () => { seat(!rider.outside); return rider.outside; },
@@ -119,7 +121,7 @@ const ui = new Ui({
   names: () => { labels.on = !labels.on; try { localStorage.setItem('names', labels.on ? '1' : '0'); } catch { /* not allowed here */ } return labels.on; },
 });
 /** The city on show, or the one that could not be shown. */
-function asked(): Place { return city?.place ?? readHash(location.hash) ?? START; }
+function asked(): Place { return city?.place ?? wanted(location.hash); }
 /** The very spot where the rider is now, up on a bridge or below it. */
 function spot({ place, world: w }: City): Place {
   const { x, y, z, yaw } = rider, [lat, lon] = toLatLon(w.origin, x, z), f = w.floor(x, z, Infinity);
@@ -611,7 +613,7 @@ addEventListener('keydown', (e) => {
   if (c === 'KeyB' && !rider.skiing) sound.bell(rider.scooter);
   if (c === 'KeyR') reset();
   if (c === 'KeyT') $('light').click();
-  if (c === 'KeyN') $('names').click();
+  if (c === 'KeyN') $('tags').click();
   if (c === 'KeyV') $('seat').click();
   if (c === 'KeyJ') $('pack').click();
   if (c === 'KeyK') $('trade').click();
@@ -636,7 +638,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-hold]')) {
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => set(false));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-$('bell').onclick = $('ring').onclick = () => { sound.bell(rider.scooter); };
+$('ring').onclick = () => { sound.bell(rider.scooter); };
 $('fly').onclick = () => { if (!landing()) $('pack').click(); };
 function $(id: string) { return document.getElementById(id)!; }
 function input(): Input {
@@ -952,7 +954,7 @@ function showHud(c: City) {
   const w = c.world, dx = Math.sin(rider.yaw), dz = -Math.cos(rider.yaw), { street, cross, near } = w.address(rider.x, rider.z, dx, dz, rider.waiting);
   if (areaWait-- <= 0) { areaWait = 8; ({ area, town } = findArea(c)); }
   const f = rider.flight, mph = w.region.mph, high = f.on ? f.over : rider.roof ? rider.y - w.land(rider.x, rider.z) : 0, up = high > 3 ? high : 0;
-  ui.height(up ? `${Math.round(up * (mph ? 3.281 : 1)).toLocaleString('en-US')} ${mph ? 'ft' : 'm'} up` : '');
+  ui.height(up ? `${Math.round(up * (mph ? 3.281 : 1)).toLocaleString(lang === 'pl' ? 'pl-PL' : 'en-US')} ${mph ? 'ft' : 'm'} ${lang === 'pl' ? 'nad ziemią' : 'up'}` : '');
   const speed = `${Math.round(Math.abs(rider.v) * (w.region.mph ? 2.237 : 3.6))}`, unit = w.region.mph ? 'mph' : 'km/h';
   // High up the neighbourhood says more than the street right below.
   const here = f.on && !f.landed ? '' : c.marks.called(rider.x, rider.z, rider.roof && rider.vy > -5);
@@ -960,14 +962,14 @@ function showHud(c: City) {
   if (run && run.name) ui.hud(run.name, run.detail, speed, unit);
   else if (here) ui.hud(here, area || town, speed, unit);
   else if (up > 60) ui.hud(area || town, area && area !== town && town !== 'Somewhere' ? town : '', speed, unit);
-  else ui.hud(street, [cross ? `at ${cross}` : near && `near ${near}`, area || town].filter(Boolean).join(', '), speed, unit);
+  else ui.hud(street, [cross ? `${lang === 'pl' ? 'róg' : 'at'} ${cross}` : near && `${lang === 'pl' ? 'blisko' : 'near'} ${near}`, area || town].filter(Boolean).join(', '), speed, unit);
   rider.screenText(speed, unit);
   ui.drawMap(w, rider.x, rider.z, rider.yaw);
 }
 
 // A new version of the page is not a death of the old one: see machine.ts.
 addEventListener('city:leave', () => { stage(''); closeCity(); });
-addEventListener('hashchange', () => { dropped = false; const p = location.hash.length > 1 ? readHash(location.hash) : START; if (p) void load(p); });
+addEventListener('hashchange', () => { dropped = false; void load(wanted(location.hash)); });
 size();
 ui.lightName(lightFor(0).name);
 ui.machine(tells(), eased, less, () => { anew(); location.reload(); });
@@ -975,7 +977,7 @@ ui.machine(tells(), eased, less, () => { anew(); location.reload(); });
 if ('rideRobot' in window && typeof window.rideRobot === 'function') window.rideRobot({ World, Cells, WHEELS, Ray: THREE.Ray, pack });
 dispatchEvent(new Event('city:started'));
 countVisit();
-if (stuck) { stage(''); ui.city(asked()); stopped('The page has stopped twice, even with the least detail. Close other tabs and apps, then try again.', () => void load(asked())); } else void load(readHash(location.hash) ?? START);
+if (stuck) { stage(''); ui.city(asked()); stopped('The page has stopped twice, even with the least detail. Close other tabs and apps, then try again.', () => void load(asked())); } else void load(wanted(location.hash));
 requestAnimationFrame(frame);
 
 // For the checks in test/ride.mjs.

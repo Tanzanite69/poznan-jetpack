@@ -1,3 +1,4 @@
+import { t } from './lang';
 import { phone } from './machine';
 
 // What one can do here, told one thing at a time while riding.
@@ -96,15 +97,15 @@ export class Tips {
     }
   }
 
-  private show(t: Tip, stay = t.stay) {
-    this.now = t; this.left = stay;
-    const part = (tag: string, text: string) => { const e = document.createElement(tag); e.textContent = text; return e; };
-    this.box.firstElementChild!.replaceChildren(...(phone ? [part('span', t.touch)] : [...t.before.split(/\[(.+?)\]/).map((s, i) => part(i % 2 ? 'kbd' : 'span', s)), ...(t.key ? [part('kbd', t.key), part('span', t.after)] : [])]));
-    this.box.classList.toggle('loud', !!t.loud);
-    this.box.classList.toggle('gesture', t === BIKE || t === FLY);
-    this.box.tabIndex = t.button ? 0 : -1;
-    this.box.hidden = false; document.body.classList.add('tipped'); document.body.classList.toggle('maptip', t === MAP);
-    if (!t.loud || t === AIR) this.keep(t.id);
+  private show(tip: Tip, stay = tip.stay) {
+    this.now = tip; this.left = stay;
+    const part = (tag: string, text: string) => { const e = document.createElement(tag); e.textContent = t(text); return e; };
+    this.box.firstElementChild!.replaceChildren(...(phone ? [part('span', tip.touch)] : [...tip.before.split(/\[(.+?)\]/).map((s, i) => part(i % 2 ? 'kbd' : 'span', s)), ...(tip.key ? [part('kbd', tip.key), part('span', tip.after)] : [])]));
+    this.box.classList.toggle('loud', !!tip.loud);
+    this.box.classList.toggle('gesture', tip === BIKE || tip === FLY);
+    this.box.tabIndex = tip.button ? 0 : -1;
+    this.box.hidden = false; document.body.classList.add('tipped'); document.body.classList.toggle('maptip', tip === MAP);
+    if (!tip.loud || tip === AIR) this.keep(tip.id);
   }
   private hide() {
     // Whoever had no time to read it gets it once more.

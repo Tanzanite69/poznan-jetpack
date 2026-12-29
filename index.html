@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3f7fc4">
-<title>Jetpack City</title>
-<meta name="description" content="Bike or fly a jetpack through Seattle, or go back to a place you love in any city. Built live in your browser from open map data.">
-<meta property="og:title" content="Jetpack City">
-<meta property="og:description" content="Bike or fly a jetpack through Poznań, or go to any other city.">
+<meta name="theme-color" content="#4a3e37">
+<title>Poznań 3D</title>
+<meta name="description" content="Ride a bike or fly a jetpack through Poznań in 3D. Przejedź rowerem albo przeleć na jetpacku przez Poznań w 3D.">
+<meta property="og:title" content="Poznań 3D">
+<meta property="og:description" content="Rowerem i na jetpacku przez Poznań. By bike and jetpack through Poznań.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tanzanite69.github.io/poznan-jetpack/">
-<meta property="og:image" content="https://tanzanite69.github.io/poznan-jetpack/share-jetpack.jpg">
+<meta property="og:image" content="https://tanzanite69.github.io/poznan-jetpack/share-poznan.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Flying a jetpack past the Space Needle in Seattle, with Mount Rainier behind downtown">
+<meta property="og:image:alt" content="A cyclist on Stary Rynek in Poznań, with the town hall and the coloured merchants’ houses">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" type="image/webp" href="./cover.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./cover-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="https://tiles.openfreemap.org/planet" as="fetch" crossorigin>
 <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
@@ -22,7 +24,7 @@
 <link rel="preconnect" href="https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com" crossorigin>
 </head>
 <body>
-<noscript><p style="padding:2rem">Jetpack City builds the streets with JavaScript. Please turn it on.</p></noscript>
+<noscript><p style="padding:2rem">This city is built with JavaScript. Please turn it on. Włącz JavaScript, aby zobaczyć miasto.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.25"/><path d="m13 13 3.75 3.75"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></symbol>
@@ -80,8 +82,9 @@
 
 <div id="labels" aria-hidden="true" hidden></div>
 <div id="cover" role="status">
-  <p id="brand">Jetpack City</p>
-  <h1 id="title">Seattle</h1>
+  <picture id="scene" aria-hidden="true"><source srcset="./cover-tall.webp" media="(max-aspect-ratio: 1/1)"><img src="./cover.webp" alt="" decoding="async"></picture>
+  <h1 id="title">Poznań</h1>
+  <p id="brand">By bike and jetpack</p>
   <div id="track"><i id="gauge"></i></div>
   <p id="status">Looking up the streets…</p>
   <button id="again" class="button" hidden>Try again</button>
@@ -91,6 +94,8 @@
 // Says why the game does not start, and gets the new version when this page is an old one. It has to work without the game itself, and in words that old browsers know.
 (function () {
   var cover = document.getElementById('cover'), track = document.getElementById('track'), status = document.getElementById('status'), again = document.getElementById('again');
+  // The first words come before the game knows its languages (see lang.ts).
+  try { var chosen = localStorage.getItem('lang'); if (chosen === 'pl' || (!chosen && /^pl\b/i.test(navigator.language))) { document.documentElement.lang = 'pl'; status.textContent = 'Szukam ulic…'; document.getElementById('brand').textContent = 'Rowerem i na jetpacku'; } } catch (_) { /* not allowed here */ }
   var checking = false, asked = false, unsupported = false, late;
   function retry() { location.reload(); }
   function tell(text, button) {
@@ -114,7 +119,7 @@
     fetch(here, { cache: 'reload', signal: AbortSignal.timeout(4000) }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (page) {
       checking = false;
       // The page of a hotel's network is not a new version.
-      if (unsupported || cover.classList.contains('gone') || page.indexOf('<title>Jetpack City</title>') < 0 || page.indexOf('type="module"') < 0) return;
+      if (unsupported || cover.classList.contains('gone') || page.indexOf('<title>Poznań 3D</title>') < 0 || page.indexOf('type="module"') < 0) return;
       // Another place was chosen meanwhile.
       if (here !== location.href) { check(); return; }
       if (mine.every(function (name) { return page.indexOf(name) >= 0; })) return;
@@ -164,7 +169,7 @@
   </div>
   <p id="pace"><span id="high" hidden></span><span id="speed">0</span><span id="unit">mph</span></p>
   <ul id="keys">
-    <li data-ski="Glide" data-kick="Go" class="bike"><kbd>W</kbd>Pedal</li><li class="air"><kbd>W</kbd>Fly</li><li data-ski="Carve"><kbd>A</kbd><kbd>D</kbd>Steer</li><li class="bike"><kbd>S</kbd>Brake</li><li class="air"><kbd>Space</kbd>Up</li><li class="air"><kbd>Q</kbd>Down</li><li data-ski="Tuck" data-kick="Boost" class="bike"><kbd>Shift</kbd>Sprint</li><li class="air"><kbd>Shift</kbd>Faster</li><li data-ski="Jump" class="bike"><kbd>Space</kbd>Hop</li><li><kbd>V</kbd>View</li><li><kbd>N</kbd>Labels</li><li data-kick="Bike" class="bike trade"><kbd>K</kbd>Scooter</li><li class="bike"><kbd>J</kbd>Jetpack</li><li class="air"><kbd>J</kbd>Land</li><li class="more">Drag to look around</li>
+    <li data-ski="Glide" data-kick="Go" class="bike"><kbd>W</kbd>Pedal</li><li class="air"><kbd>W</kbd>Fly</li><li data-ski="Carve"><kbd>A</kbd><kbd>D</kbd>Steer</li><li class="bike"><kbd>S</kbd>Brake</li><li class="air"><kbd>Space</kbd>Up</li><li class="air"><kbd>Q</kbd>Down</li><li data-ski="Tuck" data-kick="Boost" class="bike"><kbd>Shift</kbd>Sprint</li><li class="air"><kbd>Shift</kbd>Faster</li><li data-ski="Jump" class="bike"><kbd>Space</kbd>Hop</li><li><kbd>V</kbd>View</li><li data-kick="Bike" class="bike trade"><kbd>K</kbd>Scooter</li><li class="bike"><kbd>J</kbd>Jetpack</li><li class="air"><kbd>J</kbd>Land</li><li class="more">Drag to look around</li>
   </ul>
   <p id="arrive" role="status"><strong></strong><span></span></p>
   <div id="pads">
@@ -177,7 +182,7 @@
 
 <nav id="bar" aria-label="Controls">
   <div class="group">
-    <button id="where" data-tip="Ride another city" data-key="C"><span id="cityname">Seattle</span><svg><use href="#i-down"/></svg></button>
+    <button id="where" aria-label="Find a street or place" data-tip="Find a street or place" data-key="C"><span id="cityname">Poznań</span><svg><use href="#i-search"/></svg></button>
     <button id="see" aria-label="Landmarks" aria-expanded="false" aria-controls="guide" data-tip="Landmarks" data-key="L"><svg><use href="#i-pin"/></svg><span>Landmarks</span></button>
   </div>
   <div class="group" id="tools">
@@ -186,12 +191,10 @@
     <button id="seat" aria-label="View" data-tip="Change the view" data-key="V"><svg><use href="#i-bike"/></svg></button>
     <button id="trade" aria-label="Ride a scooter" data-tip="Scooter" data-key="K"><svg><use href="#i-scooter"/></svg></button>
     <button id="pack" aria-label="Jetpack" aria-pressed="false" data-tip="Jetpack" data-key="J"><svg><use href="#i-pack"/></svg></button>
-    <button id="names" aria-label="Labels" aria-pressed="true" data-tip="Labels" data-key="N"><svg><use href="#i-tag"/></svg></button>
     <button id="sound" aria-label="Sound" data-tip="Sound" data-key="M"><svg><use href="#i-sound"/></svg></button>
-    <button id="bell" aria-label="Ring the bell" data-tip="Bell" data-key="B"><svg><use href="#i-bell"/></svg></button>
-    <button id="back" aria-label="Back to the street" data-tip="Back to the street" data-key="R"><svg><use href="#i-back"/></svg></button>
     <button id="share" aria-label="Copy a link to this spot" data-tip="Copy link"><svg><use href="#i-link"/></svg></button>
   </div>
+  <div class="group" id="langs" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-lang="pl" lang="pl" aria-pressed="false" title="Polski">PL</button></div>
   <div class="group" id="more"><button id="menu" aria-label="More" aria-expanded="false" aria-controls="tools"><svg><use href="#i-more"/></svg></button></div>
 </nav>
 
@@ -205,37 +208,18 @@
 
 <div id="panel" hidden>
   <section role="dialog" aria-modal="true" aria-labelledby="ask">
-    <h2 id="ask" class="unseen">Where do you want to ride?</h2>
+    <h2 id="ask" class="unseen">Find a street or place</h2>
     <form id="form">
       <svg><use href="#i-search"/></svg>
-      <input id="search" type="search" placeholder="Search any city or address" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="City, neighborhood or address">
+      <input id="search" type="search" placeholder="Street, school, café…" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Search a place or address in this city">
       <button id="close" type="button" aria-label="Close"><kbd>Esc</kbd><svg><use href="#i-close"/></svg></button>
     </form>
-    <button id="add" class="row" type="button"><span class="tile"><svg><use href="#i-plus"/></svg></span><span><strong>Add your own city</strong><small>Give one prompt to your AI agent. It does all the work.</small></span><svg><use href="#i-right"/></svg></button>
     <div id="body">
       <p id="hint" role="status"></p>
       <ul id="results"></ul>
       <div id="popular">
-        <h3>Currently available</h3>
+        <h3>Popular places</h3>
         <ul id="ready"></ul>
-        <h3>Coming soon</h3>
-        <p class="fine">Early versions. You can ride them now.</p>
-        <ul id="cities"></ul>
-      </div>
-      <div id="adding" hidden>
-        <header><button id="addback" class="quiet" type="button" aria-label="Back to the cities"><svg><use href="#i-left"/></svg></button><h3>Add your own city</h3></header>
-        <p class="lead"><strong>Give one prompt to your AI agent. It does all the work.</strong> We expect nothing else from you. No coding, no design.</p>
-        <ol>
-          <li><label for="addcity">Type your city, region and country</label><input id="addcity" type="text" placeholder="Portland, Oregon, USA" autocomplete="off" spellcheck="false" maxlength="80"></li>
-          <li><strong>Copy this message for your agent</strong>
-            <pre id="prompt" tabindex="0" aria-label="Prompt for your agent">Add <span id="promptcity">&lt;city&gt;</span>. Clone https://github.com/dannomayernotabot/jetpack-city and follow cities/README.md, setup included.
-Check sights and ordinary streets against real photos and open data, and keep fixing until two fresh rounds find no obvious flaws.
-Do all the work yourself. Ask me only for a sign-in or my OK, then open a pull request.</pre>
-            <button id="addcopy" type="button" aria-live="polite">Copy prompt</button></li>
-          <li><strong>Paste it into any AI coding agent</strong><p>On your computer: Codex, Cursor, Claude Code, Gemini CLI, Copilot or any other. A plain chat can’t do it.</p></li>
-          <li class="done"><strong>That’s it, you’re done</strong><p>Your agent builds and tests the city, shows you pictures and asks for your OK before sending it to us from your free GitHub account.</p></li>
-        </ol>
-        <p class="fine"><a id="addguide" href="https://github.com/dannomayernotabot/jetpack-city/blob/main/cities/README.md" target="_blank" rel="noopener">See the guide your agent follows</a></p>
       </div>
     </div>
   </section>
@@ -245,7 +229,7 @@ Do all the work yourself. Ask me only for a sign-in or my OK, then open a pull r
   <section>
     <header><h2 id="howtitle">How to play</h2><button id="howclose" class="quiet" aria-label="Close" autofocus><svg><use href="#i-close"/></svg></button></header>
     <div id="lessons" tabindex="0" role="region" aria-label="Controls">
-      <footer>Made by <a href="https://danno.fyi" target="_blank" rel="noopener">Danno</a></footer>
+      <footer><span>Based on</span> <a href="https://github.com/dannomayernotabot/jetpack-city" target="_blank" rel="noopener">Jetpack City</a> <span>by</span> <a href="https://danno.fyi" target="_blank" rel="noopener">Danno</a> · <a href="./licenses.txt" target="_blank" rel="noopener">Licences</a></footer>
     </div>
   </section>
 </dialog>

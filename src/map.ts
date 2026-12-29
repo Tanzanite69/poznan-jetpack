@@ -1,5 +1,6 @@
 import './map.css';
 import { say } from './guide';
+import { t } from './lang';
 import { MapSearch } from './mapsearch';
 import type { Stop } from './places';
 import { clamp, tileSize, toLocal } from './shared/geo';
@@ -11,7 +12,7 @@ import type { World } from './world';
 // It is made of whole pictures, painted by a worker for one piece of the city at one scale. Until the right one is there, the last ones are stretched.
 
 export interface MapRide { world: World; x: number; z: number; yaw: number; find(name: string): { x: number; z: number } | undefined }
-export interface MapActs { at(): MapRide | null; sights(): Stop[] | null; here(): { lat: number; lon: number; miles: boolean } | null; opened(open: boolean): void; firstMap(): boolean; drop(x: number, z: number, result?: Stop): void; jump(s: Stop): void; /** Looks for a text among all the cities. */ world(text: string): void }
+export interface MapActs { at(): MapRide | null; sights(): Stop[] | null; here(): { lat: number; lon: number; miles: boolean } | null; opened(open: boolean): void; firstMap(): boolean; drop(x: number, z: number, result?: Stop): void; jump(s: Stop): void; }
 /** The middle in metres, and CSS pixels for each metre. */
 interface View { x: number; z: number; k: number }
 /** far: the whole surroundings, always at the bottom. rough: a quick picture for while the map moves. sharp: what one looks at. */
@@ -23,7 +24,7 @@ const NEAR = 400, FAR = 40000, REACH = 34000;
 /** Pixels of a sharp picture. More would need more memory than the city around it. */
 const MOST = 5.7e6;
 const $ = (id: string) => document.getElementById(id)!;
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = t(text); return e; };
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, about: Record<string, string>, ...inside: Element[]) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in about) e.setAttribute(k, about[k]); e.append(...inside); return e; };
 const set = (e: HTMLElement, text: string) => { if (e.textContent !== text) e.textContent = text; };
 const discard = (s: Sheet) => { s.canvas.remove(); s.canvas.width = s.canvas.height = 0; };
@@ -31,15 +32,15 @@ const touch = matchMedia('(pointer: coarse)').matches;
 
 function button(name: string, icon: string, press: () => void) {
   const b = el('button');
-  b.type = 'button'; b.setAttribute('aria-label', name); b.append(svg('svg', {}, svg('use', { href: `#i-${icon}` }))); b.onclick = press;
+  b.type = 'button'; b.setAttribute('aria-label', t(name)); b.append(svg('svg', {}, svg('use', { href: `#i-${icon}` }))); b.onclick = press;
   // A click must not leave the keyboard there, or the space bar would press the button again.
   b.onmousedown = (e) => e.preventDefault();
   return b;
 }
 function build(map: BigMap, find: HTMLElement) {
   const box = el('section'), dim = el('div', 'dim'), lift = el('div', 'lift'), card = el('div', 'card'), land = el('div', 'land'), drift = el('div', 'drift'), about = el('div', 'about'), pin = el('div', 'pin');
-  box.id = 'bigmap'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Map');
-  land.tabIndex = -1; land.setAttribute('aria-label', 'Map. The arrow keys move it, plus and minus zoom, Enter drops you in.');
+  box.id = 'bigmap'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('Map'));
+  land.tabIndex = -1; land.setAttribute('aria-label', t('Map. The arrow keys move it, plus and minus zoom, Enter drops you in.'));
   const point = svg('polygon', { points: '0,-11.25 7.65,9 0,4.5 -7.65,9' }), arrow = svg('svg', { viewBox: '-22 -22 44 44', 'aria-hidden': 'true' }, point);
   drift.append(arrow); land.append(drift);
   const say = el('p', 'say'), close = button('Close the map', 'close', () => map.close()), tools = el('div', 'tools'), zoom = el('div'), foot = el('footer'), scale = el('span', 'scale');
@@ -114,8 +115,8 @@ export class BigMap {
     say.hidden = false;
     if (this.act.firstMap()) {
       const examples = el('span', '', 'for a street, a school or a place you love, ');
-      say.replaceChildren('Search ', examples, touch ? 'or tap anywhere to drop in' : 'or click anywhere to drop in');
-    } else say.textContent = touch ? 'or tap the map to drop in' : 'or click anywhere to drop in';
+      say.replaceChildren(t('Search '), examples, t(touch ? 'or tap anywhere to drop in' : 'or click anywhere to drop in'));
+    } else say.textContent = t(touch ? 'or tap the map to drop in' : 'or click anywhere to drop in');
     this.search.reset(); this.measure();
     this.middle = { x: r.x, z: r.z }; this.aim = this.glide = this.roll = null; this.retry = 0; this.pending = new Set(); this.ready = performance.now() + 350;
     this.view = { x: r.x, z: r.z, k: this.usual() }; this.moved = 0;
@@ -349,7 +350,7 @@ export class BigMap {
     if (!o || !w || (this.asking && !rest)) return;
     const s = this.sight(o.x, o.y);
     this.ui.land.classList.toggle('sight', !!s);
-    if (s) return this.tell(s.name, `${s.everyday ?? say(s.kind)} · Click to go there`);
+    if (s) return this.tell(s.name, `${t(s.everyday ?? say(s.kind))} · ${t('Click to go there')}`);
     if (!rest) this.asking = true;
     const at = this.metres(o.x, o.y);
     let p: MapPlace | null = null;
@@ -357,7 +358,7 @@ export class BigMap {
     if (!rest) this.asking = false;
     if (!this.open || !this.over || (rest && (this.over !== o || String(this.metres(o.x, o.y)) !== String(at)))) return;
     if (this.over !== o && this.sight(this.over.x, this.over.y)) return void this.learn();
-    const name = (p?.wet ? p.water ?? p.park : p?.park ?? p?.street ?? p?.water) ?? p?.area ?? '', drop = p?.wet ? 'Click to drop in on the shore' : 'Click to drop in';
+    const name = (p?.wet ? p.water ?? p.park : p?.park ?? p?.street ?? p?.water) ?? p?.area ?? '', drop = t(p?.wet ? 'Click to drop in on the shore' : 'Click to drop in');
     this.tell(name, p?.area && !p.wet && p.area !== name ? `${p.area} · ${drop}` : drop);
     if (this.over !== o) void this.learn(); else if (!rest) this.waiting = window.setTimeout(() => void this.learn(true), 200);
   }

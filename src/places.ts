@@ -364,7 +364,7 @@ export function sift(features: Photon['features']): Nearby[] {
 export async function around(text: string, at: { lat: number; lon: number }, reach: number, signal: AbortSignal): Promise<Nearby[]> {
   const n = reach / 111320, e = n / Math.cos((at.lat * Math.PI) / 180), box = [at.lon - e, at.lat - n, at.lon + e, at.lat + n].map((v) => v.toFixed(4)).join();
   // Roughly where the city is will do.
-  const r = await fetch(`https://photon.komoot.io/api/?limit=12&lang=en&zoom=12&lat=${at.lat.toFixed(2)}&lon=${at.lon.toFixed(2)}&bbox=${box}&q=${encodeURIComponent(text)}`, { signal });
+  const r = await fetch(`https://photon.komoot.io/api/?limit=12&lang=default&zoom=12&lat=${at.lat.toFixed(2)}&lon=${at.lon.toFixed(2)}&bbox=${box}&q=${encodeURIComponent(text)}`, { signal });
   if (!r.ok) throw new Error(`search ${r.status}`);
   return sift(((await r.json()) as Photon).features);
 }
@@ -380,6 +380,11 @@ export function readHash(hash: string): Place | null {
   const [x, z, up] = offset.map(Number);
   if (p.exact && p.look !== undefined && offset.length === 3 && Math.hypot(x, z) <= 1000 && Math.abs(up) <= 90) p.aim = [x, z, up];
   return p;
+}
+/** Where the page begins: at the spot in its address if that lies in or near Poznań, otherwise on the Old Market. */
+export function wanted(hash: string): Place {
+  const p = readHash(hash);
+  return p && distance(p, START) < 40000 ? { ...p, cc: START.cc, name: START.name } : START;
 }
 export function writeHash(p: Place): string {
   // A metre more or less puts somebody on the wrong side of a wall.
