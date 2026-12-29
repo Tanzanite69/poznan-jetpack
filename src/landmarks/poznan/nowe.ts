@@ -195,6 +195,28 @@ function avenida() {
   return k.done(f.mesh());
 }
 
+// ---- Brama Poznania: a blind block of pale concrete that floats over the bank, cut in two by a gap that points at the cathedral. A glass bridge leads
+// over the Cybina to the brick lock of the old fortress. ESTIMATED: heights, and the ground, which falls to the river in truth.
+function brama() {
+  const k = new Kit(), f = new Facade(), WHITE = 0xe3e3df, JOINT = 0xb9b9b3, BRICK = 0x9d6248, LOW = 3.4, TOP = 17.6, bulbs: G[] = [];
+  const NORTH: P2[] = [[-10.4, -16.4], [10.5, -16.4], [10.5, -5.1], [-10.5, 5.4]], SOUTH: P2[] = [[10.4, -2.7], [10.4, 16.4], [-10.5, 16.3], [-10.5, 7.8]];
+  for (const m of [NORTH, SOUTH]) { k.add('stone', prism(m, LOW, TOP, WHITE)); for (const [a, b] of edges(cw(m))) { const o = on(a, b); k.add('concrete', ...o.at(...[6.2, 9, 11.8, 14.6].map(y => block(o.L, .06, .04, 0, y, -.01, JOINT)), ...Array.from({ length: Math.floor(o.L / 5) }, (_, i) => block(.05, TOP - LOW, .04, -o.L / 2 + (i + 1) * 5, LOW, -.01, JOINT)))); } }
+  // Long low windows, dark glass below the floating edge, bridges in the gap.
+  for (const [a, b, t, w] of [[[-10.5, 16.3], [10.4, 16.4], .44, 14], [[10.4, 16.4], [10.4, -2.7], .5, 9], [[10.5, -16.4], [-10.4, -16.4], .5, 12]] as [P2, P2, number, number][]) { const o = on(b, a), X = (.5 - t) * o.L; k.add('glass', ...o.at(block(w, 2.5, .12, X, LOW + 1, -.02, 0x44565e))).add('steel', ...o.at(...Array.from({ length: Math.round(w / 2) + 1 }, (_, i) => block(.08, 2.5, .16, X - w / 2 + i * w / Math.round(w / 2), LOW + 1, -.04, 0x3b4347)))); }
+  f.ring([[-8.8, -14.6], [8.8, -14.6], [8.8, -5.8], [-8.8, 3]], 0, LOW, { style: 'glass', colour: 0x526871, bay: 2.4, floor: LOW }); f.ring([[8.8, -.4], [8.8, 14.6], [-8.8, 14.6], [-8.8, 8.4]], 0, LOW, { style: 'glass', colour: 0x526871, bay: 2.4, floor: LOW });
+  for (const [x, y] of [[-4, 7.6], [2, 12]]) k.add('glass', block(2, 2.6, 2.1, x, y, 1.3 - x * .5, 0x7f9aa6)); bulbs.push(...[-8, -4, 0, 4].map(x => block(.7, .08, .2, x, .1, 1.3 - x * .5, 0xfff0d0)));
+  // Terraces and steps to the water, the small cube beside them.
+  k.add('concrete', prism([[-24, 4], [-11, 4], [-11, 24], [-24, 24]], -4, .1, 0xc3c2bb), ...Array.from({ length: 8 }, (_, i) => block(14, .5, .8, -4, .5 + i * .0, 17.2 + i * .8, 0xcfcec8).translate(0, -.45 - i * .42, 0)), block(.5, 3.4, 12, 6.6, -2.6, 22, WHITE)).add('stone', prism(rect(5.4, 5.4, 9.6, 20.6), -2, 4, WHITE));
+  // The glass bridge: floor, flat roof, panes with thin posts, two piers in the river.
+  { const x0 = -84.7, x1 = -10.4, L = x1 - x0, m = (x0 + x1) / 2, z = -6, y = LOW + .1; k.add('concrete', block(L, .5, 3.6, m, y, z, 0xd9d9d4), block(L, .45, 4, m, y + 3.4, z, 0xe6e6e2), ...[-60, -34].map(x => block(.7, 9, 2.4, x, y - 9, z, 0xb5b4ac)));
+    k.add('glass', ...[-1, 1].map(s => block(L, 2.9, .08, m, y + .5, z + s * 1.7, 0x8fa9b2))).add('steel', ...[-1, 1].flatMap(s => Array.from({ length: 38 }, (_, i) => block(.09, 2.9, .14, x0 + (i + .5) * L / 38, y + .5, z + s * 1.74, 0x5d686c)))); bulbs.push(...Array.from({ length: 19 }, (_, i) => block(2.4, .06, .2, x0 + (i + .5) * L / 19, y + 3.33, z, 0xfff0d0))); }
+  // Śluza Katedralna: brick with a cornice, loopholes, earth and grass on its back.
+  { const x = -91.1, z = -5.6, p: P2[] = rect(12.6, 26.5, x, z), H = 7.2; k.add('brick', prism(p, -4, H, BRICK), ...cornice(p, [[H - .5, .22, .3], [H - .2, .4, .35], [2, .1, .25]], 0x8a5440), ...[[x, z - 10, 5], [x, z + 10, 5]].map(([a, b, r]) => post(r + .6, r + .6, H + 1.3, a, -.2, b, BRICK, 12)));
+    k.add('grass', prism(outset(p, .1), H + .1, H + 1.7, 0x6f8248, outset(p, -2.6)), ...[-10, 10].map(d => dye(new THREE.CylinderGeometry(2, 5.7, 1.4, 12).translate(x, H + 1.8, z + d), 0x6f8248)));
+    for (const [a, b] of edges(cw(p))) { const o = on(a, b), n = Math.round(o.L / 3.4); k.add('stone', ...o.at(...Array.from({ length: n }, (_, i) => block(.8, .9, .1, -o.L / 2 + (i + .5) * o.L / n, 3.9, -.02, 0x2b2723)))).add('brick', ...o.at(...Array.from({ length: n }, (_, i) => block(1.2, .22, .2, -o.L / 2 + (i + .5) * o.L / n, 4.8, -.05, 0x8a5440)))); } }
+  return k.done(f.mesh(), lights(bulbs, 0xffe6b8));
+}
+
 export default [
   { name: 'Andersia Tower', lat: 52.400999, lon: 16.925866, look: 30, build: andersia, move: night(0xd8e6ff, .25, 24) },
   { name: 'Poznańskie Centrum Finansowe', lat: 52.400714, lon: 16.926635, look: 30, build: pfc, move: night(0xd8e6ff, .25, 24) },
@@ -203,4 +225,5 @@ export default [
   { name: 'AND2', lat: 52.401263, lon: 16.925089, look: 30, build: and2, move: night(0xd8e6ff, .25, 24) },
   { name: 'Dworzec Główny', lat: 52.402725, lon: 16.912854, look: 11.2, build: station, move: night(0xdfe8ff, .35, 16) },
   { name: 'Avenida', lat: 52.400742, lon: 16.913441, look: 11.2, build: avenida, move: night(0xffe8c8, .25, 14) },
+  { name: 'Brama Poznania', lat: 52.412324, lon: 16.951665, look: 4, build: brama, move: night(0xfff0dc, .4, 12) },
 ] satisfies Landmark[];
