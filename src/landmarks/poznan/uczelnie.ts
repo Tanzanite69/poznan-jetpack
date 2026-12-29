@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Landmark } from '../index';
 import { Facade, flood, lights, shine } from '../kit';
-import { beam, block, cornice, Kit, outset, post, prism, type P2 } from './kit';
+import { beam, block, column, cornice, Kit, lathe, ngon, outset, plate, post, prism, type P2 } from './kit';
 import { between, cw, edges, grid, len, panes, slab, solid, spread, word } from './bits';
 import { on, type G } from './stare';
 
@@ -88,8 +88,76 @@ function altum() {
   return k.done(f.mesh(), lights(red, 0xff3020));
 }
 
+// ---- Uniwersytet Ekonomiczny: grey-brown stone, square pillars three floors high between tall windows, a low top floor over the cornice.
+function ekonomiczny() {
+  const k = new Kit(), f = new Facade(), STONE = 0xa39682, PALE = 0xb3a792, DARK = 0x3b3a36, H = 21.5;
+  const OUT: P2[] = [[-11.1, -17.9], [-12.1, 37.1], [-6, 37.2], [-5.6, 38.8], [4, 44.8], [13, 34.7], [13.5, 26.2], [13, 19.6], [14.3, 19.5], [14.3, 16.5], [13, 16.6], [13, 13.1], [17.1, 5.7], [18.4, -2], [17.3, -7.6], [13.6, -14.1], [14, -36], [6.8, -36.1], [-10.7, -38.8]], p = cw(OUT);
+  f.ring(p, 3.2, H - 4.4, { style: 'plaster', colour: STONE, bay: 3.4, floor: 4.6, above: true }); f.ring(p, H - 4.4, H - .6, { style: 'plaster', colour: STONE, bay: 3.4, floor: 3.8, above: true });
+  k.add('ashlar', prism(outset(p, .25), 0, 3.2, 0x958975), ...cornice(p, [[3, .3, .4], [H - 4.9, .75, .55], [H - .7, .35, .9]], PALE)).add('concrete', prism(outset(p, -.4), H, H + .15, 0x77756e));
+  // The front to Aleja Niepodległości: a row of square pillars, dark tall windows behind, three doors.
+  { const o = on([-12.1, 37.1], [-11.1, -17.9]), n = 13, s = (o.L - 6) / n; k.add('glass', ...o.at(slab(o.L - 4, H - 9, .12, 0, 3.6, 0x3a474d))).add('paint', ...o.at(...[7.4, 11.6].map(y => slab(o.L - 4, 1.1, .3, 0, y, 0x6f675a)), ...Array.from({ length: n }, (_, i) => slab(.14, H - 9, .2, -o.L / 2 + 3 + (i + .5) * s, 3.6, DARK))));
+    k.add('stone', ...o.at(...Array.from({ length: n + 1 }, (_, i) => block(1.25, H - 8, 1.1, -o.L / 2 + 3 + i * s, 3.2, -.55, PALE)), ...[-1, 1].map(e => block(2.4, H - 4.9, .7, e * (o.L / 2 - 1.2), 0, -.3, STONE)), block(o.L - 1, .8, 1.5, 0, H - 5.6, -.6, PALE)));
+    k.add('wood', ...o.at(...[-1, 0, 1].map(i => slab(1.9, 3, .4, i * s * 1 + s / 2 * 0, .1, 0x4b3526)))).add('stone', ...o.at(...Array.from({ length: 4 }, (_, i) => block(s * 3 + 3 + i * .7, .22, .4, 0, .66 - i * .22, -1.4 - i * .4 - .0, PALE)), block(s * 3 + 1, .5, 1.6, 0, 3.1, -.7, PALE))); }
+  k.add('paint', block(9, 2.6, 7, 1, H, 0, 0x9a968c), block(6, 2.2, 5, -2, H, -26, 0x9a968c));
+  return k.done(f.mesh());
+}
+
+// ---- Collegium Iuridicum: sandstone in the style of the northern Renaissance, scrolled gables over a steep roof of tiles, a many-sided bay in the west.
+function iuridicum() {
+  const k = new Kit(), f = new Facade(), SAND = 0xbfae8c, TRIM = 0xcdbd9b, TILE = 0x8f4b3b, H = 18.4, TOP = 27;
+  const OUT: P2[] = [[-3.1, -7.4], [-3, -17.1], [-17.4, -17.2], [-17.6, 7.5], [-18.8, 7.5], [-18.3, 15.2], [-18.9, 19], [-2.8, 18.6], [-2.8, 16.9], [20.3, 16.6], [21, -7.2]], p = cw(OUT);
+  f.ring(p, 4, H, { style: 'plaster', colour: SAND, bay: 3, floor: 4.8, above: true }); f.ring(p, .8, 4, { style: 'hall', colour: 0xac9b7a, bay: 3, floor: 3.2 }); k.add('ashlar', prism(outset(p, .2), 0, .9, 0x9c8c6e));
+  k.add('stone', ...cornice(p, [[3.9, .2, .4], [8.6, .14, .28], [13.4, .14, .28], [H - .4, .5, .7]], TRIM));
+  // Two roofs with their ridges crossing over the corner.
+  k.add('tiles', prism([[-3, -7.7], [21.2, -7.4], [20.6, 17], [-3, 17.1]], H + .2, TOP, TILE, [[-3, 4.7], [14, 4.8], [14, 4.9], [-3, 4.8]]), prism([[-17.7, -17.5], [-2.8, -17.4], [-2.6, 18.9], [-19, 19.2]], H + .2, TOP + .6, TILE, [[-10.4, -11], [-10.3, -11], [-10.3, 13], [-10.4, 13]]));
+  const gab = (w: number, h: number) => { const s = new THREE.Shape(), t = w / 2; s.moveTo(-t, 0); s.lineTo(t, 0); s.lineTo(t, h * .16); s.quadraticCurveTo(t * .74, h * .18, t * .74, h * .42); s.lineTo(t * .8, h * .46); s.quadraticCurveTo(t * .44, h * .5, t * .44, h * .74); s.lineTo(t * .5, h * .78); s.quadraticCurveTo(t * .3, h * .98, 0, h); s.quadraticCurveTo(-t * .3, h * .98, -t * .5, h * .78); s.lineTo(-t * .44, h * .74); s.quadraticCurveTo(-t * .44, h * .5, -t * .8, h * .46); s.lineTo(-t * .74, h * .42); s.quadraticCurveTo(-t * .74, h * .18, -t, h * .16); s.lineTo(-t, 0); return s; };
+  const gable = (a: P2, b: P2, x: number, w: number, h: number) => { const o = on(a, b), q = plate(gab(w, h), .7, -.25, SAND, 5).translate(x, H + .2, 0), n = Math.max(1, Math.round(w / 3.2)); k.add('stone', ...o.at(q, ...[.17, .45, .77].map((y, i) => slab(w * [1, .8, .5][i], .25, .42, x, H + h * y, TRIM)), post(.28, .1, 1.5, x, H + h, -.1, TRIM, 6), ...[-1, 1].map(s => post(.2, .06, 1.1, x + s * w * .4, H + h * .46, -.1, TRIM, 6)))).add('glass', ...o.at(...Array.from({ length: n }, (_, i) => slab(1.1, h * .2, .3, x + (i - (n - 1) / 2) * w * .55 / n, H + h * .22, 0x35424a)), slab(.9, h * .16, .3, x, H + h * .53, 0x35424a)));
+    k.add('tiles', ...o.at(prism([[x - w * .42, .3], [x + w * .42, .3], [x + w * .42, 7], [x - w * .42, 7]], H, H + h * .86, TILE, [[x - .05, .3], [x + .05, .3], [x + .05, 7], [x - .05, 7]]))); };
+  gable([20.3, 16.6], [-2.8, 16.9], -7.4, 7.4, 7.6); gable([20.3, 16.6], [-2.8, 16.9], 4.2, 5.4, 6); gable([-2.8, 18.6], [-18.9, 19], -3.4, 7.8, 8.4); gable([21, -7.2], [20.3, 16.6], 5.6, 8.4, 8); gable([21, -7.2], [20.3, 16.6], -7, 5, 5.6);
+  // The bay at the western end: five sides, a low roof of its own.
+  { const B = ngon(3.7, 8, Math.PI / 8, -16.4, 16.4); f.ring(B, 4, H + 2.6, { style: 'plaster', colour: SAND, bay: 1.9, floor: 4.9, above: true }); k.add('ashlar', prism(ngon(3.9, 8, Math.PI / 8, -16.4, 16.4), 0, 4.1, 0xac9b7a)).add('stone', ...cornice(cw(B), [[8.6, .15, .3], [13.4, .15, .3], [H + 2.4, .35, .5]], TRIM)).add('tiles', prism(ngon(4, 8, Math.PI / 8, -16.4, 16.4), H + 2.8, H + 6.4, TILE, ngon(.3, 8, Math.PI / 8, -16.4, 16.4))); }
+  // Dormers, chimneys, the stone fence with its posts.
+  for (const [x, z] of [[-3.4, 12.4], [8.6, 11], [15.6, 11], [2.6, 11]]) k.add('stone', block(1.7, 2, 2.6, x, H + 2.6, z, SAND)).add('tiles', prism([[x - 1.1, z - 1.6], [x + 1.1, z - 1.6], [x + 1.1, z + 1.7], [x - 1.1, z + 1.7]], H + 4.6, H + 5.7, TILE, [[x - .05, z - 1.6], [x + .05, z - 1.6], [x + .05, z + 1.7], [x - .05, z + 1.7]])).add('glass', block(1, 1.4, .1, x, H + 2.9, z + 1.33, 0x35424a));
+  k.add('brick', ...[[-8, -8], [6, -2], [13, 1]].map(([x, z]) => block(1.2, 5.6, .9, x, TOP - 3.6, z, 0x7f4a3c)));
+  for (let i = 0; i <= 12; i++) { const x = -19 + i * 3.4; k.add('stone', block(.6, 1.7, .6, x, 0, 24.6, TRIM)); if (i < 12) k.add('stone', block(2.8, .5, .4, x + 1.7, 0, 24.6, 0xac9b7a)).add('steel', block(2.8, .06, .06, x + 1.7, 1.35, 24.6, 0x2b2d2e), ...[-1, -.5, 0, .5, 1].map(d => block(.05, .9, .05, x + 1.7 + d, .5, 24.6, 0x2b2d2e))); }
+  return k.done(f.mesh());
+}
+
+// ---- Collegium Maius: a palace of 1910 around two courts. Brown stone below, light plaster and tall pilasters above, a round middle under the great dome.
+// ESTIMATED: all above the ground floor is from memory and the plan, no free photo of it was at hand.
+function maius() {
+  const k = new Kit(), f = new Facade(), PLASTER = 0xd3c7ad, STONE = 0x9a7f62, TRIM = 0xc2b192, TILE = 0x8a4a3a, COPPER = 0x6f9685, H = 17;
+  const bow: P2[] = [[11.2, 31.1], [10.2, 33.4], [8.5, 35.2], [5.4, 37.5], [3, 38.4], [-1.3, 38.3], [-6.1, 36.7], [-8.8, 33.7], [-10.1, 31.1]];
+  const OUT: P2[] = [[-43.3, -9], [-44.3, -11.9], [-45.4, -14.9], [-45.8, -30.7], [-28.3, -30.8], [-28.4, -8.3], [-10.2, -8.3], [-10.1, -16.9], [10, -16.9], [10.2, -9.1], [32.9, -8.6], [32.9, -21.3], [27, -21.5], [27, -31.2], [43.6, -31], [43.9, -9], [44.7, -8.9], [44.8, 24.3], [44.5, 24.5], [44.5, 31.1], ...bow, [-28.6, 31.3], [-43.4, 31.3]];
+  const YARDS: P2[][] = [[[16.9, 8.5], [17.4, 11.9], [16.7, 14.4], [15, 16.1], [15, 20.1], [28.5, 20.2], [28.3, 2.5], [14.7, 2.3], [14.9, 6.2]], [[-14.4, 6.7], [-14.6, 3], [-27.5, 2.8], [-27.4, 20.8], [-14, 20.2], [-14.3, 16.4], [-16.2, 14.4], [-16.9, 11.6], [-16.3, 8.6]]], p = cw(OUT);
+  f.ring(p, 0, 5.4, { style: 'hall', colour: STONE, bay: 3.6, floor: 5.4 }); f.ring(p, 5.4, H, { style: 'plaster', colour: PLASTER, bay: 3.6, floor: 5.6, above: true }); for (const y of YARDS) f.ring(outset(y, 0).reverse(), .1, H, { style: 'plaster', colour: PLASTER, bay: 3.4, floor: 5.4 });
+  const band = (y: number, out: number, h: number, c: number) => solid(outset(p, out), YARDS, y, y + h, c);
+  k.add('stone', band(5.2, .3, .45, TRIM), band(H - .5, .8, .7, TRIM)).add('ashlar', band(0, .3, 1, 0x7f684f)).add('concrete', ...YARDS.map(y => prism(y, 0, .12, 0x9a978d)));
+  // Flat pilasters two floors high on the outer fronts.
+  k.add('stone', ...edges(p).flatMap(([a, b]) => { const L = len(a, b), m = between(a, b, .5); if (L < 9 || m[1] < 0 && Math.abs(m[0]) < 40) return []; const n = Math.round(L / 3.6), o = on(a, b); return o.at(...Array.from({ length: n + 1 }, (_, i) => [slab(.7, H - 6.6, .22, -L / 2 + i * L / n, 5.7, TRIM), slab(1, .6, .34, -L / 2 + i * L / n, H - 1.1, TRIM)]).flat()); }));
+  // Mansard roofs wing by wing: steep below, flat above.
+  const roof = (x0: number, z0: number, x1: number, z1: number) => { const r = (d: number): P2[] => [[x0 + d, z0 + d], [x1 - d, z0 + d], [x1 - d, z1 - d], [x0 + d, z1 - d]]; k.add('tiles', prism(r(-.3), H + .2, H + 4.6, TILE, r(2.6)), prism(r(2.6), H + 4.6, H + 6.4, TILE, r(Math.min(x1 - x0, z1 - z0) / 2 - .1)));
+    for (const [n, L, at] of [[Math.floor((x1 - x0) / 7), x1 - x0, 0], [Math.floor((z1 - z0) / 7), z1 - z0, 1]] as number[][]) for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const u = (i + .5) * L / n, [x, z] = at ? [s < 0 ? x0 + .9 : x1 - .9, z0 + u] : [x0 + u, s < 0 ? z0 + .9 : z1 - .9]; k.add('stone', block(1.9, 2.1, 1.9, x, H + .9, z, PLASTER), block(2.2, .25, 2.2, x, H + 3, z, TRIM)).add('glass', block(at ? 1.96 : 1.1, 1.4, at ? 1.1 : 1.96, x, H + 1.2, z, 0x35424a)); } };
+  roof(-43.4, 20.8, -10, 31.3); roof(11, 20.8, 44.5, 31.2); roof(-43.4, -30.7, -28.3, 20.8); roof(28.4, -30.9, 43.8, 20.8); roof(-28.3, -8.4, 32.8, 2.6);
+  k.add('concrete', prism([[-14, -16.8], [10, -16.8], [13, 2], [14.8, 20], [-14, 20], [-14, 2]], H - .3, H + .3, 0x77756e));
+  // Pavilions with low curved gables at both ends of the front.
+  for (const x of [-37.5, 38.5]) { const s = new THREE.Shape(); s.moveTo(-6.2, 0); s.lineTo(6.2, 0); s.lineTo(6.2, 1); s.quadraticCurveTo(3.8, 1.4, 3.2, 3.6); s.quadraticCurveTo(0, 5.8, -3.2, 3.6); s.quadraticCurveTo(-3.8, 1.4, -6.2, 1); s.lineTo(-6.2, 0); k.add('stone', ...on([x + 6, 31.2], [x - 6, 31.3]).at(plate(s, .8, -.5, PLASTER, 6).translate(0, H + .2, 0), slab(6.4, .3, .7, 0, H + 3.7, TRIM), slab(12.6, .3, .7, 0, H + 1.1, TRIM))).add('glass', ...on([x + 6, 31.2], [x - 6, 31.3]).at(slab(1.6, 1.8, .6, 0, H + 1.6, 0x35424a))); }
+  // The bow of the main door: columns on a base of brown stone, a balcony, an attic.
+  { const c = bow.map(([x, z]): P2 => [x * 1.04, 31 + (z - 31) * 1.06]); for (let i = 0; i < c.length; i++) k.add('stone', ...column(c[i][0], c[i][1], 5.6, H - 6.2, .5, TRIM, true, 10)); const q: P2[] = [...bow, [-10.1, 24], [11.2, 24]]; k.add('stone', prism(outset(cw(q), .9), H - .5, H + .3, TRIM), prism(outset(cw(q), .1), H + .3, H + 2.6, PLASTER), prism(outset(cw(q), .5), H + 2.6, H + 3, TRIM), prism(outset(cw(q), .9), 5.1, 5.6, TRIM)).add('concrete', prism(outset(cw(q), -.2), H + 3, H + 3.1, 0x77756e));
+    k.add('wood', ...on([4, 38.6], [-2.4, 38.6]).at(slab(3.4, 4.2, .5, 0, .2, 0x4a3425))).add('ashlar', ...[-3.2, 4.8].map(x => block(1.4, 5.2, 1.6, x, 0, 38.2, 0x8a7055))).add('stone', ...Array.from({ length: 5 }, (_, i) => block(11 + i * .8, .2, .45, .8, .9 - i * .2, 39.4 + i * .45, TRIM))); }
+  // Drum and dome over the round hall.
+  { const x = .4, z = 12, y = H + .3, C = (r: number, h0: number, h1: number, c: number) => prism(ngon(r, 32, 0, x, z), y + h0, y + h1, c); k.add('stone', C(11.6, 0, 3.4, PLASTER), C(12, 3.4, 3.9, TRIM), C(10.2, 3.9, 9, PLASTER), C(10.9, 9, 9.7, TRIM)); const D = ngon(10.35, 16, Math.PI / 16, x, z);
+    k.add('glass', ...edges(cw(D)).flatMap(([a, b]) => on(a, b).at(slab(1.7, 3.6, .25, 0, y + 4.6, 0x35424a)))).add('stone', ...D.map(([u, v]) => post(.42, .38, 5, u, y + 3.9, v, TRIM, 8)));
+    const line: P2[] = Array.from({ length: 10 }, (_, i) => { const a = i / 9 * 1.36; return [10.4 * Math.cos(a), 10.2 * Math.sin(a)]; }); k.add('copper', lathe([...line, [2.1, 10.2], [2.1, 10.5]], COPPER, 32).translate(x, y + 9.7, z), ...Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return line.slice(1).map((q, j) => beam([x + Math.cos(a) * line[j][0], y + 9.75 + line[j][1], z + Math.sin(a) * line[j][0]], [x + Math.cos(a) * q[0], y + 9.75 + q[1], z + Math.sin(a) * q[0]], .16, 0x7fa594, 3)); }).flat());
+    k.add('stone', ...ngon(1.7, 8, 0, x, z).map(([u, v]) => post(.2, .2, 2.6, u, y + 20.1, v, TRIM, 6))).add('copper', lathe([[2.2, 0], [2.3, .3], [1.7, .9], [.8, 1.8], [.25, 2.6], [.08, 4.4], [0, 4.5]], COPPER, 16).translate(x, y + 22.6, z)).add('gold', post(.35, .35, .5, x, y + 26.6, z, 0xc9a24a, 8)); }
+  return k.done(f.mesh());
+}
+
 export default [
   { name: 'Politechnika Poznańska', lat: 52.404176, lon: 16.949673, look: 0, build: politechnika, move: night(0xffe9c9, .3, 12) },
   { name: 'Collegium Novum', lat: 52.403652, lon: 16.921302, look: -31, build: novum },
   { name: 'Collegium Altum', lat: 52.404753, lon: 16.921548, look: 11, high: true, build: altum, move: night(0xffd9b0, .25, 14) },
+  { name: 'Uniwersytet Ekonomiczny', lat: 52.406198, lon: 16.918384, look: -30, build: ekonomiczny },
+  { name: 'Collegium Iuridicum', lat: 52.4079, lon: 16.914838, look: 10, build: iuridicum },
+  { name: 'Collegium Maius', lat: 52.409831, lon: 16.919156, look: 20, high: true, build: maius, move: night(0xffdca0, .3, 18) },
 ] satisfies Landmark[];
