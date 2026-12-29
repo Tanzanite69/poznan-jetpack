@@ -481,7 +481,7 @@
    52.408364,
    16.941593
   ],
-  "address": "Chwaliszewo 71",
+  "address": "Chwaliszewo",
   "color": "#c3b99f",
   "trim": "#d3cbb6",
   "floors": 5,
@@ -523,7 +523,7 @@
    52.408292,
    16.940765
   ],
-  "address": "Chwaliszewo 74",
+  "address": "Chwaliszewo",
   "color": "#c9b981",
   "trim": "#d9cda3",
   "windows": "punched",
@@ -619,7 +619,7 @@
    52.408675,
    16.942556
   ],
-  "address": "Chwaliszewo 65/66",
+  "address": "Chwaliszewo",
   "color": "#b9ab88",
   "trim": "#82775f",
   "windows": "punched",
@@ -736,6 +736,187 @@
   "windows": "punched",
   "source": "https://www.mapillary.com/app/?pKey=367322228759129",
   "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411786,
+   16.904263
+  ],
+  "address": "Rynek Jeżycki 2",
+  "color": "#cdbfa0",
+  "trim": "#ddd2b8",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d9d8d2"
+  },
+  "signs": [
+   {
+    "text": "SKLEP FIRMOWY",
+    "shape": "band",
+    "board": "#1f7a45",
+    "ink": "#f4f6ee",
+    "light": "none",
+    "street": "Rynek Jeżycki"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=458983249950106",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41191,
+   16.903952
+  ],
+  "address": "Rynek Jeżycki 1",
+  "color": "#d8c793",
+  "trim": "#e4d9b6",
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cdb98a"
+  },
+  "signs": [
+   {
+    "text": "POCZTA POLSKA",
+    "shape": "band",
+    "board": "#b8282c",
+    "ink": "#ffffff",
+    "light": "none",
+    "street": "Rynek Jeżycki"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=458983249950106",
+  "sure": 0.88,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411961,
+   16.903331
+  ],
+  "address": "Kraszewskiego",
+  "color": "#ddcdb8",
+  "trim": "#ebe2d3",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d3c0a6"
+  },
+  "signs": [
+   {
+    "text": "CHATA POLSKA",
+    "shape": "band",
+    "board": "#b3242a",
+    "ink": "#ffffff",
+    "light": "lit",
+    "street": "Józefa Kraszewskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=458983249950106",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.412168,
+   16.903406
+  ],
+  "address": "Kraszewskiego 3",
+  "color": "#b3b8b6",
+  "trim": "#d6d8d4",
+  "floors": 4,
+  "windows": "punched",
+  "signs": [
+   {
+    "text": "APTEKA",
+    "shape": "band",
+    "board": "#b5262c",
+    "ink": "#ffffff",
+    "light": "lit",
+    "street": "Józefa Kraszewskiego"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=458983249950106",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411842,
+   16.905528
+  ],
+  "address": "Rynek Jeżycki",
+  "color": "#adb5b0",
+  "trim": "#c9cfca",
+  "floors": 5,
+  "windows": "bay",
+  "signs": [
+   {
+    "text": "MARKET MEDYCZNY",
+    "shape": "window",
+    "ink": "#f0f0ea",
+    "light": "none",
+    "street": "Rynek Jeżycki"
+   },
+   {
+    "text": "ŻABKA",
+    "shape": "band",
+    "board": "#0f6b33",
+    "ink": "#f4fff4",
+    "light": "lit",
+    "street": "Rynek Jeżycki"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=7603442973047704",
+  "sure": 0.95,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.4117,
+   16.905446
+  ],
+  "address": "Rynek Jeżycki",
+  "color": "#dbc6b2",
+  "trim": "#e7d8c8",
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#d3bca6"
+  },
+  "signs": [
+   {
+    "text": "STOMATOLOGIA",
+    "shape": "letters",
+    "ink": "#8d2f27",
+    "light": "none",
+    "street": "Rynek Jeżycki"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=7603442973047704",
+  "sure": 0.93,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.41206,
+   16.905511
+  ],
+  "address": "Rynek Jeżycki",
+  "color": "#d3c89c",
+  "trim": "#e2dabb",
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfc6a4"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=7603442973047704",
+  "sure": 0.88,
   "wall": "stucco"
  }
 ]
