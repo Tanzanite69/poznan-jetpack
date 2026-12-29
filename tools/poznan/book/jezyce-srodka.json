@@ -1572,5 +1572,114 @@
   "source": "https://www.mapillary.com/app/?pKey=873434605608885",
   "sure": 0.78,
   "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411355,
+   16.902956
+  ],
+  "address": "Kraszewskiego / Słowackiego",
+  "color": "#cdb887",
+  "trim": "#dccca4",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c2b79f"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1575048460927969",
+  "sure": 0.92,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.410891,
+   16.903381
+  ],
+  "address": "Józefa Kraszewskiego",
+  "color": "#cfc9bd",
+  "floors": 6,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1575048460927969",
+  "sure": 0.7,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411201,
+   16.903586
+  ],
+  "address": "Kraszewskiego / Słowackiego",
+  "color": "#dcc896",
+  "trim": "#e6d9b6",
+  "floors": 5,
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=1029259923433524",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411126,
+   16.903942
+  ],
+  "address": "Słowackiego 37",
+  "color": "#b5a88c",
+  "trim": "#cbbfa4",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c9c2b2"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1029259923433524",
+  "sure": 0.9,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411045,
+   16.904329
+  ],
+  "address": "Juliusza Słowackiego",
+  "color": "#dad7cf",
+  "windows": "bay",
+  "source": "https://www.mapillary.com/app/?pKey=1556124619298793",
+  "sure": 0.68,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411558,
+   16.904039
+  ],
+  "address": "Juliusza Słowackiego",
+  "color": "#8e8677",
+  "trim": "#a59d8c",
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfccc4"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1556124619298793",
+  "sure": 0.72,
+  "wall": "stucco"
+ },
+ {
+  "at": [
+   52.411639,
+   16.903736
+  ],
+  "address": "Juliusza Słowackiego",
+  "color": "#91897a",
+  "trim": "#a59d8c",
+  "windows": "arched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#cfccc4"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=1029259923433524",
+  "sure": 0.75,
+  "wall": "stucco"
  }
 ]
