@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { beam, block, outset, prism, type Kit, type P2 } from './kit';
+import { beam, block, outset, plate, prism, type Kit, type P2 } from './kit';
 import { on, type G } from './stare';
 import type { Facade } from '../kit';
 
@@ -48,3 +48,16 @@ export function word(text: string, x: number, y: number, h: number, c: number, o
   return g;
 }
 export { beam, block };
+/** A body with courts: the outline, its holes, from y0 to y1. */
+export function solid(ring: P2[], holes: P2[][], y0: number, y1: number, c: number): G {
+  const v = (p: P2[]) => p.map(([x, z]) => new THREE.Vector2(x, -z)), s = new THREE.Shape(v(ring)); s.holes.push(...holes.map(h => new THREE.Path(v(h))));
+  return plate(s, y1 - y0, 0, c).rotateX(-Math.PI / 2).translate(0, y0, 0);
+}
+/** Tall panes in dark frames on a front from a to b: [middle, foot, width, height] each. */
+export function panes(k: Kit, a: P2, b: P2, list: [number, number, number, number][], o: { glass?: number; frame?: number; every?: number; floor?: number; out?: number } = {}) {
+  const f = on(a, b), F = o.frame ?? 0x3a4144, d = o.out ?? .08;
+  for (const [x, y, w, h] of list) { const n = Math.max(1, Math.round(w / (o.every ?? 1.4))), m = Math.max(1, Math.round(h / (o.floor ?? 1.8)));
+    k.add('glass', ...f.at(slab(w, h, d, x, y, o.glass ?? 0x4f7074))).add('steel', ...f.at(...Array.from({ length: n + 1 }, (_, i) => slab(.09, h, d + .06, x - w / 2 + i * w / n, y, F)), ...Array.from({ length: m + 1 }, (_, i) => slab(w, .09, d + .05, x, y + i * h / m - .045, F)))); }
+}
+/** Middles of n equal fields on a front of length L. */
+export const spread = (n: number, L: number) => Array.from({ length: n }, (_, i) => (i + .5) * L / n - L / 2);
