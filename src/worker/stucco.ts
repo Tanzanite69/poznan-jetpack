@@ -22,7 +22,8 @@ export function stuccoOf(year: number, aged: boolean, brick: boolean, bare: bool
   const q = (seed * 211.7) % 1, r = (seed * 157.3) % 1, k = (seed * 131.9) % 1;
   if (h < 6.5 || h > 30 || year > 1945) return undefined;
   if (year > 1918) return brick ? undefined : code(BANDED, 0);
-  if (!year && (bare || q > (aged ? share : share * 0.4))) return undefined;
+  // Nothing taller than six storeys and a steep roof was built then.
+  if (!year && (h > 24 || bare || q > (aged ? share : share * 0.4))) return undefined;
   const more = k < 0.14 ? GROOVED : k < 0.36 ? ARCHED : 0;
   if (brick) return code(CLINKER, more === GROOVED ? 0 : more);
   // Before the railway came the fronts were simpler.

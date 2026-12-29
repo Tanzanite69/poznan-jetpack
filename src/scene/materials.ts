@@ -528,7 +528,7 @@ const FRONT = /* glsl */ `
       vec2 m = vec2(abs(f.x - .5) * bay, f.y * fh); float on = step(1.5, count_), k = on * step(m.x, .085) * step(.06, m.y), dark_ = on * step(.085, m.x) * step(m.x, .13); wall = tone * mix(1., .66 - .16 * f.y, on); wall = mix(mix(wall, tone * .6, on * .4), mix(wall, tone * mix(.8, 1.1, f.y), k), seen) * (1. - .45 * dark_ * seen);
       float foot = step(m.y, .05); wall = mix(wall, tone * 1.05, foot * seen); wall *= 1. - .4 * step(.05, m.y) * step(m.y, .065) * seen; strong = 0.;
     }
-    if (strong > 0. && inside_) { float g = (1. - smoothstep(.012, .022 + px, joint)) * min(1., .034 / (px + .001)); if (kind > 2.5) { float odd = step(.5, fract(row * .5)); g = max(g, step(.7, f.x) * odd * .35 * seen); wall = mix(wall, pale, .75); } if (low_ > .5 && kind < 2.5 && height > .55 && fract(seed * 13.7) < .5) { float across = at.x / 1.05 + .5 * mod(floor(row), 2.), j = (.5 - abs(fract(across) - .5)) * 1.05, pw_ = pw.x * bay; g = max(g, .55 * (1. - smoothstep(.008, .016 + pw_, j)) * min(1., .024 / (pw_ + .001))); } wall *= 1. - .44 * g * strong; bump.y += g * closeUp * strong * (fract(row) < .5 ? -.7 : .7); }
+    if (strong > 0. && inside_) { float g = (1. - smoothstep(.012, .022 + px, joint)) * min(1., .034 / (px + .001)); if (kind > 2.5) { float odd = step(.5, fract(row * .5)); g = max(g, step(.7, f.x) * odd * .35 * seen); wall = mix(wall, pale, .75); } wall *= 1. - .44 * g * strong; bump.y += g * closeUp * strong * (fract(row) < .5 ? -.7 : .7); }
     if (kind > 2.5) { hi = lo; frame = 0.; }
     else if (inside_) {
       vec2 m = f * size, L = lo * size, H = hi * size; float ax = abs(m.x - .5 * bay), hw = w * bay, last_ = step(floors - 1.5, cell.y);
