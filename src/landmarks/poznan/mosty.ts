@@ -52,7 +52,7 @@ function lay(o: THREE.Object3D, f: Found, drawn: Drawn, y: number) {
   });
 }
 /** Hidden until the ground is there, then looks for the deck again whenever the streets change. */
-const onDeck = (drawn: Drawn, look: number): Pick<Landmark, 'fit' | 'visit' | 'body'> => ({
+export const onDeck = (drawn: Drawn, look: number): Pick<Landmark, 'fit' | 'visit' | 'body'> => ({
   // No walls: they would stay where the estimate was. An empty list still lets a jetpack land on the arches.
   body: [],
   fit(o) { o.userData.seek = true; if (!o.userData.laid) o.children[0].visible = false; },
