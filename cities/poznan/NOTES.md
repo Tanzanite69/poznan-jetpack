@@ -11,8 +11,9 @@
 - That data was processed: roofs simplified and rounded to about 9 cm, small dormers left out, matched by overlap with outlines from Overture Maps and OpenStreetMap, trees merged with those of OpenStreetMap, crown widths estimated.
 - Second round of looks, all from Wikimedia Commons unless said otherwise. Districts: Kamil Czaiński, MOs810. Zamek Królewski, Stary Browar, stadium: Jakub Hałun, Koefbac, Adrian Grycuk (CC BY-SA 3.0 pl), A.Savin, Radomil, Axe, and fotopolska.eu 173915. Bridges and streets of the centre: Koefbac (Most Jordana), Аимаина хикари (Most św. Rocha, CC0), Gorofil (Fontanna Wolności), Diego Delso, Henryk Borawski, MOs810 (Alfa), Borzpoz (św. Marcin, CC0), Hotel_Bazar_Poznań_RB1.JPG (author not named). Only looked at, no photo is part of the game.
 - Fronts of single houses (cities/poznan/book.json, joined from tools/poznan/book): colours, storeys and signs read by eye from photos on Wikimedia Commons, the page is named with each house. Święty Marcin, Półwiejska, Ratajczaka, Fredry: Borzpoz (CC0), Igor123121 (CC BY 4.0), Sipalius, PiotrMig, Four.mg, MOs810, Maksym Kozlenko, Mariochom, GeoMancer448, Aktron (CC BY-SA 4.0), Andrzej Otrębski (CC BY-SA 3.0), Magda Felis (CC BY-SA 3.0 pl). Plac Wolności, 27 Grudnia, Marcinkowskiego and the lanes of the Old Town: PiotrMig, Msz2001, Mateusz Giełczyński, Botev, Koefbac, Maksym Kozlenko (CC BY-SA 4.0), Igor123121 (CC BY 4.0). Street photos on Mapillary (CC BY-SA 4.0): Fixtor, and987, jacekb, moje_konto, masterofnoroad, chuck, Mik1900, bacza, tordans, mateopoznan, 6b17d8c50e264a46. Some photos are from 2012 to 2014, so a house may have been painted since.
-- Old sights around the market: outlines © OpenStreetMap contributors through Overture Maps, roof heights GEOPOZ. Looked at on Wikimedia Commons (authors and licences still to be noted): Arkadia in Poznan, 2010.JPG; Arkadia Poznan.jpg; Pałac Górków w Poznaniu 01.jpg; Poznań. Pałac Górków.jpg; Kościół św. Wojciecha w Poznaniu.jpg; and photos of the college, the Bernardine church and the museum whose names were lost. No photo is part of the game.
+- Old sights around the market: outlines © OpenStreetMap contributors through Overture Maps, roof heights GEOPOZ. Looked at on Wikimedia Commons: Arkadia in Poznan, 2010.JPG (Bardrock, CC BY-SA 4.0), Arkadia Poznan.jpg (Radomil, CC BY-SA 3.0), Pałac Górków w Poznaniu 01.jpg (Аимаина хикари, CC0), Poznań. Pałac Górków.jpg (Gorofil, CC BY-SA 4.0), Kościół św. Wojciecha w Poznaniu.jpg (PiotrMig, CC BY-SA 4.0), and photos of the college, the Bernardine church and the museum whose names were not kept. No photo is part of the game.
 - Towers, station, Brama Poznania, palm house, Arena and three bridges. Wikimedia Commons: Andersia Silver.jpg (Borzpoz, CC0), Taras widokowy UEP Poznań (1).jpg (MOs810, CC BY 4.0), PKS Poznan and towers.jpg (MOs810, CC BY-SA 3.0), Stary Browar widok z Collegium Altum 01.JPG (Adrian Grycuk, CC BY-SA 3.0 pl), Poznań, panorama, Andersia, Hotel Poznan, Stary Browar.JPG (Jakubtr, CC BY-SA 4.0). Mapillary (CC BY-SA 4.0): masterofnoroad, Fixtor, lucivo, maario, maras68, racibo, mateopoznan.
+- Posnania, Politechnika, stadium, universities, theatre, synagogue, Kupiec, Concordia, more bridges. Wikimedia Commons: Posnania Gallery in Poznan.jpg and (5), Centrum Wykladowe Politechnika Poznanska.JPG and (4) (MOs810, CC BY-SA 4.0), Stadion Miejski Poznań.jpg (Chris8686, CC0), Collegium Altum Uniwersytet Ekonomiczny w Poznaniu (cropped).jpg (PromocjaUEP, CC BY-SA 4.0). Mapillary (CC BY-SA 4.0): Fixtor, bacza, jwpoznan, fundacja_geolife, jacekb, km2bp, masterofnoroad, racibo. Heights of Collegium Altum: Polish Wikipedia.
 - Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
 
 ## Ordinary streets
@@ -56,6 +57,11 @@ The same eight every round. All are `lat,lon,look`.
 | Andersia, PFC, Novotel, AND2, Dworzec Główny, Avenida | outline, look from photos | heights except AND2, eastern half of the station, backs |
 | Brama Poznania, Palmiarnia, Hala Arena | outline, look from photos | heights, folds of the Arena roof. The palm house is shown as before its closing for repair |
 | Mosty Chrobrego, Teatralny, Uniwersytecki | place, railings and lamps from photos | piers, girders |
+| Posnania, Politechnika, Kupiec Poznański, Concordia | outline, street fronts from photos | roofs, backs |
+| Collegium Altum | outline, heights, look | details |
+| Collegium Novum, Maius, Iuridicum, Uniwersytet Ekonomiczny, Biblioteka Uniwersytecka, Urząd Wojewódzki, Teatr Nowy, św. Józef | outline, main front from photos | heights, backs, gables |
+| Nowa Synagoga | outline | nearly everything above the base |
+| Mosty Królowej Jadwigi, Przemysła I, Lecha | place, railings, lamps | piers |
 | Fontanna Wolności, Poznańskie Krzyże | look | exact place |
 | Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
 | Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |
@@ -63,7 +69,7 @@ The same eight every round. All are `lat,lon,look`.
 ## Work list
 
 - [ ] See everything of the second round in the city, by day and by night.
-- [ ] Most Królowej Jadwigi, Most Lecha, Fredry church, Kaponiera.
+- [ ] Fredry church, Kaponiera, the banks of the Warta, Malta.
 - [ ] Cold start under five seconds.
 
 ## What is missing

@@ -68,21 +68,21 @@ function novum() {
   return k.done(f.mesh());
 }
 
-// ---- Collegium Altum: a high house over two wide floors in rust-red metal on round posts. ESTIMATED: the skin of the tower, which no street photo showed.
+// ---- Collegium Altum: a high house over two wide floors in red metal on round posts, after a photo from the air (Wikipedia): red bands, dark glass, a closed red top. 78.45 m to the roof, 103.35 m with the mast.
 function altum() {
-  const k = new Kit(), f = new Facade(), RUST = 0x85503f, DEEP = 0x633d31, GREY = 0x9b9a95, red: G[] = [], BASE: P2[] = [[25, -22.1], [25, 23.4], [-5.3, 23.1], [-32.1, -13.9], [-26.5, -17.9], [-28.6, -20.7], [-24.7, -23.5], [-22.7, -20.7], [-20.7, -22.1]], p = cw(BASE);
+  const k = new Kit(), f = new Facade(), RUST = 0x9a4636, DEEP = 0x7d3528, GREY = 0x9b9a95, red: G[] = [], BASE: P2[] = [[25, -22.1], [25, 23.4], [-5.3, 23.1], [-32.1, -13.9], [-26.5, -17.9], [-28.6, -20.7], [-24.7, -23.5], [-22.7, -20.7], [-20.7, -22.1]], p = cw(BASE);
   // Ground floor well back, posts, then two floors that step out over each other with bands of windows.
   f.ring(outset(p, -4), 0, 5.6, { style: 'glass', colour: 0x59686b, bay: 3, floor: 5.6 }); k.add('stone', prism(outset(p, -.4), 0, .7, 0x8c8a84));
   for (const [a, b] of edges(p)) { const L = len(a, b), n = Math.round(L / 6); if (L < 6) continue; const o = on(a, b); k.add('concrete', ...o.at(...Array.from({ length: n + 1 }, (_, i) => post(.42, .42, 10.2, -L / 2 + 1 + i * (L - 2) / n, 0, 1.4, GREY, 12)))); }
   for (const [y0, y1, d] of [[5.6, 10.6, -1.8], [10.6, 16, -.3]]) { const q = outset(p, d); k.add('paint', prism(q, y0, y0 + 2, RUST, outset(p, d + .3)), prism(outset(p, d + .3), y1 - 1.5, y1, RUST), prism(outset(p, d - .3), y0 - .2, y0, DEEP)); f.ring(outset(p, d - .3), y0 + 1.6, y1 - 1.4, { style: 'glass', colour: 0x6c7f86, bay: 1.6, floor: 2.4, above: true }); k.add('steel', ...edges(outset(p, d - .3)).filter(([a, b]) => len(a, b) > 6).flatMap(([a, b]) => grid(a, b, y0 + 2, y1 - 1.5, 1.6, 99, 0xb9b9b4, { wide: .12, band: .1, out: .12 }))); }
   k.add('concrete', prism(outset(p, -.6), 15.6, 16.06, 0x77756e));
   // Glass boxes that light the halls below.
-  for (const [x, z] of [[-8.2, -5.7], [7.7, 15.8], [-14.1, -5.9], [-7.9, -11.6], [13.7, 9.7], [7.7, 9.5], [13.8, 15.8], [20, 16], [-13.9, -11.8], [1.7, 9.5], [20, 9.8]]) k.add('glass', prism([[x - 2.4, z - 2.4], [x + 2.4, z - 2.4], [x + 2.4, z + 2.4], [x - 2.4, z + 2.4]], 15.7, 20, 0x7f9aa3, [[x - 2.4, z - .3], [x + 2.4, z - .3], [x + 2.4, z + .3], [x - 2.4, z + .3]])).add('steel', ...[-2.4, 2.4].map(d => beam([x + d, 15.8, z - 2.4], [x + d, 20, z - .3], .09, 0x6a4a42, 4)));
+  for (const [x, z] of [[-8.2, -5.7], [7.7, 15.8], [-14.1, -5.9], [-7.9, -11.6], [13.7, 9.7], [7.7, 9.5], [13.8, 15.8], [20, 16], [-13.9, -11.8], [1.7, 9.5], [20, 9.8]]) k.add('paint', prism([[x - 2.4, z - 2.4], [x + 2.4, z - 2.4], [x + 2.4, z + 2.4], [x - 2.4, z + 2.4]], 15.7, 20, 0x9a4636, [[x - 2.4, z - .3], [x + 2.4, z - .3], [x + 2.4, z + .3], [x - 2.4, z + .3]])).add('steel', ...[-2.4, 2.4].map(d => beam([x + d, 15.8, z - 2.4], [x + d, 20, z - .3], .09, 0x6a4a42, 4)));
   // The tower: 22 storeys, corners cut, two halves that end at different heights.
-  const T: [P2[], number][] = [[[[1.5, -20.5], [13.5, -20.5], [13.5, 4], [-1, 4], [-1, -18]], 80], [[[13.5, -20.5], [21, -20.5], [23.5, -18], [23.5, 1.5], [21, 4], [13.5, 4]], 76]];
-  for (const [r, h] of T) { const q = cw(r), n = Math.round((h - 16) / 3.4), fh = (h - 16) / n; f.ring(q, 15, h, { style: 'glass', colour: 0x64767e, bay: 1.7, floor: fh, above: true });
-    for (const [a, b] of edges(q)) { const L = len(a, b), o = on(a, b); k.add('paint', ...o.at(...Array.from({ length: n + 1 }, (_, i) => slab(L, 1.5, .28, 0, 15.4 + i * fh, i === n ? DEEP : RUST)))); if (L > 5) k.add('steel', ...grid(a, b, 16, h, 1.7, 999, 0xb7b1a8, { wide: .1, out: .34, band: .1 })); }
-    k.add('concrete', prism(outset(q, -.3), h + .6, h + .8, 0x77756e)); }
+  const T: [P2[], number][] = [[[[1.5, -20.5], [13.5, -20.5], [13.5, 4], [-1, 4], [-1, -18]], 78.4], [[[13.5, -20.5], [21, -20.5], [23.5, -18], [23.5, 1.5], [21, 4], [13.5, 4]], 75]];
+  for (const [r, h] of T) { const q = cw(r), n = Math.round((h - 16) / 3.4), fh = (h - 16) / n; f.ring(q, 15, h, { style: 'glass', colour: 0x2b3136, bay: 1.7, floor: fh, above: true });
+    for (const [a, b] of edges(q)) { const L = len(a, b), o = on(a, b); k.add('paint', ...o.at(...Array.from({ length: n + 1 }, (_, i) => slab(L, 1.95, .28, 0, 15.4 + i * fh, i === n ? DEEP : RUST)))); if (L > 5) k.add('steel', ...grid(a, b, 16, h, 3.4, 999, 0x6e2a1e, { wide: .1, out: .34, band: .1 })); }
+    k.add('paint', prism(outset(q, .3), h - 6.5, h + .6, RUST)); k.add('concrete', prism(outset(q, -.3), h + .6, h + .8, 0x77756e)); }
   k.add('paint', block(12, 5, 10, 9, 80, -9, DEEP), block(8, 3, 6, 18, 76, -8, DEEP)).add('steel', post(.5, .3, 9, 11.2, 85, -8.6, 0xd0d2d1, 10), post(.25, .08, 9.3, 11.2, 94, -8.6, 0xd0d2d1, 8), ...[87, 89.5, 92].map(y => post(.95, .95, .2, 11.2, y, -8.6, 0xb4b8b8, 12)));
   red.push(post(.22, .22, .4, 11.2, 103, -8.6, 0xff5040, 8), post(.22, .22, .4, 23, 77, 1, 0xff5040, 8));
   return k.done(f.mesh(), lights(red, 0xff3020));
