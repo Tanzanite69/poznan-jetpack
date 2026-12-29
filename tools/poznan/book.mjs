@@ -10,7 +10,10 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) 
   // The same house in two lists: the first one keeps it.
   const at = e.at.map(v => v.toFixed(5)).join();
   if (seen.has(at)) { console.warn(`${file} #${i + 1} is already in ${seen.get(at)}`); continue; }
-  seen.set(at, file); all.push(e);
+  seen.set(at, file);
+  // The game needs neither the address nor the whole link. Both stay in the lists in tools/poznan/book, where each house names its photo.
+  const { address: _, source, ...rest } = e;
+  all.push({ ...rest, source: /mapillary/.test(source) ? 'Mapillary' : /wikimedia/.test(source) ? 'Commons' : 'OSM' });
 }
 fs.writeFileSync(out, '[\n' + all.map(e => JSON.stringify(e)).join(',\n') + '\n]\n');
 console.log(`${all.length} houses, ${all.reduce((n, e) => n + (e.signs?.length ?? 0), 0)} signs, ${Math.round(fs.statSync(out).size / 1000)} kB of 128`);
