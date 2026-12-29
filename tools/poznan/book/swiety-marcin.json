@@ -647,7 +647,7 @@
   ],
   "address": "Półwiejska 10",
   "wall": "brick",
-  "color": "#74493c",
+  "color": "#80563f",
   "trim": "#94604c",
   "windows": "arched",
   "signs": [
@@ -1926,5 +1926,241 @@
   ],
   "source": "https://www.mapillary.com/app/?pKey=338577631349753",
   "sure": 0.94
+ },
+ {
+  "at": [
+   52.40257,
+   16.92971
+  ],
+  "address": "Półwiejska 23",
+  "wall": "stucco",
+  "color": "#c9bfa9",
+  "trim": "#d9d0bc",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#c4baa3"
+  },
+  "signs": [
+   {
+    "text": "PARFOIS",
+    "shape": "blade",
+    "board": "#3b4452",
+    "ink": "#e9eaec",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "FOOD MARKET",
+    "shape": "band",
+    "board": "#222222",
+    "ink": "#f0efec",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=383794616542512",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.4024,
+   16.92958
+  ],
+  "address": "Półwiejska 25",
+  "wall": "stucco",
+  "color": "#cbb98c",
+  "trim": "#dccda6",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.86
+ },
+ {
+  "at": [
+   52.4023,
+   16.92948
+  ],
+  "address": "Półwiejska 27",
+  "wall": "stucco",
+  "color": "#867868",
+  "trim": "#a19382",
+  "floors": 3,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#6b625a"
+  },
+  "signs": [
+   {
+    "text": "SKŁAD GIER",
+    "shape": "band",
+    "board": "#242322",
+    "ink": "#e8e6e0",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "WUJO",
+    "shape": "band",
+    "board": "#1f1f1f",
+    "ink": "#efeeea",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.92
+ },
+ {
+  "at": [
+   52.40236,
+   16.92918
+  ],
+  "address": "Półwiejska 28",
+  "wall": "stucco",
+  "color": "#ab9a7b",
+  "trim": "#c0b08f",
+  "floors": 5,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.84
+ },
+ {
+  "at": [
+   52.402235,
+   16.92879
+  ],
+  "address": "Półwiejska 30",
+  "wall": "stucco",
+  "color": "#b8a07a",
+  "trim": "#cbb692",
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.76
+ },
+ {
+  "at": [
+   52.4025,
+   16.92927
+  ],
+  "address": "Półwiejska 26",
+  "wall": "stucco",
+  "color": "#7e7b76",
+  "trim": "#94918b",
+  "floors": 4,
+  "windows": "punched",
+  "source": "https://www.mapillary.com/app/?pKey=1803157493496962",
+  "sure": 0.72
+ },
+ {
+  "at": [
+   52.40162,
+   16.92901
+  ],
+  "address": "Półwiejska 35",
+  "wall": "stucco",
+  "color": "#b5a28f",
+  "trim": "#c9b9a6",
+  "floors": 5,
+  "windows": "bay",
+  "ground": {
+   "wall": "stucco",
+   "color": "#b09d89"
+  },
+  "signs": [
+   {
+    "text": "FOTOMA",
+    "shape": "letters",
+    "ink": "#d5304a",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=3993499257553481",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.40148,
+   16.92896
+  ],
+  "address": "Półwiejska 37",
+  "wall": "stucco",
+  "color": "#c2ae88",
+  "trim": "#d6c6a3",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#bfae8c"
+  },
+  "source": "https://www.mapillary.com/app/?pKey=334980742682834",
+  "sure": 0.9
+ },
+ {
+  "at": [
+   52.4013,
+   16.92884
+  ],
+  "address": "Półwiejska 39",
+  "wall": "brick",
+  "color": "#8f4d3a",
+  "trim": "#c9b79a",
+  "floors": 5,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#8a7a68"
+  },
+  "signs": [
+   {
+    "text": "PYRALAND",
+    "shape": "band",
+    "board": "#34302b",
+    "ink": "#efe6d2",
+    "light": "none",
+    "street": "Półwiejska"
+   },
+   {
+    "text": "VENUS",
+    "shape": "band",
+    "board": "#b5202c",
+    "ink": "#f6f1ee",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=334980742682834",
+  "sure": 0.94
+ },
+ {
+  "at": [
+   52.40113,
+   16.9287
+  ],
+  "address": "Półwiejska 41",
+  "wall": "stucco",
+  "color": "#7f7466",
+  "trim": "#93887a",
+  "floors": 4,
+  "windows": "punched",
+  "ground": {
+   "wall": "stucco",
+   "color": "#4a4640"
+  },
+  "signs": [
+   {
+    "text": "ODZIEŻ • BIELIZNA",
+    "shape": "band",
+    "board": "#1f1f1f",
+    "ink": "#eeeeea",
+    "light": "none",
+    "street": "Półwiejska"
+   }
+  ],
+  "source": "https://www.mapillary.com/app/?pKey=2616124481879603",
+  "sure": 0.9
  }
 ]
