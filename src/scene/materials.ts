@@ -729,7 +729,7 @@ const FRONT = /* glsl */ `
 
 /** House fronts. flood: colour and reach of floodlights from below, for landmarks. */
 export function front(flood?: { value: THREE.Vector4 }) {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }); m.userData.solid = true;
   return patch(m, 'front', [
     'attribute vec4 tint; attribute vec2 grid; attribute vec4 info; varying vec4 vTint; varying vec2 vGrid; flat varying vec4 vInfo; flat varying vec3 vWallN; varying float vUp; flat varying float vPavement;',
     'vTint = tint; vGrid = grid; vInfo = info; vWallN = mat3(modelMatrix) * normal; vUp = position.y; vPavement = 0.; if (info.x < 0.) { float rise_ = floor(-info.x / 16.); vInfo.x += rise_ * 16.; vPavement = rise_ / 64. - 4.; }',

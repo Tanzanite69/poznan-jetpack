@@ -56,6 +56,7 @@ const ball = new THREE.Sphere(), eye = new THREE.Vector3();
 export function made(parts: Parts, what: Made): THREE.Mesh {
   const own = { uWhat: { value: MADE[what] as number }, uFlood: { value: new THREE.Vector4(0, 0, 0, 40) } };
   const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.95 }), 'made', ['varying vec3 vAt, vOut;', 'vAt = position; vOut = normal;'], ['varying vec3 vAt, vOut; uniform float uWhat; uniform vec4 uFlood;', SHAPED, 'normal = normalize(frameOf(-vViewPosition, normal, mUv) * vec3(mBump, 1.));'], undefined, own);
+  m.userData.solid = true;
   // Sharp tiles are only fetched for a roof that one comes near.
   if (what === 'tiles' || what === 'slate') m.onBeforeRender = (_r, _s, camera, g, q) => {
     if (!(q as THREE.InstancedMesh).isInstancedMesh && g.boundingSphere && ball.copy(g.boundingSphere).applyMatrix4(q.matrixWorld).distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)) > 150) return;

@@ -119,3 +119,4 @@ export let grade: Grade = wish();
 /** What holds now. A phone keeps what its plan says and only gets the limit of pictures. */
 export const limits = (): Limits => phone ? { ...LIMITS[grade], ratio: plan.ratio, best: plan.best, start: plan.step } : LIMITS[grade];
 export function setGrade(g: Grade) { grade = g; try { localStorage.setItem('grade', g); } catch { /* not allowed here */ } }
+if (!phone && grade !== 'full') { plan.folk = 230; plan.cars = 44; }
