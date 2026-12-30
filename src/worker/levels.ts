@@ -213,7 +213,8 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
   const pinAll = (n: BridgeNet, list: Cross[], from: BridgeNet) => {
     // A deck that is lifted may lift the next one above it.
     const had = list.map(() => -Infinity), clear = list.map((c) => {
-      const need = room(n.ways[c.up], c.low);
+      // Wires for trains, and the thick beams of a wide old bridge.
+      const need = room(n.ways[c.up], c.low) + (yards && c.deck < 0 && c.low.rank === RAIL && n.ways[c.up].rank ? 1.3 : 0);
       if (drop.has(c.low) || drop.has(n.ways[c.up])) return 0;
       // A street that begins where the bridge ends does not pass below it. And where a ramp leaves another deck, it can't be high above it yet.
       if (c.deck < 0) return !c.low.tunnel && !overStreet.has(n.ways[c.up]) && n.toLand(c.up, (c.from + c.to) / 2) < c.low.half ? 0 : need;
