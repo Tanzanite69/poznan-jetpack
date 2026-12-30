@@ -90,7 +90,7 @@ export class PoznanTrams {
         const k = dir > 0 ? w.i : n - w.i, u = (k / n) * t.len; let a = 1; while (a < t.s.length - 1 && t.s[a] < u) a++;
         const f = (u - t.s[a - 1]) / (t.s[a] - t.s[a - 1] || 1), x = t.x[a - 1] + (t.x[a] - t.x[a - 1]) * f, z = t.z[a - 1] + (t.z[a] - t.z[a - 1]) * f;
         if (!world.tile(x, z)) { w.y[k] = NaN; this.hint = NaN; continue; }
-        w.y[k] = this.hint = world.floor(x, z, (Number.isNaN(this.hint) ? world.land(x, z) : this.hint) + 0.8).y;
+        w.y[k] = this.hint = world.floor(x, z, (Number.isNaN(this.hint) ? world.land(x, z) : this.hint) + 1.8).y;
       }
       if (w.i > n) { // Kerbs and crossings must not shake a tram: take the middle of three, then a mean.
         const m = w.y.map((v, i, l) => (i && i < n ? Math.max(Math.min(l[i - 1], v), Math.min(Math.max(l[i - 1], v), l[i + 1])) : v)); t.y = m.map((v, i, l) => (i && i < n ? (l[i - 1] + 2 * v + l[i + 1]) / 4 : v)); this.work = null; this.jobs.shift();
