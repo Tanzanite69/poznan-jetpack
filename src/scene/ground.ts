@@ -278,13 +278,13 @@ Look tarmac(vec2 at, float across, float wide, float live, vec2 pp, bool close_)
   vec2 p = spin(at, .63);
   float detail = 1. - smoothstep(.12, .4, max(length(gX), length(gY)));
   float age = smoothstep(.18, .82, vnoise(p * .019 + 5.)), mid = vnoise(spin(at, -.39) * .083), grit = vnoise(p * .67), small_ = mix(.5, vnoise(at * 2.3), detail); Look o;
-  o.c = vec3(.124, .119, .111) * mix(vec3(1.), s.rel, .95) * (.68 + .35 * age + .19 * mid + .12 * grit + .06 * small_);
+  o.c = vec3(.124, .119, .111) * mix(vec3(1.), s.rel, .95) * (.75 + .24 * age + .13 * mid + .12 * grit + .06 * small_);
   o.n = s.n * .85; o.r = .8 - .1 * s.h; o.hold = .22 + .3 * (1. - s.h);
   if (gLevel > 0. && gWet > .01) o.hold += .62 * gLevel * smoothstep(.61, .77, vnoise(at * .17 + 60.) * .68 + .2 * grit + .12 * mid);
   // The roughness channel holds cracks, already turned and blended with the gravel.
   float worn = smoothstep(.42, .88, age * .55 + mid * .45), net = detail * worn * (1. - smoothstep(.23, .46, s.r));
   float spill = smoothstep(.67, .84, .46 * grit + .38 * small_ + .16 * mid);
-  o.c *= 1. - .34 * spill - .44 * net; o.r -= .18 * spill; o.hold += .12 * net;
+  o.c *= 1. - .2 * spill - .4 * net; o.r -= .18 * spill; o.hold += .12 * net;
   if (live > .001) {
     // Distance along a way starts over at a map cut. Keep only distance across it and put all the wear in world metres.
     float lanes = max(1., floor(wide * 2. / 3.3 + .4)), one = wide * 2. / lanes, lane = (abs(across) + wide) / one, y = abs(fract(lane) - .5) * one;
@@ -491,7 +491,7 @@ const SURFACE = /* glsl */ `
     if (pv < .99) g = lawn(at, guess ? c : photoGreen(dry), dry, 0., close_);
     if (pv > .01) {
       if (guess && cv.y > .5) { vec3 t = setts_(at, true, uStone, atX, atY); Soil q = plain_(); if (close_) q = soil(CONCRETE, at * 1.6); o = Look(uStone * mix(vec3(1.), pow(q.rel, vec3(1.8)), .8) * t.x * (.74 + .34 * big + .2 * vnoise(at * .8)), t.yz * .55 + q.n * .5, .75, .35); }
-      else if (cv.z > 1.5) { if (close_) s = skinOf(2, at, 2.4); o = Look(vec3(.31, .298, .272) * s.rel * (.72 + .3 * big + .26 * fbm(at * .33)), s.n * .8, .86, .35); }
+      else if (cv.z > 1.5) o = concrete(at, at, vec2(.5), .3 * (.86 + .24 * big), max(fwidth(at) * .6, .0008), fine, close_); // the half metre slabs of every Polish yard
       else if (!guess && 1. - smoothstep(.62, .76, cv.y + (vnoise(at * .3) - .5) * .06) > .5) { o = tarmac(at, 0., 5., 0., pp, close_); o.c *= clamp(cv.y * 2., .75, 1.3); }
       else o = concrete(at, at, vec2(guess ? 3.2 : 4.5), guess ? .29 : .3 * clamp(cv.y * 1.25, .8, 1.3), max(fwidth(at) * .6, .0008), fine, close_);
     }

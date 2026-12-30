@@ -284,7 +284,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const [seen, fallow] = await coverMap ?? [], listed = await listing !== false, known = await grown; tick('cover');
   let forms: number[] = [];
   for (const rings of fallow ?? []) soil.fill(rings, WILD);
-  if (!listed) for (const rings of seen ?? []) mask.fill(rings, WOOD);
+  // Far away a listed wood is a blanket like any other: its single trees are only drawn close by.
+  if (!listed || !near) for (const rings of seen ?? []) mask.fill(rings, WOOD);
   const sands: number[][] = [], beach = new Mask(size, 1024), shared: number[][][] = [], wild: { rings: number[][]; every: number }[] = [];
   const strandRgb = region.pebbles ? 0xb3a68c : 0xd9c69a, strandKind = region.pebbles ? STRAND : SAND;
   each(layers, 'landcover', (q, geo, s, _type, id) => {
@@ -297,7 +298,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       if (own && sub === 'grass' && Math.abs(areaOf(rings[0])) > 5000) soil.fill(rings, OPEN_GRASS);
       if (near && (sub === 'park' || sub === 'garden')) park(rings, id, q.name);
       if (near && (c === 'wood' || c === 'sand' || sub === 'cemetery')) dark.push(rings);
-      if (c !== 'wood' || !near) sheets.push({ rings, rgb, kind, park: q.subclass === 'park', beach: c === 'sand', sand: q.subclass === 'sand' }); if (bit) mask.fill(rings, bit === WOOD && listed ? LAWN : bit); else soil.fill(rings, OTHER); if (c !== 'rock') map?.area(rings, c === 'wood' ? '#a9c08a' : c === 'sand' ? '#eadfba' : '#c3d3a4');
+      if (c !== 'wood' || !near) sheets.push({ rings, rgb, kind, park: q.subclass === 'park', beach: c === 'sand', sand: q.subclass === 'sand' }); if (bit) mask.fill(rings, bit === WOOD && listed && near ? LAWN : bit); else soil.fill(rings, OTHER); if (c !== 'rock') map?.area(rings, c === 'wood' ? '#a9c08a' : c === 'sand' ? '#eadfba' : '#c3d3a4');
     }
   });
   // Sand in a park with no water near it is a courtyard or a square of trodden earth. As a beach on a lawn it would
@@ -879,7 +880,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   for (let i = 0; i < props.cars.length; i += 7) parkedLines(region.cc, props.cars, i, solid, solid.length, x0, z0);
 
   if (near) parkLamps(lines, props, x0, z0, region.left, { parks, campus, dark, risen, away, g, mask, posts, solid, occupied, under, playing: closed, avoid });
-  else if (!listed) blanket = canopy(g, mask, region, tx, ty);
+  else blanket = canopy(g, mask, region, tx, ty);
 
   for (const l of lines) if (l.rank !== RAIL && !l.steps) {
     for (const p of clipLine(l.p, 0, 0, size, size)) { const pts = lifted(p, g, x0, z0); roads.push({ pts, rank: l.rank, half: l.half, walk: l.walk, verge: l.verge, oneway: l.oneway, bridge: false, stone: l.stone, dirt: l.dirt, pass: l.pass, ...l.section?.divided && { count: l.section.lanes }, ...l.bike && { bike: l.bike }, lanes: l.lay && laid(l.p, l.lay, pts, x0, z0), ...l.gravel && { gravel: l.gravel } }); }

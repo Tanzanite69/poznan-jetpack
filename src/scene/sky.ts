@@ -20,7 +20,7 @@ export interface Light {
 }
 
 export const LIGHTS: Light[] = [
-  { name: 'October afternoon', sun: [17, 234], sunColour: 0xffc184, sunPower: 19, soft: 0.009, top: 0x2f69b0, low: 0xc6cfd6, give: 1.3, ground: 0x77736c, air: 1 / 14000, night: 0, wet: 0.35, exposure: 0.74,
+  { name: 'October afternoon', sun: [17, 234], sunColour: 0xffc184, sunPower: 19, soft: 0.009, top: 0x2f69b0, low: 0xc6cfd6, give: 1.3, ground: 0x77736c, air: 1 / 14000, night: 0, wet: 0.2, exposure: 0.74,
     sky: { rise: 17, sky: 13, haze: 1, pale: 0.03, cover: 0.38, thick: 1100, dense: 0.016, soft: 0.2, cirrus: 0.45, glow: 0.5, town: 0 } },
   // The clouds over a town hang in the glow of its lamps, and that is what falls on its walls. Blue light from a sky that is not blue looks like paint.
   // A road in the same light would look like mud, and its edge be lost where no lamp stands. So the ground gets half the tint and a little more light.

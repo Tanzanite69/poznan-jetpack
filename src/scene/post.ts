@@ -38,10 +38,13 @@ export class Post {
   private front = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, matrixAutoUpdate: false });
   private outline = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: .6, polygonOffsetUnits: 2,
     vertexShader: 'void main() { vec4 mvPosition = vec4(position, 1.); mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition; }', fragmentShader: 'void main() { gl_FragColor = vec4(0.); }' });
+  /** The iron railings lie in one mesh with the roofs. They are bars painted on a flat face, so they must not cover what is behind them. */
+  private frontRoofs = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, matrixAutoUpdate: false });
+  private outlineRoofs = Object.assign(this.outline.clone(), { vertexShader: `attribute vec4 tint; ${this.outline.vertexShader.replace(/}$/, 'float kind = floor(tint.a * 255. / 16. + .5); if (kind == 11.) gl_Position = vec4(2., 2., 2., 1.); }')}` });
   private silhouettes(near: THREE.Scene) {
-    const list = this.front.children; list.length = 0; this.front.overrideMaterial = this.outline;
-    near.traverseVisible((o) => { if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !(o instanceof THREE.SkinnedMesh) && !Array.isArray(o.material) && (o.material as THREE.Material).userData.solid && o.layers.mask) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere!.radius > 5) list.push(o); } });
-    return list.length > 0;
+    const list = this.front.children, roofs = this.frontRoofs.children; list.length = roofs.length = 0; this.front.overrideMaterial = this.outline; this.frontRoofs.overrideMaterial = this.outlineRoofs;
+    near.traverseVisible((o) => { if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !(o instanceof THREE.SkinnedMesh) && !Array.isArray(o.material) && (o.material as THREE.Material).userData.solid && o.layers.mask) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere!.radius > 5) ((o.material as THREE.Material).userData.solid === 'roof' ? roofs : list).push(o); } });
+    return list.length + roofs.length > 0;
   }
   private n = 0; private still = 0; private fresh = true; private view = new THREE.Matrix4(); private proj = new THREE.Matrix4(); private place = new THREE.Vector3(); private ahead = new THREE.Vector3(); private light: unknown = null;
 
@@ -395,7 +398,7 @@ export class Post {
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.depthRange(0, 1);
       this.calls = info.calls; this.tris = info.triangles;
       const layers = first?.wait.map((o) => { const { mask } = o.layers; o.layers.mask = 0; return mask; });
-      if (this.silhouettes(s.near)) r.render(this.front, camera);
+      if (this.silhouettes(s.near)) { r.render(this.front, camera); r.render(this.frontRoofs, camera); }
       try { r.render(s.near, camera); }
       finally { first?.wait.forEach((o, i) => { o.layers.mask = layers![i]; }); }
       this.calls += info.calls; this.tris += info.triangles;

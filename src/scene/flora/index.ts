@@ -49,6 +49,8 @@ class Herd {
     place(this.mesh.instanceMatrix.array as Float32Array, this.n - 1, d[i], d[i + 1], d[i + 2], d[i + 3], 0, d[i + 5], 0, d[i + 4] / d[i + 5]);
     c[o] = d[i + 7] * even; c[o + 1] = d[i + 8] * even; c[o + 2] = d[i + 9] * even; w[q] = swap; w[q + 1] = second; w[q + 2] = d[i + 11] * 0.99 + Math.round((1 - same.thin[version]) * 32); w[q + 3] = version === 3 ? end : d[i + 17];
   }
+  /** The last one, so many times as wide as it is. */
+  widen(k: number) { if (k <= 1) return; const m = this.mesh.instanceMatrix.array as Float32Array, o = (this.n - 1) * 16; for (const j of [0, 1, 2, 8, 9, 10]) m[o + j] *= k; }
   done() {
     this.mesh.visible = this.n > 0;
     if (!this.mesh.castShadow) this.mesh.count = this.n;
@@ -135,6 +137,8 @@ export class Flora {
     let close = 0, far = 0;
     for (const [away, a] of trees) if (away < AFAR) close += a.length / wide; else far += a.length / wide;
     const share = Math.min(1, Math.max(0, cards.max - close) / Math.max(1, far));
+    // Where only some of the far trees are drawn those are wider, so that a wood still closes.
+    const wider = Math.min(1.7, Math.sqrt(1 / Math.max(.05, share)));
     cards.n = 0; this.some = 0; this.short = reach < AFAR; this.sorted = true;
     for (const [blocks, garden] of [[trees, false], [yard, true]] as const) for (const [away, a] of blocks) {
       const d = this.coat(a, garden ? 8 : wide, garden, species);
@@ -145,7 +149,7 @@ export class Flora {
         if (dist > this.step(2, size) * 1.08 + walk) {
           // Let individual crowns give way to the continuous canopy at different distances.
           const end = this.short ? reach * (.68 + .32 * d[i + 11]) : 0;
-          if (!cards.full && dist < Math.min(end || Infinity, LOOKS[NAMES[d[i + 6]]].end ?? Infinity) + walk) cards.add(d, i, 2, d[i + 6], 3, end);
+          if (!cards.full && dist < Math.min(end || Infinity, LOOKS[NAMES[d[i + 6]]].end ?? Infinity) + walk) { cards.add(d, i, 2, d[i + 6], 3, end); if (away >= AFAR && wider > 1.02) cards.widen(1 + (wider - 1) * Math.min(1, (flat - AFAR) / 400)); }
         } else { this.lists[this.some] = d; this.spots[this.some++] = i; }
         // Which shadow maps does its shadow reach? They lie across the light. The rider moves on before this is worked out again, and the maps lie a little ahead.
         if (flat > 420 || (garden && flat > 60)) continue;
