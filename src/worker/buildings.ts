@@ -2,7 +2,7 @@ import earcut from 'earcut';
 import { hash, clamp } from '../shared/geo';
 import type { Region } from '../shared/region';
 import { FLOWER_ROWS, RISE, SHOP_HEAD, SHOP_HEIGHT } from '../shared/types';
-import { DRIVE, GRAVEL, Ground, HOUSE, Mask, ROAD, SHINGLE, Surf, WATER, YARD, IRON } from './geom';
+import { DRIVE, GRAVEL, Ground, HOUSE, Mask, ROAD, SHINGLE, Surf, WATER, YARD, MESH } from './geom';
 import type { Front } from './book';
 import { box, civic, neighbours, type Raw, type Use } from './facts';
 import { areaOf, inPolygon, inRing } from './rings';
@@ -178,7 +178,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
       if (o.civic && !grand && !cover && o.use !== 'bridge')
         style = o.mat === 'brick' || given === '#bd8161' || (!o.mat && r2 < region.brick) ? BRICK : PLASTER;
       const raised = min ? book?.raised : undefined;
-      let knownSkin = raised?.wall ? frontOf(raised.wall) : book && frontOf(book.wall, book.windows);
+      let knownSkin = raised?.wall ? frontOf(raised.wall) : book?.balconies && book.wall === 'stucco' ? MODERN : book && frontOf(book.wall, book.windows);
       // Before curtain walls, even the tallest offices had individual windows.
       // A recorded front (including a later refacing) still wins.
       if (knownSkin === undefined && book?.year && book.year < 1945 && h > 14 && !cover && !grand && o.use !== 'bridge' && style !== DECKS)
@@ -1150,7 +1150,8 @@ function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: numb
     }
     // Lower the fascia a little when that saves a whole row of upstairs windows.
     const room = Math.min(top - floor, clamp(fh, 3.2, SHOP_HEIGHT)), above = Math.floor((floor + room - ref - ledge) / fh), fit = ref + above * fh + ledge - floor;
-    const h = fit >= 3 && fit > room - 0.35 ? fit : room, ceiling = floor + h, t = (door + 0.5) * bay;
+    const plain = few && !b.shops?.some((s) => { const u = (s.x - ax) * tx + (s.z - az) * tz, v = (s.x - ax) * nx + (s.z - az) * nz; return u > a - 5 && u < d + 5 && v > -16 && v < 12; });
+    const h = plain ? Math.min(top, ref + fh) - floor : fit >= 3 && fit > room - 0.35 ? fit : room, ceiling = floor + h, t = (door + 0.5) * bay;
     const from = c * bays / front.bays, to = end * bays / front.bays, first = Math.max(0, Math.ceil((ceiling - ref - ledge) / fh - 1e-6));
     // Neighbouring shops that meet the same sill can share the wall above.
     if (ceiling !== bottom || first !== skip) {
@@ -1158,7 +1159,11 @@ function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: numb
       start = from; bottom = ceiling; skip = first;
     }
     for (let k = from; k < to; k++) (p.first ??= [])[k] = Math.ceil((ceiling - ref) / fh - 1e-6);
-    if (h < SHOP_HEAD + 0.13 || (few && !b.shops?.some((s) => { const u = (s.x - ax) * tx + (s.z - az) * tz, v = (s.x - ax) * nx + (s.z - az) * nz; return u > a - 5 && u < d + 5 && v > -16 && v < 12; }))) {
+    if (plain) {
+      panel(wall, p, from, to, low - 0.65, low - 0.65, ceiling, ref, fh, b.rgb, p.style, b.seed, floors, 0);
+      units.push(null); continue;
+    }
+    if (h < SHOP_HEAD + 0.13) {
       panel(wall, p, from, to, low - 0.65, low - 0.65, ceiling, ref, fh, b.rgb, p.style, b.seed, floors, -floors);
       units.push(null); continue;
     }
@@ -1574,7 +1579,7 @@ function balconyColumns(trim: Trim, b: House, p: Part, region: Region, ref: numb
         trim.face(at(-w, y, out - .1), at(w, y, out - .1), at(w, y + h, out - .1), at(-w, y + h, out - .1), [-p.nx, 0, -p.nz], front);
         trim.face(at(-w, y + h, out - .1), at(-w, y + h, out), at(w, y + h, out), at(w, y + h, out - .1), [0, 1, 0], stone);
       } else {
-        const kind = glass ? undefined : IRON, rgb = glass ? front : own ?? 0x2b2e30;
+        const kind = glass ? undefined : MESH, rgb = glass ? front : 0x2b2e30;
         trim.face(at(-w, y + (glass ? .06 : 0), o), at(w, y + (glass ? .06 : 0), o), at(w, y + h, o), at(-w, y + h, o), [p.nx, 0, p.nz], rgb, kind);
         if (glass) trim.face(at(-w, y + .06, o - .02), at(w, y + .06, o - .02), at(w, y + h, o - .02), at(-w, y + h, o - .02), [-p.nx, 0, -p.nz], rgb);
         for (const s of [-1, 1]) trim.face(at(s * w, y, 0), at(s * w, y, o), at(s * w, y + h, o), at(s * w, y + h, 0), [tx * s, 0, tz * s], rgb, kind);

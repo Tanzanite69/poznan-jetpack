@@ -64,6 +64,11 @@ export const FENCE = /* glsl */ `
     vec2 g = vGrid, e = fwidth(g) * .7 + 1e-4; vec2 d = abs(fract(vec2(g.x + g.y, g.x - g.y) / .075) - .5) * .053; float wire = 1. - smoothstep(.0022 - e.x * .5, .0022 + e.x, min(d.x, d.y)), post_ = abs(fract(g.x / 3.) - .5) * 3.;
     float frame = max(1. - smoothstep(.025 - e.x, .025 + e.x, post_), 1. - smoothstep(.02 - e.y, .02 + e.y, min(abs(g.y - .06), abs(g.y - 1.94)))), far_ = smoothstep(.012, .04, e.x);
     diffuseColor = vec4(mix(vec3(.2, .21, .21), vec3(.13, .135, .135), frame), max(mix(wire, .2, far_), frame)); sRough = .55; sMetal = .4; slope = vec2(0.);
+    // The railing of a balcony today: plain upright bars of dark steel.
+    if (max(vTint.r, vTint.g) < .05) {
+      float x = (.5 - abs(fract(g.x / .11) - .5)) * .11, bar_ = 1. - smoothstep(.008 - e.x * .5, .008 + e.x, x), rail_ = 1. - smoothstep(.02 - e.y, .02 + e.y, min(abs(g.y - .06), abs(g.y - .99)));
+      diffuseColor = vec4(vTint.rgb, max(mix(bar_, .24, smoothstep(.02, .05, e.x)), rail_)); sRough = .5;
+    }
     // Green panels of welded wire around sports grounds, and the white nets of goals.
     vec3 own = vTint.rgb; bool net_ = own.b > .6;
     if (net_ || own.g > own.r * 1.5) {
