@@ -973,7 +973,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       if (r) chimney({ ...r, w: 1.2, fill: 1 }, ref + r.h - 1.4, 1.4, b, wall, trim, flues);
     }
     else if (crown) { lid(crown, top + loft, b.roof, roof); lid(b.rings, top - 0.05, b.roof, roof); }
-    else if (!pitched || pitched.fill < 0.93) lid(b.rings, top - (pitched || b.cover ? 0.02 : loft || shaped ? 0.3 : flat), b.style === HOME || loft || shaped || (b.seed * 61) % 1 < region.attic ? b.roof : b.h > 60 ? 0x77787a : shade(b.seed), roof);
+    else if (!pitched || pitched.fill < 0.93) lid(b.rings, top - (pitched || b.cover ? 0.02 : loft || shaped ? 0.3 : flat), loft || shaped || pitched || ((b.style === HOME || (b.seed * 61) % 1 < region.attic) && !clay(b.roof)) ? b.roof : b.h > 60 ? 0x77787a : shade(b.seed), roof);
     if (b.cover && near) { // a roof on posts
       const r = b.rings[0], n = r.length / 2, mx = r.reduce((a, v, i) => a + (i % 2 ? 0 : v), 0) / n, mz = r.reduce((a, v, i) => a + (i % 2 ? v : 0), 0) / n;
       for (let i = 0, last = -1; i < n; i++) {
@@ -1648,6 +1648,9 @@ function roller(trim: Trim, q: Spot, wide: number, y: number, rgb: number) {
 }
 export const lighter = (rgb: number) => { const c = (k: number) => Math.min(238, Math.round(((rgb >> k) & 255) * 0.72 + 70)) << k; return c(16) | c(8) | c(0); };
 const shade = (r: number) => [0x7c7a77, 0x646362, 0x8f8c87, 0x6e6b66, 0xa09d97][Math.floor(r * 5)];
+
+/** The red of clay tiles. No flat roof has any. */
+const clay = (rgb: number) => (rgb >> 16) > ((rgb >> 8) & 255) * 1.35;
 
 function lid(rings: number[][], y: number, rgb: number, roof: Surf) {
   const flat = rings.flat(), holes: number[] = [];
