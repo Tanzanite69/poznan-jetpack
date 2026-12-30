@@ -77,7 +77,7 @@ The same eight every round. All are `lat,lon,look`.
 | Nowy Rynek C (building site) | plot | how far it has grown, cranes, cabins |
 | Station yard, old station house, Avenida car park | tracks, platforms, canopies, colours from photos | heights, gantries, which trains stand where, the timetable, back of the house |
 | Fontanna Wolności, Poznańskie Krzyże | look | exact place |
-| Fifteen churches (koscioly.ts, gmachy.ts), Mercure, Sheraton, Akademia Muzyczna | outline, main front from photos | eaves, sides away from the street, most heights. St John's stands where the map shows it, its plan is estimated |
+| Thirteen churches (koscioly.ts, gmachy.ts), Mercure, Sheraton, Akademia Muzyczna | outline, main front from photos | eaves, sides away from the street, most heights. St John's stands where the map shows it, its plan is estimated |
 | Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
 | Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |
 
