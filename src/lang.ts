@@ -15,7 +15,7 @@ export const POLISH: Record<string, string> = {
   'The page has stopped twice, even with the least detail. Close other tabs and apps, then try again.': 'Strona zatrzymała się dwa razy, nawet przy najmniejszej liczbie szczegółów. Zamknij inne karty i aplikacje, potem spróbuj ponownie.',
   'Graphics paused. If the ride doesn’t return, reload the page.': 'Grafika się zatrzymała. Jeśli jazda nie wróci, odśwież stronę.',
   // The bar.
-  'Controls': 'Sterowanie', 'Landmarks': 'Miejsca', 'Landmarks in Poznań': 'Miejsca w Poznaniu', 'Find a street or place': 'Znajdź ulicę lub miejsce', 'Time and weather': 'Pora dnia i pogoda', 'View': 'Widok', 'Change the view': 'Zmień widok',
+  'Controls': 'Sterowanie', 'Landmarks': 'Miejsca', 'Landmarks in Poznań': 'Miejsca w Poznaniu', 'Find a street or place': 'Znajdź ulicę lub miejsce', 'Time and weather': 'Pora dnia', 'View': 'Widok', 'Change the view': 'Zmień widok',
   'View: from behind': 'Widok: zza pleców', 'View: from the saddle': 'Widok: z siodełka', 'View: on the scooter': 'Widok: z hulajnogi', 'Scooter': 'Hulajnoga', 'Bike': 'Rower', 'Ride a scooter': 'Jedź hulajnogą', 'Ride the bike': 'Jedź rowerem',
   'Jetpack': 'Jetpack', 'Land': 'Wyląduj', 'Fly': 'Leć', 'Sound': 'Dźwięk', 'Copy link': 'Kopiuj link', 'Copy a link to this spot': 'Kopiuj link do tego miejsca', 'More': 'Więcej', 'Close': 'Zamknij', 'Language': 'Język', 'Labels': 'Etykiety',
   'Menu': 'Menu', 'Ride': 'Ruszaj', 'or press': 'lub naciśnij', 'Quality': 'Jakość', 'Quiet': 'Cicha', 'Balanced': 'Zrównoważona', 'Full': 'Pełna', 'On': 'Włączony', 'Off': 'Wyłączony', 'From behind': 'Zza pleców', 'From the saddle': 'Z siodełka',

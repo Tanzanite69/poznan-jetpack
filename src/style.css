@@ -457,3 +457,4 @@ body.ready #bar { opacity: 1; visibility: visible; pointer-events: none; backgro
   #hud #arrive { top: calc(var(--top) + 138px); }
 }
 @media (max-height: 560px) { #tools { grid-template-columns: 1fr 1fr; width: min(760px, 100%); } #cityname, #title { font-size: 64px; } }
+@media (min-width: 721px) and (min-height: 561px) { #guide { max-height: min(640px, calc(100dvh - max(22px, 4vh) - 190px)); } }
