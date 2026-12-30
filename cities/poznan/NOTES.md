@@ -19,6 +19,7 @@
 - Station yard and old station house. Mapillary (CC BY-SA 4.0): mateopoznan, masterofnoroad, km2bp, 2020 to 2026. Tracks, platforms, roofs: OpenStreetMap.
 - Second round by the river, Malta and Fredry. Wikimedia Commons: Kościół Najświętszego Zbawiciela Poznań 2017.jpg (Ggolob, CC BY-SA 4.0), Malta, Poznań. Trybuny.jpg (Паўлюк Шапецька, CC BY 4.0). Mapillary (CC BY-SA 4.0): mezazis, Fixtor. State of the Garbary plant: press pages of ROBYG, 2026.
 - Shopping centres, two more colleges, the hospital in Długa, the old western station: Mapillary (CC BY-SA 4.0): chuck, 6b17d8c50e264a46, km2bp, jacekb, mateopoznan, moje_konto. Galeria Malta is shown as a building site: demolished since February 2024 (kb.pl), gone in OpenStreetMap in September 2025.
+- Churches of the old town, Ostrów Tumski, Śródka, Jeżyce, Wilda, Łazarz, Malta, two hotels and the academy of music. Outlines © OpenStreetMap contributors and GEOPOZ. Looked at on Wikimedia Commons: Radomil, Dwajot, Paskuu, Kapsuglan (CC BY-SA 3.0), Magda Felis, Mains, Maatex (CC BY-SA 3.0 pl), Diego Delso, Michalpe96, MOs810, Marcin Białek, Maja Polewczyńska (CC BY-SA 4.0), Igor123121 (CC BY 4.0), Аимаина хикари (CC0). Not in the game.
 - Places of the bridges and the sights of the centre © OpenStreetMap contributors, read 28 December 2026.
 
 ## Ordinary streets
@@ -76,6 +77,7 @@ The same eight every round. All are `lat,lon,look`.
 | Nowy Rynek C (building site) | plot | how far it has grown, cranes, cabins |
 | Station yard, old station house, Avenida car park | tracks, platforms, canopies, colours from photos | heights, gantries, which trains stand where, the timetable, back of the house |
 | Fontanna Wolności, Poznańskie Krzyże | look | exact place |
+| Fifteen churches (koscioly.ts, gmachy.ts), Mercure, Sheraton, Akademia Muzyczna | outline, main front from photos | eaves, sides away from the street, most heights. St John's stands where the map shows it, its plan is estimated |
 | Trams | lines, stops, green and yellow | one tram every 2.4 km of line, timing |
 | Districts | borders roughly, colours from photos | Sołacz, Łazarz and Grunwald by eye |
 
