@@ -973,7 +973,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       if (r) chimney({ ...r, w: 1.2, fill: 1 }, ref + r.h - 1.4, 1.4, b, wall, trim, flues);
     }
     else if (crown) { lid(crown, top + loft, b.roof, roof); lid(b.rings, top - 0.05, b.roof, roof); }
-    else if (!pitched || pitched.fill < 0.93) lid(b.rings, top - (pitched || b.cover ? 0.02 : loft || shaped ? 0.3 : flat), loft || shaped || pitched || ((b.style === HOME || (b.seed * 61) % 1 < region.attic) && !clay(b.roof)) ? b.roof : b.h > 60 ? 0x77787a : shade(b.seed), roof);
+    else if (!pitched || pitched.fill < 0.93) lid(b.rings, top - (pitched || b.cover ? 0.02 : loft || shaped ? 0.3 : flat), loft || shaped || ((b.style === HOME || (b.seed * 61) % 1 < region.attic) && !(region.stucco && clay(b.roof))) ? b.roof : b.h > 60 ? 0x77787a : shade(b.seed), roof);
     if (b.cover && near) { // a roof on posts
       const r = b.rings[0], n = r.length / 2, mx = r.reduce((a, v, i) => a + (i % 2 ? 0 : v), 0) / n, mz = r.reduce((a, v, i) => a + (i % 2 ? v : 0), 0) / n;
       for (let i = 0, last = -1; i < n; i++) {
