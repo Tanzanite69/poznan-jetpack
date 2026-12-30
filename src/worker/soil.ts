@@ -7,7 +7,7 @@ import { RAIL } from './ways';
 // guessed from what stands around: between houses that stand wall to wall it is paved, however wide the square in the middle is, among single houses it is lawn.
 
 /** Marks on a mask of its own: land used for trade and works, squares, what satellites see as fields or woods, and what is drawn as something else anyway. */
-export const HARD = 1, SQUARE = 2, WILD = 4, OTHER = 8, RESIDENTIAL = 16, OPEN_GRASS = 32;
+export const HARD = 1, SQUARE = 2, WILD = 4, OTHER = 8, RESIDENTIAL = 16, OPEN_GRASS = 32, /** Works. Where their halls are gone the land lies fallow. */ WORKS = 64;
 /** Coarse cells along one side of a square of the map, each about a dozen metres wide, and points of the finished picture. */
 export const C = 128;
 const N = 1024, STEP = N / C;
@@ -35,13 +35,14 @@ function plan(mask: Mask, soil: Mask): Uint8Array {
 
 /** How much each coarse cell looks like the middle of a town, from 0 to 1. Streets, water and mapped lawns are left out of the count: the widest avenue is as much town as the houses along it. */
 function towns(what: Uint8Array, soil: Mask, gardens: boolean): Float32Array {
-  const big = new Float32Array(C * C), small = new Float32Array(C * C), bare = new Float32Array(C * C), hard = new Float32Array(C * C), square = new Float32Array(C * C), wild = new Float32Array(C * C), S = N / soil.n;
+  const big = new Float32Array(C * C), small = new Float32Array(C * C), bare = new Float32Array(C * C), hard = new Float32Array(C * C), square = new Float32Array(C * C), wild = new Float32Array(C * C), works = new Float32Array(C * C), S = N / soil.n;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const o = Math.floor(j / STEP) * C + Math.floor(i / STEP), w = what[j * N + i];
     if (w === 1) big[o]++; else if (w === 2) small[o]++; else if (!w) bare[o]++;
     if (j % S || i % S) continue;
     const s = soil.a[(j / S) * soil.n + i / S];
     if (s & HARD) hard[o] += S * S;
+    if (s & WORKS) works[o] += S * S;
     if (s & SQUARE) square[o] += S * S;
     if (s & WILD) wild[o] += S * S;
   }
@@ -49,7 +50,7 @@ function towns(what: Uint8Array, soil: Mask, gardens: boolean): Float32Array {
   // Small houses count only where they stand so close that nothing grows between them. In Europe even narrow plots have a garden.
   const few = gardens ? 0.36 : 0.24;
   const dense = (v: Float32Array[], o: number, more: number) => { const all = v[0][o] + v[1][o] + v[2][o] + full; return Math.max(smooth(0.15 + more, 0.32 + more, v[0][o] / all), smooth(few + more, few + 0.14 + more, (v[0][o] + v[1][o]) / all)); };
-  for (let o = 0; o < C * C; o++) out[o] = Math.min(1, Math.max(0, Math.max(dense(near, o, 0), dense(far, o, 0.07), dense(quarter, o, 0.14)) + 0.6 * (hard[o] / full) + 0.5 * Math.min(1, sq[o] / full / 9) - 0.45 * (wd[o] / full / 25)));
+  for (let o = 0; o < C * C; o++) out[o] = Math.min(1, Math.max(0, Math.max(dense(near, o, 0), dense(far, o, 0.07), dense(quarter, o, 0.14)) + 0.6 * (hard[o] / full) * (1 - 0.8 * (works[o] / full) * (1 - smooth(0.05, 0.12, (near[0][o] + near[1][o]) / (near[0][o] + near[1][o] + near[2][o] + full)))) + 0.5 * Math.min(1, sq[o] / full / 9) - 0.45 * (wd[o] / full / 25)));
   return out;
 }
 

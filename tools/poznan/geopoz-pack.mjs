@@ -190,16 +190,18 @@ export function unpackTrees(body, size) {
   let x = 0, z = 0; const k = (size * 8) / 65536;
   return lists['tree.x'].map((_, i) => ({ x: (x += lists['tree.x'][i]) * k, z: (z += lists['tree.z'][i]) * k, h: lists['tree.h'][i] / 4, r: lists['tree.r'][i] / 10, name: SPECIES[lists['tree.s'][i]]?.name ?? 'broadleaf', trunk: lists['tree.t'][i] / 50, pit: !!lists['tree.p'][i] }));
 }
-/** The city's trees first, then those of the map that stand clear of them. Trees made up for a park or a garden (they have no trunk) give way where the city has counted. */
+/** The city's trees first, then those of the map that stand clear of them. Trees made up for a park or a garden (they have no trunk) give way where the city has counted, but a mapped wood stays closed: there the city has counted only the trees along the paths. */
 export function mixTrees(city, map, size) {
   const near = new Near(20), n = Math.ceil(size / BLOCK), counts = new Uint16Array(n * n), block = t => Math.min(n - 1, Math.floor(t.z / BLOCK)) * n + Math.min(n - 1, Math.floor(t.x / BLOCK)), out = [];
   const clear = (t, r) => { for (const e of near.around(t.x, t.z, r)) if (Math.hypot(e.ax - t.x, e.az - t.z) < r) return false; return true; };
   for (const t of city) { if (!clear(t, 0.5)) continue; out.push(t); near.add({ ax: t.x, az: t.z, bx: t.x, bz: t.z }); counts[block(t)]++; }
   const own = out.length;
-  for (const t of map) if (clear(t, t.trunk ? 3.5 : 6) && (t.trunk || counts[block(t)] < 8)) out.push(t);
+  // More than forty for each hectare are only made up for a wood.
+  const made = new Map(), cell = t => Math.floor(t.z / 50) * 1000 + Math.floor(t.x / 50); for (const t of map) if (!t.trunk) made.set(cell(t), (made.get(cell(t)) ?? 0) + 1);
+  for (const t of map) { const wood = !t.trunk && made.get(cell(t)) > 12; if (clear(t, wood ? 5 : t.trunk ? 3.5 : 6) && (t.trunk || wood || counts[block(t)] < 8)) out.push(t); }
   return { trees: out, own, share: counts.reduce((s, c) => s + (c > 1), 0) / (n * n) };
 }
-const MOST_TREES = 9000;
+const MOST_TREES = 11000;
 
 /** The outlines that nobody drew: they were found in pictures from the air. */
 export function machineSeen(layer) {

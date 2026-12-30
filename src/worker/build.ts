@@ -47,7 +47,7 @@ import { roadsNear } from './lanes';
 import { Highways, laid } from './highways';
 import { between, guard } from './roadwork';
 import type { Overture } from './overture';
-import { aged, C, HARD, OPEN_GRASS, OTHER, RESIDENTIAL, soilOf, SQUARE, townAt, WILD } from './soil';
+import { aged, C, HARD, OPEN_GRASS, OTHER, RESIDENTIAL, soilOf, SQUARE, townAt, WILD, WORKS } from './soil';
 import { kerryView } from './grove';
 import { type Bare, grow, later } from './late';
 import { placement } from './placement';
@@ -268,7 +268,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     if (!paved && !(c in GREEN)) return;
     for (const rings of polygons(geo, size / s)) {
       if (c === 'retail') retail.push(rings);
-      if (paved) soil.fill(rings, HARD);
+      if (paved) soil.fill(rings, c === 'industrial' ? HARD | WORKS : HARD);
       else {
         if (near && (c === 'cemetery' || c === 'playground')) dark.push(rings);
         const play = c === 'pitch' || c === 'stadium' || c === 'track';

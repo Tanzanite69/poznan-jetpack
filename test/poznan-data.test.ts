@@ -123,7 +123,7 @@ describe('trees', () => {
     vi.restoreAllMocks();
     expect([...files.keys()]).toEqual([`s-trees-${X}-${Z}.bin`]);
     const trees = treesOf(sheet(files.get(`s-trees-${X}-${Z}.bin`)), size), known = trees.filter(t => t.known);
-    expect(trees.length).toBe(7000);
+    expect(trees.length).toBe(10000);
     expect(known.length).toBe(grid(60).length);
     expect(SPECIES[known[0].s].name).toBe('maple');
     expect(known[0].h).toBeCloseTo(12, 0); expect(known[0].r).toBeCloseTo(3.5, 1);

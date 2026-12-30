@@ -10,7 +10,7 @@ import { treeSpots } from '../seattle/trees.mjs';
 /** What counts as good mapping: so many trees in a square, and at least two in this share of its blocks outside the woods. */
 export const GOOD = { trees: 300, share: 0.3 }, BLOCK = 150;
 /** Metres between the places where a filled-in tree may stand, and the most trees one square can carry. */
-const STEP = 9.5, MOST = 7000;
+const STEP = 9.5, MOST = 10000;
 /** Trees for each hectare, and how far they keep from a mapped one. A later kind lies on top of an earlier one. */
 const LAND = { residential: [14, 18], allotments: [35, 10], cemetery: [45, 10], park: [30, 14], wood: [111, 5] }, KINDS = Object.keys(LAND);
 /** Nothing is made up on the market square: lat, lon, metres. */
@@ -123,7 +123,7 @@ export function green(elements, area, size) {
       // The woods around the city are mostly pine where the map says nothing else than needles.
       const needles = tags.leaf_type === 'needleleaved' ? 0.95 : tags.leaf_type === 'mixed' ? 0.5 : tags.leaf_type === 'broadleaved' ? 0.02 : kind === 'wood' ? 0.15 : kind === 'cemetery' ? 0.2 : 0.08;
       const fir = q(4) < needles, h = kind === 'wood' ? 11 + q(5) * 9 : kind === 'allotments' ? 3 + q(5) * 2.5 : 6 + q(5) * 8;
-      extra.push({ x, z, name: fir ? 'pine' : kind === 'allotments' ? 'small blossom' : 'broadleaf', h, r: h * (fir ? 0.2 : kind === 'wood' ? 0.29 : 0.34), trunk: 0, pit: false, order: q(6) });
+      extra.push({ x, z, name: fir ? 'pine' : kind === 'allotments' ? 'small blossom' : 'broadleaf', h, r: h * (fir ? 0.2 : kind === 'wood' ? 0.36 : 0.34), trunk: 0, pit: false, order: q(6) });
     }
     // Too many to draw: fewer but wider ones close the wood just as well.
     const room = Math.max(0, MOST - mapped), wide = Math.sqrt(Math.max(1, extra.length / Math.max(1, room)));
