@@ -121,7 +121,8 @@ vec3 cover(vec3 c, vec3 v, float d, vec2 uv) {
   // Blue light is scattered more than red: what is far away turns blue, and what shines through the haze turns warm.
   vec3 through = exp(-tau * vec3(.86, 1., 1.2));
   // The sun makes the air glow, most of all close around itself.
-  float glow = .025 / pow(max(1.5625 - 1.5 * mu, 1e-3), 1.5) + .0167 * (1. + mu * mu);
+  // Dust sends it on in its own colour and mostly forwards. The air itself scatters it to all sides, and far more blue than red, or a city seen from above in the evening lies in brown smoke.
+  vec3 glow = .025 / pow(max(1.5625 - 1.5 * mu, 1e-3), 1.5) + .0167 * (1. + mu * mu) * vec3(.52, .95, 1.75);
   vec3 sky = texture2D(tAround, vec2(atan(dir.x, -dir.z) * .159155 + .5, sqrt(clamp(max(dir.y, 0.) + .05, 0., 1.)))).rgb;
   float open_ = mix(.5, 1., smoothstep(30., 900., far_)); // between houses and trees the air sees little of the sky
   return c * through + sky * (1. - through) * open_ + uSunLight * glow * (near_ * 1.5 + uOpen * max(exp(-edge) - exp(-tau), 0.));
