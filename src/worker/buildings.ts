@@ -215,7 +215,7 @@ export function readHouses(raw: Raw[], size: number, region: Region, seed: numbe
       const house: House = {
         rings: use, street: o.street, h, min: cover ? Math.max(min, h - 0.45) : min, area, seed: s, style, shop: false, ghost: false, ref: 0,
         rgb: own > 0x181818 && grand?.kind !== 'temple' ? calm(own) : grand ? stoneOf(grand.kind, r2, region) : colourOf(skin, r2, region), use: o.use, skin, cover: cover || o.use === 'bridge', attic: steep && h > 8.4 && h < 34 && (style === BRICK || style === PLASTER), crest: plain && about.aged && (style === BRICK || style === PLASTER) && h > 7 && h < 21 && area < 420 && !(o.year && o.year > 1918) && !['office', 'public', 'works'].includes(o.use) && (s * 103) % 1 < region.crest, shape: o.shape, grand: grand?.kind, whole: grand?.whole, cap: grand && !grand.whole ? capOf(o, raw, grand.kind) : undefined,
-        roof: colour(o.tile) ?? region.roofs[Math.floor(r2 * 97) % region.roofs.length],
+        roof: (region.stucco && colour(o.tile) !== undefined ? calm(colour(o.tile)!) : colour(o.tile)) ?? region.roofs[Math.floor(r2 * 97) % region.roofs.length],
       };
       if (o.storage && plain) {
         house.storage = true;
