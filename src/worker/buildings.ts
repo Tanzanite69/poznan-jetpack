@@ -824,7 +824,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
       const threshold = here && lobby ? door.ground : Infinity;
       const doorstep = lived && len > g.cell / 2 ? Math.min(bottom, threshold) : threshold;
       const y0 = b.min ? base : Math.min(ga, doorstep) - 0.7, y1 = b.min ? base : Math.min(gb, doorstep) - 0.7;
-      const shopsHere = shop ? shops(wall, p, b, top, ref, fh, floors, baseRGB ?? b.rgb, foot, trim, onRoad, walk, mask) : null;
+      const shopsHere = shop ? shops(wall, p, b, top, ref, fh, floors, baseRGB ?? b.rgb, foot, trim, onRoad, walk, mask, region) : null;
       if (b.hanok && !shopsHere) {
         panel(wall, p, 0, bays, y0, y1, top, ref, fh, b.rgb, BLANK, b.seed, 1);
         if (!p.outer) {
@@ -859,7 +859,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         if (front && (b.fronts || (shopsHere && b.shops))) (b.fronts ??= []).push(front);
         // A sign over the corner doesn't account for the other doors along the glass.
         if (b.lettered && shopsHere) entrances.push([ax, az, bx, bz]);
-        if (front && shopsHere && !b.hanok && !b.lettered && len > 3 && (b.seed * 59) % 1 < 0.75) awnings(front, b.seed, trim, g, reservedFront);
+        if (front && shopsHere && !b.hanok && !b.lettered && len > 3 && (b.seed * 59) % 1 < (!region.stucco ? 0.75 : ornate ? 0.4 : 0)) awnings(front, b.seed, trim, g, reservedFront);
       }
       if (b.hanok) {
         // A shop has its own door. A front too low for one is a house again.
@@ -1105,13 +1105,15 @@ function windows(wall: Surf, p: Part, g: Ground, walk: Walk, base: number | unde
 }
 
 /** Each shop has one level room, with the entrance in the bay closest to the walk. The windows above still line up across the house. */
-function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: number, floors: number, rgb: number, skin: number, trim: Trim, onRoad: (x: number, z: number) => boolean, walk: Walk, mask: Mask) {
+function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: number, floors: number, rgb: number, skin: number, trim: Trim, onRoad: (x: number, z: number) => boolean, walk: Walk, mask: Mask, region: Region) {
   const { ax, az, nx, nz, len, bays } = p, units: (Unit | null)[] = [], tx = -nz, tz = nx;
   // A single wide office window can span a whole shop.
   const front = len / bays > 3.6 ? { ...p, bays: bays * 3 } : p, bay = len / front.bays, half = Math.min(0.46 * bay, 0.65);
   const at = (t: number, out = 0) => walk(ax + tx * t + nx * out, az + tz * t + nz * out);
   const ledge = p.style === GLASS ? fh : sill(p.style, fh, b.seed) - 0.04;
   const centres = [0, 0, 0];
+  // The long blocks of a Polish estate have a shop here and there, not one behind every window.
+  const few = !!region.stucco && b.use !== 'shop' && b.ornate === undefined && len > 17;
   let edge = at(0), start = 0, bottom = top, skip = 0;
   for (let c = 0; c < front.bays; c += 3) {
     const end = Math.min(c + 3, front.bays), a = c * bay, d = end * bay;
@@ -1155,7 +1157,7 @@ function shops(wall: Surf, p: Part, b: House, top: number, ref: number, fh: numb
       start = from; bottom = ceiling; skip = first;
     }
     for (let k = from; k < to; k++) (p.first ??= [])[k] = Math.ceil((ceiling - ref) / fh - 1e-6);
-    if (h < SHOP_HEAD + 0.13) {
+    if (h < SHOP_HEAD + 0.13 || (few && !b.shops?.some((s) => { const u = (s.x - ax) * tx + (s.z - az) * tz, v = (s.x - ax) * nx + (s.z - az) * nz; return u > a - 5 && u < d + 5 && v > -16 && v < 12; }))) {
       panel(wall, p, from, to, low - 0.65, low - 0.65, ceiling, ref, fh, b.rgb, p.style, b.seed, floors, -floors);
       units.push(null); continue;
     }

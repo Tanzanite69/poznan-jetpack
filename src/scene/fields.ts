@@ -118,7 +118,7 @@ function basketball(g: Pen) {
 }
 /** Artificial turf with the lines for five or six a side. */
 function orlik(g: Pen) {
-  for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#2f7a3f' : '#2a6f39'; g.fillRect(-31 + i * 62 / 12, -15, 62 / 12 + .05, 30); }
+  for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#3e7345' : '#3b6e42'; g.fillRect(-31 + i * 62 / 12, -15, 62 / 12 + .05, 30); }
   g.lineWidth = .11; g.strokeStyle = g.fillStyle = white;
   g.strokeRect(-28, -13, 56, 26); line(g, 0, -13, 0, 13); arc(g, 0, 0, 4.5); dot(g, 0, 0, .16);
   for (let i = 0; i < 2; i++) { g.rotate(pi); g.strokeRect(-28, -8.2, 8.5, 16.4); g.strokeRect(-28, -4.5, 3.6, 9); dot(g, -21, 0, .15); arc(g, -21, 0, 4.5, -1.22, 1.22); }

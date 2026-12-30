@@ -46,8 +46,10 @@ export function cages(list: Pitch[], g: Ground, out: Surf, trim: Trim, solid: nu
     if (game === 'tennis') { for (const t of [-1, 1]) post(0, t * w * .92, 1.07, .05, GREEN); mesh(at(0, -w * .92, 0), at(0, w * .92, 0), .95, 0x23282a); trim.bar(at(0, -w * .92, .98), at(0, w * .92, .98), .025, WHITE); }
     if (!small) continue;
 
-    // The cage. One side has a gate, wide enough for a bicycle.
-    const L = l + .7, W = w + .7, low = game === 'orlik' ? 4 : 3, high = game === 'orlik' ? 6 : 4;
+    // The cage. One side has a gate, wide enough for a bicycle. Where a street or a path runs right beside the field it stands on the edge of the turf.
+    const low = game === 'orlik' ? 4 : 3, high = game === 'orlik' ? 6 : 4;
+    const gapAt = (spots: [number, number][]) => spots.every(([a, b]) => free(...plan(a, b))) ? .7 : .08, thirds = [-.8, -.4, 0, .4, .8];
+    const right = w + gapAt(thirds.map(t => [t * l, w + 1.7])), left = -w - gapAt(thirds.map(t => [t * l, -w - 1.7])), end = l + gapAt(thirds.map(t => [l + 1.7, t * w])), start = -l - gapAt(thirds.map(t => [-l - 1.7, t * w]));
     const side = (a0: number, b0: number, a1: number, b1: number, h: number, gate: boolean) => {
       const len = Math.hypot(a1 - a0, b1 - b0), n = Math.max(1, Math.round(len / 3)), mid = gate ? Math.floor(n / 2) : -1;
       for (let i = 0; i <= n; i++) {
@@ -62,16 +64,15 @@ export function cages(list: Pitch[], g: Ground, out: Surf, trim: Trim, solid: nu
     };
     // A court that touches another one shares its fence.
     const beside = (a: number, b: number) => list.some(q => q !== p && q.game !== 'track' && (() => { const [i, k] = plan(a, b), dx = i - q.x, dz = k - q.z; return Math.abs(dx * q.ux + dz * q.uz) < q.l && Math.abs(-dx * q.uz + dz * q.ux) < q.w; })());
-    const open = (a: number, b: number) => { const [i, k] = plan(a, b); return !beside(a, b) && free(i, k); };
-    if (open(0, W + 1)) side(-L, W, L, W, low, true);
-    if (open(0, -W - 1)) side(-L, -W, L, -W, low, true);
-    if (open(L + 1, 0)) side(L, -W, L, W, high, false);
-    if (open(-L - 1, 0)) side(-L, -W, -L, W, high, false);
+    if (!beside(0, w + 1.7)) side(start, right, end, right, low, true);
+    if (!beside(0, -w - 1.7)) side(start, left, end, left, low, true);
+    if (!beside(l + 1.7, 0)) side(end, left, end, right, high, false);
+    if (!beside(-l - 1.7, 0)) side(start, left, start, right, high, false);
 
     if (game === 'orlik' || game === 'multi') {
       const row = game === 'orlik' ? [-.62, .62] : [0];
       for (const a of row) for (const b of [-1, 1]) {
-        const A = a * l, B = b * (W + .5); if (!free(...plan(A, B))) continue;
+        const A = a * l, B = b > 0 ? right + .1 : left - .1; if (beside(A, b * (w + 1.7))) continue;
         const h = 9; post(A, B, h, .07, STEEL);
         for (const t of [-.55, .55]) { trim.bar(at(A + t - .28, B - b * .15, h), at(A + t + .28, B - b * .15, h), .14, 0x55595c); trim.bar(at(A + t - .24, B - b * .22, h - .1), at(A + t + .24, B - b * .22, h - .1), .09, LAMP); }
         const [i, , k] = at(A, B - b * 3, 0); lights.push(i + x0, g.height(i, k) + h - .5, k + z0, 210, 30, 0, 0, .9, .95, 1);

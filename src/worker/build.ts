@@ -620,7 +620,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const coverAt = (x: number, z: number) => (cover && x > 0 && z > 0 && x < size && z < size ? cover[(Math.floor((z / size) * across) * across + Math.floor((x / size) * across)) * 2] : 0);
   const paved = photo ? (x: number, z: number) => coverAt(x, z) > 150 : null;
   const bustle = new Bustle(size, pois), under = (x: number, z: number) => spans.over(x, z, 2) < Infinity || !!covered?.(x, z);
-  const atHouse = markHouses(houses, lines, pois, size);
+  const atHouse = markHouses(houses, lines, pois, size, !!region.stucco);
   // Rank is local. Even a tiny chapel can be first in a quiet street.
   for (const l of locals) if (worship(l.kind)) {
     const x = l.x - x0, z = l.z - z0;
@@ -1146,7 +1146,7 @@ function land(g: Ground, rgb: number, town: (x: number, z: number, ny: number) =
 const lit = (c: number) => { const v = [c >> 16, (c >> 8) & 255, c & 255], m = (v[0] + v[1] + v[2]) / 3; return v.reduce((a, q) => a * 256 + Math.round(Math.min(168, Math.max(30, (m + (q - m) * 1.05) * 0.7 + 4))), 0); };
 
 /** Finds houses with shops in them, and houses that a street runs through (you can ride through those). */
-function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number) {
+function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number, sober = false) {
   const C = 64, cells = new Map<number, House[]>(), id = (x: number, z: number) => Math.floor(x / C) * 4096 + Math.floor(z / C);
   const box = new Map<House, number[]>();
   for (const b of houses) {
@@ -1195,7 +1195,7 @@ function markHouses(houses: House[], lines: Line[], pois: Poi[], size: number) {
     const k = part(l, s), n = few ? (l.rank > 3 ? 3 : l.rank === 3 || !l.rank ? 2 : 0.5) : [-1, 0, 1].reduce((a, i) => a + (known.get(k + i) ?? 0), 0);
     if (n) for (const side of [-1, 1]) for (const e of [1.5, 5]) { const q = spot(l, s, side * (l.half + l.walk + e)); for (const b of at(q.x, q.z, 0)) if (n > (many.get(b) ?? 0)) many.set(b, n); }
   }
-  for (const b of houses) if (b.style && !b.grand && !b.cover && (b.use === 'shop' || (b.use !== 'works' && b.use !== 'parking' && b.use !== 'stand' && b.use !== 'public' && b.use !== 'house' && b.seed * 7.7 % 1 < (b.h > 11 ? 0.42 : 0.25) * smooth(0.6, 4.5, many.get(b) ?? 0)))) b.shop = true;
+  for (const b of houses) if (b.style && !b.grand && !b.cover && (b.use === 'shop' || (!(sober && b.ornate === undefined) && b.use !== 'works' && b.use !== 'parking' && b.use !== 'stand' && b.use !== 'public' && b.use !== 'house' && b.seed * 7.7 % 1 < (b.h > 11 ? 0.42 : 0.25) * smooth(0.6, 4.5, many.get(b) ?? 0)))) b.shop = true;
   // Keep public buildings clear. A named landmark may also be a block of shops.
   for (const p of pois) if (!p.shop && p.kind !== 'Stage') for (const b of at(p.x, p.z, 0)) if ((!b.shops || b.use === 'public') && inRing(b.rings[0], p.x, p.z)) b.shop = false;
   // An address that is in no house hangs its sign on the nearest one with shop windows.
