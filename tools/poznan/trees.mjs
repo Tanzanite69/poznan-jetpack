@@ -19,7 +19,7 @@ const BARE = [[52.4083, 16.9342, 130]];
 /** One request for everything. area: south, west, north, east. */
 export function greenQuery(area) {
   const lands = ['["landuse"~"^(forest|cemetery|allotments|residential)$"]', '["natural"="wood"]', '["leisure"="park"]'];
-  return `[out:json][timeout:180][bbox:${area}];node["natural"="tree"];out body qt;way["natural"="tree_row"];out tags geom qt;(${lands.map(l => `way${l};relation["type"="multipolygon"]${l};`).join('')});out tags geom qt;`;
+  return `[out:json][timeout:180][bbox:${area}];node["natural"="tree"];out body qt;way["natural"="tree_row"];out tags geom qt;(${lands.map(l => `way${l};`).join('')});out tags geom qt;(${lands.map(l => `relation["type"="multipolygon"]${l};`).join('')});out body geom qt;`; // with tags alone a relation comes without its outlines
 }
 
 const GENUS = {
