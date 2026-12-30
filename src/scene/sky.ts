@@ -154,7 +154,12 @@ export class Sky {
     this.near.environment = this.pm.fromScene(this.reflection, 0.015, 0.1, 2000).texture;
     const sky = this.far.environment = this.near.environment;
     this.measuring = true;
-    void seen.then(([top, low]) => { if (this.near.environment === sky && low.g > 0) tint(top, low); }, () => {}).finally(() => {
+    void seen.then(([top, low]) => {
+      if (this.near.environment !== sky || !(low.g > 0)) return;
+      tint(top, low);
+      // At night most of the light comes from the town, which is all around.
+      const { x, z } = this.heaven.lean, k = 1 - .8 * this.light.night; lit.set(LIT.leanX, x.r * k, x.g * k, x.b * k); lit.set(LIT.leanZ, z.r * k, z.g * k, z.b * k);
+    }, () => {}).finally(() => {
       if (this.near.environment === sky) this.measuring = false;
     });
     this.renderer.toneMapping = keep; u.uDisc.value = disc;

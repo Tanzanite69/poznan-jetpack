@@ -439,7 +439,7 @@ vec3 store_(vec2 q, vec2 size, vec3 d, float kind, float r, float s, float aisle
 }`;
 
 const FRONT = /* glsl */ `
-  float sRough = .88, sMetal = 0.; vec3 sGlow = vec3(0.);
+  float sRough = .88, sMetal = 0.; vec3 sGlow = vec3(0.), gPane = vec3(0.);
   float code = floor(vTint.a * 255. + .5), style = floor(code / 16.), look = code - style * 16., bay = abs(vInfo.x), fh = vInfo.y, seed = fract(vInfo.z), shop = min(floor(vInfo.z), 1.);
   int rooms = int(abs(vInfo.w)), garages = vInfo.w < 0. ? rooms >> 12 : 0;
   float count_ = float(rooms & 255), floors = shop > .5 ? 1. : count_, doorBay = float((rooms >> 8) - (garages << 4)) - 1.;
@@ -715,7 +715,7 @@ const FRONT = /* glsl */ `
         vec3 out_ = reflect(-V, normalize(N + T * tilt.x + vec3(0., tilt.y, 0.))), back = mirrored(out_, UP, sh > .5 || skin_ ? 1. : 1.75);
         float fres = mix(sh > .5 ? .1 : skin_ ? mix(.24, .46, smoothstep(.04, .3, grey(tone))) : door > 2.5 ? .08 : .17, 1., pow(1. - clamp(see.z, 0., 1.), 4.5));
         vec3 dyedGlass = skin_ ? (tone * 2. + .22) * (.72 + .4 * fract(seed * 91.)) : vec3(1.);
-        sGlow = (seenIn * (1. - fres) * mix(vec3(1.), tone * 1.5 + .1, style > 2.5 && style < 3.5 ? .7 : 0.) + back * fres * dyedGlass) * glass; pane = vec3(.012);
+        sGlow = (seenIn * (1. - fres) * mix(vec3(1.), tone * 1.5 + .1, style > 2.5 && style < 3.5 ? .7 : 0.) + back * fres * dyedGlass) * glass; pane = vec3(.012); if (dist < 140. && glass > .6) gPane = vec3(grey(back), fres * grey(dyedGlass), atan(N.z, N.x) * .31830989);
         // Between two floors the glass has a solid back. From afar only these lines are left of a tower's floors.
         if (skin_ && sh < .5) { float kind_ = fract(seed * 13.7), part = kind_ < .45 ? .22 : .32, e_ = pw.y * .6 + .002, y_ = fract(f.y + .1), strip = mix(part, smoothstep(0., e_, y_) * (1. - smoothstep(part - e_, part, y_)), 1. - smoothstep(.4, 1.2, pw.y)); vec3 solid = kind_ < .7 ? tone * .55 + .02 : tone * .5 + .13;
           sGlow *= 1. - strip * (kind_ < .7 ? .42 : .7); pane = mix(pane, solid, strip); }
@@ -729,7 +729,7 @@ const FRONT = /* glsl */ `
 
 /** House fronts. flood: colour and reach of floodlights from below, for landmarks. */
 export function front(flood?: { value: THREE.Vector4 }) {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }); m.userData.solid = true;
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }); m.userData.solid = true; m.defines = { ...m.defines, PANE: '' };
   return patch(m, 'front', [
     'attribute vec4 tint; attribute vec2 grid; attribute vec4 info; varying vec4 vTint; varying vec2 vGrid; flat varying vec4 vInfo; flat varying vec3 vWallN; varying float vUp; flat varying float vPavement;',
     'vTint = tint; vGrid = grid; vInfo = info; vWallN = mat3(modelMatrix) * normal; vUp = position.y; vPavement = 0.; if (info.x < 0.) { float rise_ = floor(-info.x / 16.); vInfo.x += rise_ * 16.; vPavement = rise_ / 64. - 4.; }',

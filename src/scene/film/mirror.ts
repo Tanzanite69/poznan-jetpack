@@ -1,4 +1,4 @@
-// What stands above wet streets and puddles shows in them. Open water has waves and a mirror of its own, see water.ts. For one point in four that shines, the line of sight
+// What stands above wet streets and puddles shows in them, and what goes along a street in its windows: people, cars and trams, which the drawn mirror in scene/mirror.ts does not know. Open water has waves and a mirror of its own, see water.ts. For one point in four that shines, the line of sight
 // is thrown back and followed through the depth picture, and where it meets something that is looked up in the last finished picture, which already has its air and
 // its smooth edges. Where it leaves the picture or goes behind something nothing is known, and the mirrored sky that the surface was drawn with stays. The surfaces
 // leave their slope and gloss in the marks, see marks.ts. This is no step of its own: touch.ts does it along with the shade, because each shader makes the first visit longer.
@@ -8,10 +8,10 @@ export const LOOK = /* glsl */ `
 uniform highp sampler2D tMark; uniform sampler2D tWas; uniform mat4 uPast; uniform float uSteps, uBase;
 float deep(vec2 uv) { return texelFetch(tDepth, clamp(ivec2(uv * uIn), ivec2(0), ivec2(uIn) - 1), 0).x; }
 vec4 mirror_(vec2 at, vec3 p, vec4 m, vec3 luck) {
-  const vec4 NONE = vec4(0., 0., 0., 1.); vec3 way = normalize(p); float z0 = -p.z, rough = floor(m.w) / 8. * .6;
+  const float PI_ = 3.14159265; const vec4 NONE = vec4(0., 0., 0., 1.); vec3 way = normalize(p); float z0 = -p.z, rough = floor(m.w) / 8. * .6;
   // A rough surface throws the light back in many directions. Each point takes one of them, another in each frame.
-  vec2 lean = m.xy; { float a = luck.x * 6.283185, k = luck.y; lean += vec2(cos(a), sin(a)) * rough * rough * min(sqrt(k / (1.02 - k)), 1.6); }
-  vec3 n = vec3(lean.x, sqrt(max(1. - dot(lean, lean), .01)), lean.y), eye = mat3(uTurn) * way, back = reflect(eye, n); back.y = max(back.y, .015); vec3 r = normalize(back) * mat3(uTurn); if (r.z > -.04) return NONE;
+  bool pane = m.x > 2.; vec2 lean = m.xy; if (!pane) { float a = luck.x * 6.283185, k = luck.y; lean += vec2(cos(a), sin(a)) * rough * rough * min(sqrt(k / (1.02 - k)), 1.6); }
+  vec3 n = pane ? vec3(cos(m.y * PI_), 0., sin(m.y * PI_)) : vec3(lean.x, sqrt(max(1. - dot(lean, lean), .01)), lean.y), eye = mat3(uTurn) * way, back = reflect(eye, n); if (!pane) back.y = max(back.y, .015); vec3 r = normalize(back) * mat3(uTurn); if (r.z > -.04) return NONE;
 
   // On the screen the way back is a straight line to the point that it would reach far away. One over the depth falls evenly along it.
   vec2 end = r.xy / (-r.z * uLens.xy) * .5 + .5, go = end - at, out_ = mix(-at, 1. - at, step(0., go)) / (go + (step(0., go) * 2. - 1.) * 1e-6); float most = min(1., min(out_.x, out_.y)), f0 = 0., f1 = 0., z1 = z0; bool hit = false;
@@ -25,7 +25,7 @@ vec4 mirror_(vec2 at, vec3 p, vec4 m, vec3 luck) {
   if (hit) {
     for (int i = 0; i < 5; i++) { float f = (f0 + f1) * .5; if (z0 / (1. - f) > away(deep(at + go * f)) + .01) f1 = f; else f0 = f; }
     uv = at + go * f1;
-  } else if (most < 1. || away(deep(end)) < z1) return NONE;
+  } else if (pane || most < 1. || away(deep(end)) < z1) return NONE;
   float d = deep(uv), sure = smoothstep(0., .12, uv.x) * (1. - smoothstep(.88, 1., uv.x)) * (1. - smoothstep(.86, 1., uv.y));
   vec4 q = uPast * vec4(place(uv, min(d, .999999)), 1.); vec2 was = q.xy / q.w * .5 + .5; if (any(lessThan(was, vec2(0.))) || any(greaterThan(was, vec2(1.)))) return NONE;
   return vec4(min(textureLod(tWas, was, 0.).rgb, mix(16., 5., smoothstep(0., .3, rough)) / uBase) * sure, 1. + sure);

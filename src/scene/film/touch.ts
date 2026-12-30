@@ -63,9 +63,9 @@ export class Touch {
         if (faces > .02 * uShare.y) {
           faces *= lit(uEye + mat3(uTurn) * (p + n * (.03 + far_ * .002) + uSunV * (.05 + far_ * .004))); share = faces / (faces + uShare.y);
           if (share > .08) {
-            float len = .12 + far_ * .025, lift = .006 + far_ * .0016, thick = .1 + far_ * .02; vec3 s = p + n * (lift + layer); lift += steep * 3.2; thick += lift;
-            for (int k = 0; k < 8; k++) {
-              float f = (float(k) + noise2) * .125; vec3 q = s + uSunV * len * f; vec2 uv = q.xy / (-q.z * uLens.xy) * .5 + .5; if (q.z > -.1 || any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.)))) break;
+            float len = .2 + far_ * .028, lift = .006 + far_ * .0016, thick = .1 + far_ * .02; vec3 s = p + n * (lift + layer); lift += steep * 3.2; thick += lift;
+            for (int k = 0; k < 12; k++) { // closer steps where the thing touches
+              float f = (float(k) + noise2) * .0833333; f *= .4 + .6 * f; vec3 q = s + uSunV * len * f; vec2 uv = q.xy / (-q.z * uLens.xy) * .5 + .5; if (q.z > -.1 || any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.)))) break;
               float behind = -q.z - away(texelFetch(tDepth, ivec2(uv * uIn), 0).x); if (behind > lift && behind < thick) { free_ = smoothstep(.55, 1., f); break; }
             }
           }

@@ -83,7 +83,9 @@ export class Post {
           // Between leaves there are corners everywhere, but none on the picture of a far tree. So all crowns get the same shade, near and far; the dark inside them is in their colours already.
           vec2 got = m.z > 1.1 && m.w > 1.5 ? vec2(.8, 0.) : sum / all; float ao = mix(1., got.x, smoothstep(.75, 1.6, z)), light = dot(c, vec3(.3, .59, .11));
           // Corners lose light of the sky. Small shadows lose that of the sun, which is warmer, so what is left is blue. What shines by itself loses nothing.
-          c *= mix(mix(vec3(ao), vec3(1.), .55 * smoothstep(.35, 1.6, light)) * mix(vec3(1.06, 1., .95), vec3(1.), ao), vec3(1.), got.y) * mix(vec3(1.), 1. / (1. + uWarm * got.y / max(1. - got.y, .02)), 1. - small_ / all2); c += more;
+          // Light that gets into a corner is thrown back and forth there and takes on the colour of its walls, after Jimenez.
+          vec3 hue = clamp(c / max(max(c.r, max(c.g, c.b)), 1e-4), .15, 1.) * .5, deep = max(vec3(ao), ((ao * (2.0404 * hue - .3324) - 4.7951 * hue + .6417) * ao + 2.7552 * hue + .6903) * ao);
+          c *= mix(mix(deep, vec3(1.), .55 * smoothstep(.35, 1.6, light)), vec3(1.), got.y) * mix(vec3(1.), 1. / (1. + uWarm * got.y / max(1. - got.y, .02)), 1. - small_ / all2); c += more;
         }
         c = cover(c, place(uv, d), d, uv); gl_FragColor = vec4(sound(c) ? c : vec3(.1), 1.);
       }`);

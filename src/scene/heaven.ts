@@ -135,18 +135,36 @@ export class Heaven {
     this.piece = 0; this.mix.value = 0; this.rest = 0; this.fade = 0.5; draw(r, this.both, this.mirror);
     return this.look(later);
   }
+  /** By how much the sky is brighter towards the east and the south than on average, for light that falls from the side: the first terms of its spherical harmonics. */
+  readonly lean = { x: new THREE.Color(0), z: new THREE.Color(0) };
   /** The colours of the rough picture: a row high up, one just above the horizon. */
   private look(later = true) {
-    const r = this.renderer, row = async (y: number) => {
+    const r = this.renderer, seen: [number, Float32Array][] = [], row = async (y: number) => {
       const a = new Float32Array(512 * 4), c = new THREE.Color(0);
       // At startup read the colours before the city fills the queue. On a change of light let the ride go on meanwhile.
       if (later) await r.readRenderTargetPixelsAsync(this.rough, 0, y, 512, 1, a);
       else r.readRenderTargetPixels(this.rough, 0, y, 512, 1, a);
       for (let i = 0; i < a.length; i += 4) { c.r += a[i] / 512; c.g += a[i + 1] / 512; c.b += a[i + 2] / 512; }
+      seen.push([y, a]);
       return c;
     };
     r.setRenderTarget(null);
-    return Promise.all([row(165), row(34)]);
+    // The other rows only tell from which side the light comes.
+    return Promise.all([row(165), row(34), row(66), row(98), row(130)]).then(([top, low]) => {
+      const sum = [0, 0, 0], x = [0, 0, 0], z = [0, 0, 0]; let turn = 0;
+      for (const [y, a] of seen) {
+        const v = (y + .5) / 192, up = v * v * Math.PI / 2, flat = Math.cos(up), weight = flat * flat * v;
+        for (let i = 0; i < 512; i++) {
+          const b = ((i + .5) / 512 - .5) * Math.PI * 2, c = Math.cos(b) * flat, s = Math.sin(b) * flat; turn += weight * c * c;
+          // Right beside the sun it is so bright that half of all the light would come from there. The sun has a light of its own.
+          for (let k = 0; k < 3; k++) { const l = Math.min(a[i * 4 + k], 40) * weight; sum[k] += l; x[k] += l * c; z[k] += l * s; }
+        }
+      }
+      const all = seen.reduce((n, [y]) => { const v = (y + .5) / 192, f = Math.cos(v * v * Math.PI / 2); return n + f * f * v * 512; }, 0), part = turn / all;
+      const share = (l: number[]) => l.map((n, k) => (sum[k] > 0 && Number.isFinite(n) ? THREE.MathUtils.clamp(n / sum[k] / part, -1.4, 1.4) : 0)) as [number, number, number];
+      this.lean.x.setRGB(...share(x)); this.lean.z.setRGB(...share(z));
+      return [top, low] as [THREE.Color, THREE.Color];
+    });
   }
   /** A little more of the next sky with each frame. Returns its colours when the first real one has taken the place of the plain blend. */
   update(dt: number) {

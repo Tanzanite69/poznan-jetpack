@@ -61,6 +61,9 @@ chunk.fog_fragment = /* glsl */ `
   #ifdef CROWN
     gMark.zw = vec2(1.25, 2.); // both, to tell them from the rider and from wet ground
   #endif
+#elif defined(PANE)
+  // A window pane: x = 4 tells it from the ground, y is where it faces. x of gPane: how bright what it mirrors is, y: how much of that it throws back, z: where it faces, from -1 to 1.
+  gMark = gPane.y > .2 && gPane.x > 0. ? vec4(4., gPane.z, .49 * gPane.x * gPane.y / (1. + gPane.x * gPane.y), min(gPane.y, .98)) : vec4(0.);
 #elif defined(MIRROR)
   { // Of a rough surface not the slope of each grain counts, but that of the whole.
     vec2 got_ = vec2(MIRROR); float r_ = roughnessFactor / .6; vec3 n_ = (vec4(normalize(mix(normal, normalize(vNormal), min(r_ * 1.5, 1.))), 0.) * viewMatrix).xyz;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { phone as little } from '../machine';
+import './grain';
 
 // How light falls on everything. Three's own light code is replaced in one place, so houses, streets, trees, cars, people, landmarks and the rider all get:
 // the sun with shadows from three maps (scene/shade.ts) and, beyond those, from a map of heights; the light of the part of the sky that can be seen from there;
@@ -9,7 +10,7 @@ import { phone as little } from '../machine';
 // or a glow. No sky reaches it, only sun through its doors. FLAT, together with LEAF: a picture of leaves. SHEET: flat, but it stands for something solid, like far mountains; light goes by its drawn normal alone.
 
 /** So many numbers in fours that all materials share. */
-const N = 25;
+const N = 27;
 const all = new Float32Array(N * 4);
 /** Names for them. at[k] is where each four begins. */
 export const LIT = {
@@ -29,6 +30,7 @@ export const LIT = {
   /** Colour of street lamps where they are not orange. w: whether lamps stand on bridges around here. */ hue: 22,
   /** Light of the sky on water and far mountains, as a multiple of that in town. */ apart: 23,
   /** The same for whatever faces up. w: how high the bridge is that the rider is on, 1e5 if there is none. */ flat: 24,
+  /** By how much the sky is brighter, in red, green and blue, towards the east (x) and towards the south (z) than on average. Measured in the picture of the sky. */ leanX: 25, leanZ: 26,
 };
 export const lit = {
   all,
@@ -101,7 +103,9 @@ LxAround lxAround(vec3 p, vec3 flat_) {
 /** Deep blue from straight above, paler from the side: a narrow street sees only the first. */
 vec3 lxSkyOf(float open) { return mix(uLxAll[${LIT.top}].rgb, uLxAll[${LIT.low}].rgb, .15 + .45 * open); }
 /** Between houses light goes back and forth: the less sky there is, the more often what comes in is thrown on before it is lost. */
-vec3 lxLightOn(LxAround o, vec3 n) { float more = 1. / mix(.3, 1., clamp(o.open.w, 0., 1.)); return PI * (lxSkyOf(o.open.w) * mix(vec3(1.), uLxAll[${LIT.flat}].rgb, clamp(n.y, 0., 1.)) * max(o.open.w * .5 + dot(o.open.xyz, n), 0.) * more + o.back * max(.5 + dot(o.way, n), 0.) * mix(1., more, .7)); }
+/** The sky is not the same all around: warm and bright towards the sun, blue on the other side. That side of it lights a thing which the thing faces and which the street leaves open. */
+vec3 lxLean(vec2 way) { return max(1. + uLxAll[${LIT.leanX}].rgb * way.x + uLxAll[${LIT.leanZ}].rgb * way.y, vec3(.35)); }
+vec3 lxLightOn(LxAround o, vec3 n) { vec2 lean_ = n.xz * .66 + o.open.xz * .8; float more = 1. / mix(.3, 1., clamp(o.open.w, 0., 1.)); return PI * (lxSkyOf(o.open.w) * lxLean(lean_) * mix(vec3(1.), uLxAll[${LIT.flat}].rgb, clamp(n.y, 0., 1.)) * max(o.open.w * .5 + dot(o.open.xyz, n), 0.) * more + o.back * max(.5 + dot(o.way, n), 0.) * mix(1., more, .7)); }
 /** For windows: the light that comes from the houses in the direction r, and how high their roofs reach, height over distance. */
 vec4 lxAcross(vec3 p, vec3 n, vec3 r) {
   LxAround o = lxAround(p, n); vec2 d = r.xz / max(length(r.xz), 1e-3); float hidden = clamp(1. - o.open.w - 2.2 * dot(o.open.xz, d), .02, .97);
