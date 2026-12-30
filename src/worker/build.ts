@@ -120,7 +120,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     return w.rank > 1 || !piste.hill(x0 + (w.p[i]-tx*EXT)*k, z0 + (w.p[i+1]-ty*EXT)*k);
   });
   const frontage = lod < 2 && !!serviceDrives(tx, ty);
-  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage, passages) : null; tick('bridges');
+  const plan = lod < 2 ? await planBridges(tx, ty, k, site.tiles, site.elev, area, rails, () => { missing |= 8; }, region.alpine, offHill, frontage, passages, !!region.stucco) : null; tick('bridges');
   if (!heights) missing |= 16384;
   // Mountain streets use the lane count to grade the junction. Give it the
   // street survey deadline, since a late change can move the rider's floor.

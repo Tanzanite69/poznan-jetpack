@@ -1540,13 +1540,13 @@ function balconies(trim: Trim, b: House, p: Part, ref: number, top: number, fh: 
 /** Polish blocks of flats, those of the seventies as well as those of today, have their balconies one above the other in columns, on every side with windows. */
 const stacked = (b: House, region: Region) => !!region.stucco && b.ornate === undefined && !b.grand && !b.civic && !b.hanok && !b.storage && !b.cover && !b.min && !b.ghost && !b.attic && !b.lodge
   && (b.style === MODERN || b.style === PLASTER || b.style === BRICK) && (b.use === 'flats' || (!b.use && b.area > 260)) && b.h > 8.5 && b.h < 56 && (!b.book?.windows || b.book.windows === 'punched');
-const RAILS = [0xe9e6de, 0xd8d4ca, 0xc9b27c, 0xb8765a, 0x9fb0a4, 0x8fa3b5, 0xd9c79a, 0x6f7376];
+const RAILS = [0xe9e6de, 0xd8d4ca, 0xc9b27c, 0xbd9079, 0x9fb0a4, 0x8fa3b5, 0xd9c79a, 0x8b8e8f], NEW_RAILS = [0xe9e6de, 0xdcd8cf, 0x74787a, 0x4f5356, 0xa08a72, 0xc7c3ba];
 function balconyColumns(trim: Trim, b: House, p: Part, region: Region, ref: number, top: number, fh: number, floors: number, door: number, onRoad: (x: number, z: number) => boolean, mask: Mask, g: Ground) {
   if (p.len < 8 || floors < 3) return;
   const pick = (k: number) => (b.seed * k) % 1, bay = p.len / p.bays, slabs = region.modern > .6 && b.h > 13;
   const n = bay > 2.6 ? 1 : 2, wide = Math.min(n * bay - .3, slabs ? 3.6 : 4.4), every = n + (slabs ? 1 : pick(83) < .5 ? 1 : 2) + (bay < 2 ? 1 : 0), out = slabs ? 1.15 : 1.35 + pick(61) * .3;
   // New blocks have railings of steel or glass, the older ones a front of painted concrete.
-  const solid = slabs ? pick(73) < .85 : pick(73) < .3, front = slabs || solid ? RAILS[Math.floor(pick(89) * RAILS.length)] : 0x9fadb0, glass = !solid && pick(97) < .45, stone = 0xcfccc4;
+  const solid = slabs ? pick(73) < .85 : pick(73) < .3, tones = slabs ? RAILS : NEW_RAILS, front = solid || slabs ? tones[Math.floor(pick(89) * tones.length)] : 0x9fadb0, glass = !solid && pick(97) < .45, stone = 0xcfccc4;
   const count = Math.floor((p.bays - 1 + every - n) / every); if (count < 1) return;
   const start = (p.bays - (count * every - (every - n))) / 2, tx = (p.bx - p.ax) / p.len, tz = (p.bz - p.az) / p.len, w = wide / 2;
   for (let i = 0; i < count; i++) {

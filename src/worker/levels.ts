@@ -100,7 +100,7 @@ const ABOVE = 5;
 const NONE: Plan = { ways: [], raise() {}, finish: () => [] };
 
 /** The bridges of one tile with their heights. Long bridges are followed into the tiles around until they reach land. */
-export async function planBridges(tx: number, ty: number, unit: number, tiles: MapTiles, elev: Elevation, area: (VectorTile | null)[], rails: number[][], missing: () => void, pathsBelow = false, keepWay?: (w: Way) => boolean, frontage = false, under?: Passages): Promise<Plan> {
+export async function planBridges(tx: number, ty: number, unit: number, tiles: MapTiles, elev: Elevation, area: (VectorTile | null)[], rails: number[][], missing: () => void, pathsBelow = false, keepWay?: (w: Way) => boolean, frontage = false, under?: Passages, yards = false): Promise<Plan> {
   const all: { t: Sheet; own: boolean }[] = [], seen = new Set<string>(), lost = new Set<string>(), size = EXT * TILES, reach = 450 / unit, until = performance.now() + 1800;
   // A late neighbour can shorten the run, but must never cost us the decks on our own sheet. Nor do they come down to the ground at its edge.
   area.forEach((t, q) => { const x = tx + (q % 3) - 1, y = ty + Math.floor(q / 3) - 1; if (t) { seen.add(`${x}/${y}`); all[q] = { t: sheetOf(t, x, y, unit, pathsBelow, under), own: q === 4 }; } });
@@ -223,7 +223,9 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
       list.forEach((c, i) => {
         if (!clear[i]) return;
         const bed = cuts.length && c.low.rank === 7 && distance((c.x - tx * EXT) * unit, (c.y - ty * EXT) * unit) < 35 ? fine : raw;
-        const y = (c.deck < 0 ? bed(c.x, c.y) + (c.low.bridge ? ABOVE : 0) : heightOf(from, c.deck, c.s, c.x, c.y)) + clear[i];
+        // Tracks side by side lie level. Close to the bank of a cutting the survey mixes them with the street above, so the lowest of them speaks for all.
+        const floor = yards && c.deck < 0 && c.low.rank === RAIL && !c.low.tram && !c.low.bridge ? list.reduce((m, o) => o.deck < 0 && o.low.rank === RAIL && !o.low.tram && !o.low.bridge && Math.hypot(o.x - c.x, o.y - c.y) * unit < 110 ? Math.min(m, bed(o.x, o.y)) : m, bed(c.x, c.y)) : 0;
+        const y = (c.deck < 0 ? (floor || bed(c.x, c.y)) + (c.low.bridge ? ABOVE : 0) : heightOf(from, c.deck, c.s, c.x, c.y)) + clear[i];
         if (y < had[i] + 0.1) return;
         had[i] = y; moved = true;
         const hard = !c.along && !(n.ways[c.up].rank === RAIL && !c.low.tunnel && n.toLand(c.up, (c.from + c.to) / 2) < 60 && bored(n.ways[c.up])) && (c.deck >= 0 || c.low.rank > 1 || !!c.low.tunnel);
