@@ -475,7 +475,8 @@ const SURFACE = /* glsl */ `
       float silt = smoothstep(.42, .75, vnoise(at * .6 + 7.) * .5 + vnoise(at * 3.7) * .2 + .5 * (1. - smoothstep(0., .34, y))); o.c = mix(o.c, vec3(.07, .057, .042) * (.6 + .8 * vnoise(at * 23.)), .75 * silt); o.r = mix(o.r, .95, silt);
       o.c *= 1. - .45 * (1. - smoothstep(0., .07, vGrid.y)); o.hold += max(.4 * in_ * in_, .8 * pool(at) * (1. - smoothstep(.7, 1.3, y + .5 * (vnoise(at * 1.3 + 7.) - .5)))); litter = many * .6 + in_ * in_ * (.2 + 1.2 * smoothstep(.35, .7, vnoise(at * .35 + 3.)));
     }
-    c = o.c * (street ? 1. : clamp(c.g / .1, .8, 1.4)); slope = o.n; sRough = o.r; water = rain(wet, o.hold); soak(water, .42, c, slope, sRough); if (litter == 0.) litter = many * .5;
+    // Asphalt with red stone in it, as on cycle ways: its own colour, its wear from the grey one.
+    c = !street && c.r > c.g * 1.5 ? c * o.c / .119 : o.c * (street ? 1. : clamp(c.g / .1, .8, 1.4)); slope = o.n; sRough = o.r; water = rain(wet, o.hold); soak(water, .42, c, slope, sRough); if (litter == 0.) litter = many * .5;
   } else if (kind < 1.5) { // pavement: poured concrete, or slabs
     if (uOld > .5) { if (close_) s = skinOf(2, vGrid, 2.4); c *= s.rel * (.78 + .3 * big + .12 * vnoise(at * .7)); slope = s.n * .8; sRough = clamp(s.r + .1, .5, 1.); water = rain(wet, .34); }
     else { o = concrete(at, vGrid, vec2(1.5), .37 * clamp(c.g / .38, .8, 1.15), pp, fine, close_); c = o.c; slope = o.n; sRough = o.r; water = rain(wet, o.hold); }

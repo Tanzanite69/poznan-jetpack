@@ -382,6 +382,12 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const { cuts, clear: openings } = underpasses(tunnels, ways, k, g, soil, mask, deck, sides, roads, x0, z0, region.yellow);
   if (cuts.length) g.keep([...paving, ...cuts]);
   for (const b of houses) if (b.use === 'stand') fields.push([b.rings[0]]);
+  // Some pitches of the map have houses on them by now. Ask before the fields themselves count as built on.
+  if (region.stucco) for (let i = games.length - 1; i >= 0; i--) {
+    const p = games[i]; if (p.height) continue;
+    let built = 0; for (const a of [-.7, 0, .7]) for (const b of [-.7, 0, .7]) if (mask.at(p.x + a * p.l * p.ux - b * p.w * p.uz, p.z + a * p.l * p.uz + b * p.w * p.ux) & HOUSE) built++;
+    if (built > 1) games.splice(i, 1);
+  }
   // The planting rules (including late surveys) all respect a building footprint.
   for (const rings of fields) mask.fill(rings, HOUSE | BLOCK);
   const trails = piste?.trails(x0, z0, size, mask, near), pitch = reserved(cuts.length ? fields.concat(openings) : fields);
@@ -838,12 +844,6 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   // Seats, lamps and goals share the field texture but stand above the snow.
   const ink = bowls.length ? new Surf() : undefined;
   if (ink) stands(bowls, g, roof, ink, solid, floods, x0, z0);
-  // Some pitches of the map have houses on them by now.
-  if (region.stucco) for (let i = games.length - 1; i >= 0; i--) {
-    const p = games[i]; if (p.height) continue;
-    let built = 0; for (const a of [-.7, 0, .7]) for (const b of [-.7, 0, .7]) if (mask.at(p.x + a * p.l * p.ux - b * p.w * p.uz, p.z + a * p.l * p.uz + b * p.w * p.ux) & HOUSE) built++;
-    if (built > 1) games.splice(i, 1);
-  }
   if (near && region.stucco) cages(games, g, roof, trim, solid, floods, (x, z) => !(mask.at(x, z) & (HOUSE | ROAD | WATER)), x0, z0);
   // The city draws the lanterns of its main street. Here is the light they throw.
   if (near && region.alpine) for (let i = 0, p = props.posts; i < p.length; i += 4) if (p[i + 3] === LANTERN.low || p[i + 3] === LANTERN.tall) {
