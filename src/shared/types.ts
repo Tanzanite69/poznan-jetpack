@@ -29,7 +29,7 @@ export interface Laid {
 export const SHOP_HEIGHT = 4.5, SHOP_HEAD = 2.12;
 /** The first three rows above the street can have window boxes. */
 export const FLOWER_ROWS = 3;
-export interface Shop { seed: number; x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; name: string; kind: string }
+export interface Shop { seed: number; x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; name: string; kind: string; /** Of a chain, in its colours and with a lamp inside. */ chain?: boolean }
 /** One line of a green sign above a highway: its middle, the way it looks and its size. */
 export interface Board { x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; text: string }
 /** Measured once in the worker. Right on the front is (nz, -nx). */
@@ -114,7 +114,7 @@ export interface TileData {
   /** Clear patches in parks: local x,z and a stable group seed. */ lawns?: Float32Array;
   /** Unrailed stone rims: local x,y,z, yaw towards water, length and bank angle. */ ledges?: Float32Array;
   /** Like solid, but only for the walks below a deck. */ abutments?: Float32Array;
-  /** x, y, z, turn, seed */ poles: Float32Array; /** Both ends of a wire, and whether it is a single one to a house. */ wires: Float32Array;
+  /** x, y, z, turn, seed */ poles: Float32Array; /** Pitches: their middle, direction and half their size, six numbers each, and the game. */ pitches?: [number[], string[]]; /** Both ends of a wire, and whether it is a single one to a house. */ wires: Float32Array;
   roads: Road[]; /** Pavement beyond the usual edge: x and z of both ends of its middle line, and half its width. */ courts: Float32Array; shops: Shop[]; hangs: Hang[]; boards: Board[]; emblems: Emblem[]; corners: Corner[]; streets: Named[];
   /** How many shops are close by, twice the number, on a grid of BUSY by BUSY squares. */ busy: Uint8Array;
   areas: { name: string; x: number; z: number; reach?: number; city?: boolean }[];

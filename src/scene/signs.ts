@@ -1,5 +1,6 @@
 import { frost } from './snow';
 import * as THREE from 'three';
+import { brandOf } from '../shared/brands';
 import { hash } from '../shared/geo';
 import { broad, LEFT, LOOK, type Mark, POLE, RIGHT, SHIELD } from '../shared/roadside';
 import { END, letters, onBlade, type Plate, sizeOf, standing } from '../shared/street';
@@ -239,14 +240,16 @@ export class Signs {
     for (const t of this.world.around(x, z, 460)) {
       for (const s of t.data.shops) {
         const d = Math.hypot(s.x - x, s.z - z), { seed } = s;
-        if (d < 95) add({ ...s, deep: 0.06, kind: PAINTED, text: s.name, face: Math.floor(seed * 91) % FACE.length, seed: 0.05 + seed * 0.9, d }, BOARDS[Math.floor(hash(Math.floor(seed * 1e6), 5) * BOARDS.length)]);
+        const chain = s.chain && brandOf(s.name);
+        if (chain) { if (d < (s.w > 6 ? 260 : 150)) add({ ...s, deep: 0.12, kind: LIT, text: s.name, face: 1, seed: .5, d: d * .8 }, [chain.board, chain.ink]); }
+        else if (d < 95) add({ ...s, deep: 0.06, kind: PAINTED, text: s.name, face: Math.floor(seed * 91) % FACE.length, seed: 0.05 + seed * 0.9, d }, BOARDS[Math.floor(hash(Math.floor(seed * 1e6), 5) * BOARDS.length)]);
       }
       for (const s of t.data.hangs) {
         const d = Math.hypot(s.x - x, s.z - z);
         if (d > (s.screen ? 460 : 280)) continue;
-        const from = s.dull ? BOARDS : LAMPS;
+        const from = s.dull ? BOARDS : LAMPS, chain = t.data.pitches !== undefined || t.data.shops.some(q => q.chain) ? brandOf(s.name) : null;
         if (s.screen) add({ ...s, kind: SCREEN, text: s.name, face: 1, d: d * 0.4 }, ['#000000', '#ffffff']);
-        else add({ ...s, kind: s.dull ? PAINTED : LIT, text: s.name, face: 1 + (Math.floor(s.seed * 91) % 4), d: d * (s.h > 2 ? 0.85 : 1.1) }, from[Math.floor(((s.seed * 71) % 1) * from.length)]);
+        else add({ ...s, kind: s.dull ? PAINTED : LIT, text: s.name, face: 1 + (Math.floor(s.seed * 91) % 4), d: d * (s.h > 2 ? 0.85 : 1.1) }, chain ? [chain.board, chain.ink] : from[Math.floor(((s.seed * 71) % 1) * from.length)]);
       }
       for (const c of t.data.corners) {
         const d = Math.hypot(c.px - x, c.pz - z);

@@ -17,7 +17,7 @@ function sport(tag: string, p: Plan, kind: string, us: boolean): Game | undefine
   for (const s of labels) {
     if (s === 'baseball' || s === 'softball') return 'baseball';
     if (s === 'football') return us ? 'american_football' : 'soccer';
-    if (Object.hasOwn(games, s)) return s as Game;
+    if (s !== 'multi' && s !== 'orlik' && Object.hasOwn(games, s)) return s as Game;
   }
   if (tag && tag !== kind && tag !== 'multi') return;
   // A ball field has to say so. School yards, tennis blocks and football grounds
@@ -30,6 +30,16 @@ function sport(tag: string, p: Plan, kind: string, us: boolean): Game | undefine
     if (Math.abs(l - 24) < 1 && Math.abs(w - 11) < .8) return 'tennis';
     if (Math.abs(l - 28) < 1.4 && Math.abs(w - 15) < .9) return 'basketball';
   }
+}
+
+/** What a small pitch in a Polish town is. Few of them say more than what is played there. */
+function local(game: Game | undefined, tag: string, p: Plan): Game | undefined {
+  const l = 2 * p.l, w = 2 * p.w;
+  if (/beach|skat|climb|gym|fitness|workout|equestrian|shooting|bmx|boules|petanque|golf|horse|parkour|chess|table_tennis|athletics|running/.test(tag) || l < 13 || w < 7) return game;
+  if (game === 'soccer') return l < 82 ? 'orlik' : game;
+  if (/multi|volleyball|handball|futsal|team/.test(tag)) return l < 55 ? 'multi' : undefined;
+  if (game || l > 82 || p.fill < .88 || l / w > 2.6 || (tag && !/^(pitch|sport=)?$/.test(tag))) return game;
+  return l > 38 ? 'orlik' : 'multi';
 }
 
 /** The foul lines are the two straight sides of the fan. Their meeting point is home. */
@@ -61,7 +71,7 @@ function diamond(r: number[], p: Plan) {
 
 /** On street tiles the sport usually belongs to the point inside the polygon.
  * A stadium can contain several pitches, and sometimes two sports share one. */
-export function pitches(plots: Plot[], sports: Sport[], us: boolean, inside: (x: number, z: number) => boolean, buildings: Raw[]) {
+export function pitches(plots: Plot[], sports: Sport[], us: boolean, inside: (x: number, z: number) => boolean, buildings: Raw[], estates = false) {
   const out: Pitch[] = [], grounds = plots.filter(o => o.kind === 'stadium');
   for (const { ring, tag, kind } of [...plots.filter(o => o.kind !== 'stadium'), ...grounds]) {
     if (ring.length > 1024 && kind !== 'pitch') continue;
@@ -79,13 +89,14 @@ export function pitches(plots: Plot[], sports: Sport[], us: boolean, inside: (x:
     const point = sports.filter(q => q.kind === kind && inRing(ring, q.x, q.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
     const venue = grounds.find(o => inRing(o.ring, p.x, p.z)), arena = venue?.ring;
     const hint = venue && p.l > 42 && (venue.tag || sports.find(q => q.kind === 'stadium' && inRing(venue.ring, q.x, q.z))?.tag);
-    const game = sport(tag || point?.tag || (hint && hint !== 'stadium' ? hint : ''), p, kind, us);
+    let game = sport(tag || point?.tag || (hint && hint !== 'stadium' ? hint : ''), p, kind, us);
+    if (estates && kind === 'pitch') game = local(game, (tag || point?.tag || '').toLowerCase(), p);
     if (!game) continue;
     if (game === 'baseball') {
       // A racecourse with a diamond in the middle is not one diamond.
       if (p.w < 10 || p.l > 150 || ring.length > 1024) continue;
       diamond(ring, p);
-    } else if (game !== 'track') {
+    } else if (game === 'orlik' || game === 'multi') { if (p.fill < .8) continue; } else if (game !== 'track') {
       if (p.fill < .76 && kind !== 'stadium') continue;
       const [, , , , length, width] = games[game], l = p.l, w = p.w;
       if (l < length * .21 || w < width * .21) continue;

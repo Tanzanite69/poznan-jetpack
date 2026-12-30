@@ -7,5 +7,8 @@ export const games = {
   track: [1024, 688, 1024, 544, 178, 94],
   tennis: [1024, 1248, 512, 304, 25, 12],
   basketball: [1536, 1248, 512, 304, 29, 16],
+  /** The small pitch of a Polish estate, and the red court beside it for several games. */
+  orlik: [1536, 1552, 512, 248, 62, 30],
+  multi: [1536, 1800, 512, 248, 32, 19],
 };
 export type Game = keyof typeof games;

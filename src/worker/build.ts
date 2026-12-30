@@ -8,7 +8,7 @@ import { gap, hash, latOf, lonOf, mix, smooth, tileCorner, tileSize, TILES, toLo
 import { runsNear } from '../shared/ski';
 import { inSteamboat, type Region } from '../shared/region';
 import type { Numbers } from './plates';
-import { BOOK, BUSY, DOOR_CLEARANCE, forFeet, LANES, LATE, RISE, SURVEY, WET, type Board, type Hang, type Stadium, type Frontage, type Known, type Late, type Named, type Road, type Setup, type Shop, type TileData } from '../shared/types';
+import { BOOK, BUSY, DOOR_CLEARANCE, forFeet, LANES, LATE, RISE, SURVEY, WET, type Board, type Emblem, type Hang, type Stadium, type Frontage, type Known, type Late, type Named, type Road, type Setup, type Shop, type TileData } from '../shared/types';
 import { emblemsOf, readBook } from './book';
 import { Bustle, hangMore, hangPlates, screens } from './boards';
 import { Access, type Door, Near, outside } from './outside';
@@ -27,6 +27,8 @@ import { sink, Terraces } from './terraces';
 import { ARCS, cut as cutAt, BLOCK, DIRT, DRIVE, FIELD, GRASS, HOUSE, LAND, LAWN, MEADOW, MULCH, PAINT, PLAIN, ROAD, ROCK, SAND, SLABS, STAND, STRAND, WASHED, WATER, WOOD, YARD, Ground, Mask, Surf } from './geom';
 import { lawns, parkLamps } from './park';
 import { openStands, stands } from './stands';
+import { cages } from './orlik';
+import { brandOf, rgbOf } from '../shared/brands';
 import { paint, pitches, type Plot, type Sport } from './pitches';
 import { level, reserved } from './grounds';
 import { areaOf, inRing, polygons } from './rings';
@@ -327,7 +329,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     }
   });
   const more = await facts, raw = more ? fromOverture(more, size) : fromStreets(layers.building, size, region.cc === 'kr' || region.cc === 'kp'); tick('houses');
-  const games = pitches(plotsOfSport, sports, region.cc === 'us', inside, raw);
+  const games = pitches(plotsOfSport, sports, region.cc === 'us', inside, raw, !!region.stucco);
   const entries = await book ?? (missing & BOOK ? await site.survey.local(tx, ty) : null); tick('book');
   const fronts = entries && readBook(raw, entries, tx, ty, size);
   if (scanned && more) readHeights(raw, size, scanned);
@@ -387,6 +389,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const closed = keepFree ? (x: number, z: number) => keptOpen(x, z) || playing(x, z) : playing;
   locks?.mow(mask);
   const drawn: Line[] = (locks?.paths(ways, k) ?? cut?.endStairs(ways, tx, ty, k) ?? ways).map((w) => lineOf(w, k)).filter((l) => l.rank || !risen.some((t) => t.has((s) => spot(l, l.len * s))));
+  // A cycle way for both directions is two and a half metres wide here, not nearly four.
+  if (region.stucco) for (const l of drawn) if (l.trail) l.half = Math.min(l.half, l.oneway ? .9 : 1.25);
   // Freeways get their lanes and shoulders before anything asks how wide they are. Houses and streets beside them keep their room.
   const highways = !region.alpine && [...drawn, ...(plan?.ways ?? [])].some((w) => w.rank > 5 && w.rank < RAIL) ? new Highways(area, tx, ty, k, size, freeways) : null, small = highways && roadbed(drawn.filter((l) => l.rank < 6), size);
   if (highways) highways.free = (x, z) => !(mask.at(x, z) & HOUSE) && !small!(x, z, 0, 1);
@@ -668,7 +672,8 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const noBay = pathsIn || keepFree ? (x: number, z: number) => keptOpen(x, z) || !!pathsIn?.(x, z) : undefined;
   if (near) for (const d of [...drives, ...aprons]) mask.fill([d], DRIVE);
   const bookSigns = near && fronts ? emblemsOf(fronts, streets, pois, g, x0, z0, trades) : null;
-  const names = new Names(streets), { shops, hangs, doors } = near ? hangSigns(pois, walls, wall, g, lines, x0, z0, trim, region, mask, bustle, under, bookSigns?.signed) : { shops: [], hangs: [], doors: [] };
+  const masts: Emblem[] = [];
+  const names = new Names(streets), { shops, hangs, doors } = near ? hangSigns(pois, walls, wall, g, lines, x0, z0, trim, region, mask, bustle, under, bookSigns?.signed, masts) : { shops: [], hangs: [], doors: [] };
   if (bookSigns) fillWindows(bookSigns.signed, bookSigns.windows, wall);
   const paths = near ? roadways(lines, true) : null;
   const props = paths ? furnish(lines, g, mask, names, region, x0, z0, seed, walk, occupied, paths, photo, (x, z, grass) => keptOpen(x, z) || onRoad(x, z) || !!doorways?.(x, z) || (grass && !!paved?.(x, z)), listed) : { trees: [], cars: [], lamps: [], signals: [], things: [], posts: [], corners: [] };
@@ -833,6 +838,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   // Seats, lamps and goals share the field texture but stand above the snow.
   const ink = bowls.length ? new Surf() : undefined;
   if (ink) stands(bowls, g, roof, ink, solid, floods, x0, z0);
+  if (near && region.stucco) cages(games, g, roof, trim, solid, floods, (x, z) => !(mask.at(x, z) & (HOUSE | ROAD | WATER)), x0, z0);
   // The city draws the lanterns of its main street. Here is the light they throw.
   if (near && region.alpine) for (let i = 0, p = props.posts; i < p.length; i += 4) if (p[i + 3] === LANTERN.low || p[i + 3] === LANTERN.tall) {
     const tall = p[i + 3] === LANTERN.tall;
@@ -968,7 +974,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
       fields: region.snow ? ink?.mesh() : paint(g, games, ink), road: road.mesh(size), mark: mark.mesh(size), deck: deck.mesh(size), roof: roof.mesh(size), wall: wall.mesh(size),
     },
     fields, floods: f32(floods), trees: f32(props.trees), forms: forms.length ? f32(forms) : undefined, yard: f32(plots), kerb, cars: f32(props.cars), lamps: f32(props.lamps), glows: f32(glowsOf(walls, x0, z0)), signals: f32(props.signals), things: f32(props.things), strewn: f32(lying), posts: f32(props.posts), corners: props.corners,
-    fits: f32(fits), paths: g.pathData(), drifts, tall: uncut.length ? f32(uncut) : undefined, flues: flues?.length ? f32(flues) : undefined, ...sortBits(bits, size), solid: world(solid), firm, fixed, wet: wetGrid, level: ground.level ?? undefined, roads, courts: f32(yard), shops, hangs, boards, emblems: bookSigns?.emblems ?? [], streets, areas, grounds, locals, busy: bustle.bytes(), poles: f32(poles), wires: f32(wires), map: map?.done(), missing,
+    fits: f32(fits), paths: g.pathData(), drifts, tall: uncut.length ? f32(uncut) : undefined, flues: flues?.length ? f32(flues) : undefined, ...sortBits(bits, size), solid: world(solid), firm, fixed, wet: wetGrid, level: ground.level ?? undefined, roads, courts: f32(yard), shops, hangs, boards, emblems: [...bookSigns?.emblems ?? [], ...masts], pitches: near && region.stucco && games.length ? [games.flatMap(p => [p.x + x0, p.z + z0, p.ux, p.uz, p.l, p.w]), games.map(p => p.game)] : undefined, streets, areas, grounds, locals, busy: bustle.bytes(), poles: f32(poles), wires: f32(wires), map: map?.done(), missing,
   };
 }
 
@@ -1257,7 +1263,7 @@ function marquee(w: Wall, u: Unit, width: number, height: number, bottom: number
   return { x: w.ax - w.nz * t, z: w.az + w.nx * t, tx: -w.nz, tz: w.nx, nx: w.nx, nz: w.nz };
 }
 /** Real shops, on the nearest wall that faces a street. */
-function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Line[], x0: number, z0: number, trim: Trim, region: Region, mask: Mask, bustle: Bustle, under: (x: number, z: number) => boolean, signed?: Set<Poi>): { shops: Shop[]; hangs: Hang[]; doors: Door[] } {
+function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Line[], x0: number, z0: number, trim: Trim, region: Region, mask: Mask, bustle: Bustle, under: (x: number, z: number) => boolean, signed?: Set<Poi>, masts: Emblem[] = []): { shops: Shop[]; hangs: Hang[]; doors: Door[] } {
   const out: Omit<Shop, 'seed'>[] = [], doors: Door[] = [], inside = new Map<Wall, Poi[]>();
   // A side wall on an alley or a car park is often nearer than the front, but signs hang where the street is.
   const E = 8, busy = new Set<number>(), fronts = new Map<Wall, boolean>();
@@ -1270,8 +1276,8 @@ function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Lin
   // A library, a museum or a practice has no shop window. Its name stands on the wall, between two rows of windows.
   const written = new Map<Wall, number[]>();
   const write = (p: Poi) => {
-    const w0 = Math.min(5.5, 1.1 + p.name.length * 0.27), pad = w0 / 2 + 0.2;
-    let best: Wall | undefined, at = 0, y = 0, far = p.shop ? 26 : 45;
+    const chain = region.stucco ? brandOf(p.name) : null, w0 = chain?.big ? Math.min(9, 2 + p.name.length * 0.62) : Math.min(5.5, 1.1 + p.name.length * 0.27), pad = w0 / 2 + 0.2;
+    let best: Wall | undefined, at = 0, y = 0, far = chain?.big ? 60 : p.shop ? 26 : 45;
     for (const w of walls) {
       if (!w.street || w.h < 2.6 || w.len < 2 * pad || w.units?.some(Boolean) || Math.min(w.ax, w.bx) > p.x + far || Math.max(w.ax, w.bx) < p.x - far || Math.min(w.az, w.bz) > p.z + far || Math.max(w.az, w.bz) < p.z - far) continue;
       const t = Math.min(w.len - pad, Math.max(pad, (p.z - w.az) * w.nx - (p.x - w.ax) * w.nz)), x = w.ax - w.nz * t, z = w.az + w.nx * t;
@@ -1284,7 +1290,19 @@ function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Lin
     if (!best) return;
     const l = written.get(best);
     if (l) l.push(at); else written.set(best, [at]);
-    out.push({ x: best.ax - best.nz * at + best.nx * 0.12 + x0, y, z: best.az + best.nx * at + best.nz * 0.12 + z0, nx: best.nx, nz: best.nz, w: w0, h: Math.min(0.5, best.fh * 0.16), name: p.name, kind: p.kind });
+    out.push({ x: best.ax - best.nz * at + best.nx * 0.12 + x0, y, z: best.az + best.nx * at + best.nz * 0.12 + z0, nx: best.nx, nz: best.nz, w: w0, h: chain?.big ? Math.min(1.25, Math.max(.6, best.h * .22)) : Math.min(0.5, best.fh * 0.16), name: p.name, kind: p.kind, chain: !!chain || undefined });
+    if (chain?.big) mast(p, chain, best, at);
+  };
+  /** A board on a mast at the edge of the car park, so that a market or a drive-in is seen from the road. */
+  const mast = (p: Poi, chain: { board: string; ink: string }, w: Wall, t: number) => {
+    for (const side of [0, 6, -6, 12, -12]) for (let d = 9; d < 34; d += 3) {
+      const x = w.ax - w.nz * (t + side) + w.nx * d, z = w.az + w.nx * (t + side) + w.nz * d;
+      if (x < 3 || z < 3 || x > g.size - 3 || z > g.size - 3 || under(x, z)) continue;
+      let clear = true; for (const [a, b] of [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) if (mask.at(x + a, z + b) & (HOUSE | WATER | ROAD)) clear = false;
+      if (!clear) continue;
+      masts.push({ x: x + x0, y: g.height(x, z) + 6.2, z: z + z0, nx: w.nx, nz: w.nz, w: 2.6, h: 1.5, shape: 'pole', text: p.name, board: chain.board, ink: chain.ink, light: 'lit' });
+      return;
+    }
   };
   // Give the signs from the book first choice of a shop, then the theatres.
   const order = (p: Poi) => signed?.has(p) ? 2 : p.kind === 'Stage' ? 1 : 0;
@@ -1317,7 +1335,10 @@ function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Lin
     if (tables && !stage && u.wares === p.wares && !(mask.at(best.ax - best.nz * door + best.nx, best.az + best.nx * door + best.nz) & (HOUSE | WATER))) doors.push({ w: best, u });
     if (signed?.has(p)) continue;
     if (front(best)) { const l = inside.get(best); if (l) l.push(p); else inside.set(best, [p]); }
-    const width = Math.min(wide - 0.4, stage ? 6.4 : Math.min(5.5, 1.1 + p.name.length * 0.27)), band = signBand(u), h = Math.min(0.66, band.h);
+    const chain = region.stucco && !stage ? brandOf(p.name) : null;
+    const width = Math.min(wide - 0.4, stage ? 6.4 : Math.min(chain ? 6.5 : 5.5, 1.1 + p.name.length * (chain ? 0.34 : 0.27))), band = signBand(u), h = Math.min(chain ? .8 : 0.66, band.h);
+    // A chain paints the whole strip above its window.
+    if (chain && !u.cloth) { const s = { x: best.ax - best.nz * mid, z: best.az + best.nx * mid, tx: -best.nz, tz: best.nx, nx: best.nx, nz: best.nz }; trim.box(s, -wide / 2 + .06, wide / 2 - .06, band.y - h / 2 - .06, band.y + h / 2 + .06, .02, .1, rgbOf(chain.board)); }
     const cloth = u.cloth, bottom = band.y - h / 2;
     const q = stage ? marquee(best, u, width, h, bottom, g) : null;
     const reach = q ? 2.36 : cloth ? 1.18 : 0.12, x = q?.x ?? best.ax - best.nz * mid, z = q?.z ?? best.az + best.nx * mid;
@@ -1329,7 +1350,7 @@ function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Lin
         for (let t = -a + 0.1; t < a - 0.08; t += 0.4) trim.box(q, t, t + 0.08, v + 0.01, v + 0.08, 2.36, 2.42, 0xfff0c4);
       }
     }
-    out.push({ x: x + best.nx * reach + x0, y: cloth ? u.board : band.y, z: z + best.nz * reach + z0, nx: best.nx, nz: best.nz, w: width, h: cloth ? Math.min(0.5, u.h * 0.115) : q ? h - 0.2 : h, name: p.name, kind: p.kind });
+    out.push({ x: x + best.nx * reach + x0, y: cloth ? u.board : band.y, z: z + best.nz * reach + z0, nx: best.nx, nz: best.nz, w: width, h: cloth ? Math.min(0.5, u.h * 0.115) : q ? h - 0.2 : h, name: p.name, kind: p.kind, chain: !!chain || undefined });
   }
   const names = signed?.size ? pois.filter((p) => !signed.has(p)) : pois;
   const shops = out.map(s => ({ ...s, seed: hash(Math.round(s.x * 10), Math.round(s.z * 10)) }));

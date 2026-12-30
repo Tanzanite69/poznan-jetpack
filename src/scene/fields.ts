@@ -116,6 +116,21 @@ function basketball(g: Pen) {
     for (const s of [-6.6, 6.6]) line(g, -14, s, -11, s);
   }
 }
+/** Artificial turf with the lines for five or six a side. */
+function orlik(g: Pen) {
+  for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#2f7a3f' : '#2a6f39'; g.fillRect(-31 + i * 62 / 12, -15, 62 / 12 + .05, 30); }
+  g.lineWidth = .11; g.strokeStyle = g.fillStyle = white;
+  g.strokeRect(-28, -13, 56, 26); line(g, 0, -13, 0, 13); arc(g, 0, 0, 4.5); dot(g, 0, 0, .16);
+  for (let i = 0; i < 2; i++) { g.rotate(pi); g.strokeRect(-28, -8.2, 8.5, 16.4); g.strokeRect(-28, -4.5, 3.6, 9); dot(g, -21, 0, .15); arc(g, -21, 0, 4.5, -1.22, 1.22); }
+  g.strokeStyle = '#e8c93a'; g.lineWidth = .08; for (const x of [-14, 14]) line(g, x, -13, x, 13);
+}
+/** Red polyurethane: white lines for basketball, yellow ones for volleyball, blue ones for the small goals. */
+function multi(g: Pen) {
+  g.fillStyle = '#2f6b52'; g.fillRect(-16, -9.5, 32, 19); g.fillStyle = '#a8452f'; g.fillRect(-14, -7.5, 28, 15);
+  g.strokeStyle = white; g.lineWidth = .07; g.strokeRect(-14, -7.5, 28, 15); line(g, 0, -7.5, 0, 7.5); arc(g, 0, 0, 1.8);
+  for (let i = 0; i < 2; i++) { g.rotate(pi); g.strokeRect(-14, -2.45, 5.8, 4.9); arc(g, -8.2, 0, 1.8); arc(g, -12.425, 0, 6.75, -1.36, 1.36); }
+  g.strokeStyle = '#f0cf3c'; g.strokeRect(-9, -4.5, 18, 9); for (const x of [-3, 3]) line(g, x, -4.5, x, 4.5);
+}
 function track(g: Pen) {
   g.strokeStyle = '#b75337'; g.lineWidth = 9.76;
   const lap = (r: number) => { g.beginPath(); g.arc(42.195, 0, r, -pi / 2, pi / 2); g.arc(-42.195, 0, r, pi / 2, 1.5 * pi); g.closePath(); g.stroke(); };
@@ -149,7 +164,7 @@ export function fabric(canvas: HTMLCanvasElement) {
 /** Just one copy for the whole city, made when the first pitch comes into view. */
 export function fieldPaint() {
   const canvas = document.createElement('canvas'); const size = canvas.width = canvas.height = small() ? 1024 : 2048;
-  const g = canvas.getContext('2d')!, draw = { american_football: football, soccer, baseball: diamond, tennis, basketball, track };
+  const g = canvas.getContext('2d')!, draw = { american_football: football, soccer, baseball: diamond, tennis, basketball, track, orlik, multi };
   g.scale(size / 2048, size / 2048);
   for (const key of Object.keys(games) as Game[]) {
     const [x, y, w, h, l, d] = games[key];

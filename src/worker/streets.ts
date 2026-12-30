@@ -580,6 +580,30 @@ function round(x: number, z: number, r: number): number[] {
   for (let i = 0; i < 10; i++) p.push(x + Math.cos((i / 10) * Math.PI * 2) * r, z + Math.sin((i / 10) * Math.PI * 2) * r);
   return p;
 }
+/** The red asphalt of Polish cycle ways. */
+const CYCLE_RED = 0x8c4c40;
+/** What makes a Polish cycle way one: red also where it runs along a raised pavement, a broken line in the middle, a bicycle painted now and then, and two rows of white squares where it crosses a street. */
+function cycleWay(l: Line, plan: NonNullable<ReturnType<typeof planStreets>>, g: Ground, s: StreetSurfs, mark: Put) {
+  const high: Put = (p, rgb, kind, f) => g.drape(s.walk, p, rgb, kind, RISE.walk + .006, f), low: Put = (p, rgb, kind, f) => g.drape(s.mark, p, rgb, kind, RISE.foot, f), lifted: Put = (p, rgb, kind, f) => g.drape(s.mark, p, rgb, kind, RISE.walk + .008, f);
+  const on = (q: { x: number; z: number }) => plan.roads.holds(q.x, q.z) ? 2 : plan.walks.holds(q.x, q.z) ? 1 : 0;
+  let next = 5;
+  for (let a = 0; a < l.len; a += 2) {
+    const b = Math.min(a + 2, l.len), t = on(spot(l, (a + b) / 2)); if (b - a < .3) break;
+    if (t === 2) { for (const o of [-1, 1]) for (const d of [.1, 1.1]) if (a + d + .5 < b) strip(l, a + d, a + d + .5, o * (l.half + .1), .5, mark, WHITE, PAINT); continue; }
+    if (t === 1) strip(l, a, b, 0, l.half * 2, high, CYCLE_RED, ASPHALT);
+    const paint = t ? lifted : low;
+    if (l.half > .95 && a % 4 === 0 && b - a > 1.2) strip(l, a, a + 1, 0, .1, paint, WHITE, PAINT);
+    if (a >= next && a + 4 < l.len && on(spot(l, a + 3)) === t) {
+      next = a + 38; const way = (a / 2) % 2 ? 1 : -1, q = spot(l, a + 1.6), m = way * l.half * .5, dx = q.dx * way, dz = q.dz * way, x = q.x - q.dz * m, z = q.z + q.dx * m, k = Math.min(1, l.half / 1.15);
+      const f = { x, z, dx, dz } as Spot, at = (u: number, v: number) => [x + (dx * u - dz * v) * k, z + (dz * u + dx * v) * k];
+      const bar = (u0: number, v0: number, u1: number, v1: number) => { const n = Math.hypot(u1 - u0, v1 - v0), c = -(v1 - v0) / n * .035, e = (u1 - u0) / n * .035; paint([...at(u0 - c, v0 - e), ...at(u1 - c, v1 - e), ...at(u1 + c, v1 + e), ...at(u0 + c, v0 + e)], WHITE, PAINT, f); };
+      // It lies on its side, so that a rider sees it standing: up is along the way.
+      for (const w of [-.3, .3]) for (let i = 0; i < 10; i++) { const p = i / 5 * Math.PI, r = (i + 1) / 5 * Math.PI; bar(Math.cos(p) * .2, w + Math.sin(p) * .2, Math.cos(r) * .2, w + Math.sin(r) * .2); }
+      bar(0, -.3, .32, -.14); bar(0, -.3, 0, -.02); bar(0, -.02, .32, -.14); bar(.3, -.14, .3, .2); bar(0, -.02, .3, .2); bar(0, .3, .44, .16); bar(.44, .1, .44, .26); bar(.38, -.2, .38, -.06);
+    }
+  }
+}
+
 /** The whole width of a street, with round ends and bends so that pieces join without gaps. */
 function ribbon(l: Approach, half: number, put: Put, rgb: number, kind: number, squareAtDeck = false) {
   strip(l, 0, l.len, 0, half * 2, put, rgb, kind);
@@ -649,13 +673,14 @@ export function paveStreets(lines: Line[], g: Ground, s: StreetSurfs, region: Re
   const lane_ = once(lanes, (poly, rgb, kind, f) => { for (const q of plan!.roads.left(poly, all)) g.path(s.road, q, rgb, kind, RISE.road, f, true); });
   if (near) for (const l of lines.filter((l) => l.rank === 0).sort((a, b) => +a.dirt - +b.dirt || b.half - a.half)) {
     // Ways for bicycles have a line along their middle, but not where a street crosses them.
-    if (l.trail && !region.snow) for (let s = 1.5; s + 1.5 < l.len; s += 3.7) { const q = spot(l, s + 0.5); if (!plan!.roads.holds(q.x, q.z) && !plan!.walks.holds(q.x, q.z)) strip(l, s, s + 1, 0, 0.1, dash, region.yellow ? YELLOW : WHITE, PAINT); }
-    const rgb = l.dirt ? 0x9c8767 : l.tar ? 0x5e5e60 : l.stone ? stone : SLAB_GREY, kind = l.dirt ? DIRT : l.tar ? ASPHALT : l.stone ? ARCS : l.half > 2 ? SLABS : PLAIN;
+    if (l.trail && region.stucco && !l.dirt && !l.steps && plan) cycleWay(l, plan, g, s, mark);
+    else if (l.trail && !region.snow) for (let s = 1.5; s + 1.5 < l.len; s += 3.7) { const q = spot(l, s + 0.5); if (!plan!.roads.holds(q.x, q.z) && !plan!.walks.holds(q.x, q.z)) strip(l, s, s + 1, 0, 0.1, dash, region.yellow ? YELLOW : WHITE, PAINT); }
+    const rgb = l.dirt ? 0x9c8767 : l.trail && region.stucco ? CYCLE_RED : l.tar ? 0x5e5e60 : l.stone ? stone : SLAB_GREY, kind = l.dirt ? DIRT : l.tar || (l.trail && region.stucco) ? ASPHALT : l.stone ? ARCS : l.half > 2 ? SLABS : PLAIN;
     // A paved underpass continues beneath the kerb and footway above it.
     if (l.tunnel && !l.dirt) { ribbon(l, l.half, (p, rgb, kind, f) => g.path(s.walk, p, rgb, kind, 0.085, f), TAR, ASPHALT); continue; }
     // Cleared paths still stand out when the surrounding paving is snowed in.
     if (region.snow && !l.dirt && !l.steps) { ribbon(l, l.half, foot, 0x99938a, SLABS); continue; }
-    if (l.half > 2 || !laid || !l.p.some((_, i) => i % 2 && laid(l.p[i - 1], l.p[i]))) { ribbon(l, l.half, foot, rgb, kind); continue; }
+    if (l.half > 2 || !laid || (l.trail && region.stucco) || !l.p.some((_, i) => i % 2 && laid(l.p[i - 1], l.p[i]))) { ribbon(l, l.half, foot, rgb, kind); continue; }
     // Over ground that is paved already a path cannot be seen.
     for (let s = 0, from = -1; ; s += 2) {
       const q = s < l.len ? spot(l, s) : null, bare = !!q && !laid(q.x, q.z);
