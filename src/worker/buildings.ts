@@ -2,7 +2,7 @@ import earcut from 'earcut';
 import { hash, clamp } from '../shared/geo';
 import type { Region } from '../shared/region';
 import { FLOWER_ROWS, RISE, SHOP_HEAD, SHOP_HEIGHT } from '../shared/types';
-import { DRIVE, GRAVEL, Ground, HOUSE, Mask, ROAD, SHINGLE, Surf, WATER, YARD } from './geom';
+import { DRIVE, GRAVEL, Ground, HOUSE, Mask, ROAD, SHINGLE, Surf, WATER, YARD, IRON } from './geom';
 import type { Front } from './book';
 import { box, civic, neighbours, type Raw, type Use } from './facts';
 import { areaOf, inPolygon, inRing } from './rings';
@@ -911,6 +911,7 @@ export function buildHouses(list: House[], g: Ground, mask: Mask, wall: Surf, ro
         }
         if (b.grand || !(b.book?.trim || b.book?.top)) continue;
       }
+      if (near && p.outer && style !== BLANK && !door?.part?.garage && stacked(b, region)) balconyColumns(trim, b, p, region, ref, top, fh, floors, here ? door.bay : -1, onRoad, mask, g);
       if (near && b.lodge && p.outer && style !== BLANK && !b.ghost) balconies(trim, b, p, ref, top, fh, floors, shop, g, roof, wall, !!pitched);
       else if (dressed && home && b.villa) masonry(trim, wall, b, p, here ? door.bay : -1, top, fh, floors, pavement, solid, mask);
       else if (dressed && ornate) stucco(trim, wall, roof, b, p, parts, region, { ref, top, fh, floors, shop, door: here ? door.bay : -1, front, open: !!pitched || !!rises || p.level === false, loft, mask, onRoad, clears: (q, wide, out, y) => clears(g, q, wide, out, y) });
@@ -1536,6 +1537,45 @@ function balconies(trim: Trim, b: House, p: Part, ref: number, top: number, fh: 
   }
 }
 
+/** Polish blocks of flats, those of the seventies as well as those of today, have their balconies one above the other in columns, on every side with windows. */
+const stacked = (b: House, region: Region) => !!region.stucco && b.ornate === undefined && !b.grand && !b.civic && !b.hanok && !b.storage && !b.cover && !b.min && !b.ghost && !b.attic && !b.lodge
+  && (b.style === MODERN || b.style === PLASTER || b.style === BRICK) && (b.use === 'flats' || (!b.use && b.area > 260)) && b.h > 8.5 && b.h < 56 && (!b.book?.windows || b.book.windows === 'punched');
+const RAILS = [0xe9e6de, 0xd8d4ca, 0xc9b27c, 0xb8765a, 0x9fb0a4, 0x8fa3b5, 0xd9c79a, 0x6f7376];
+function balconyColumns(trim: Trim, b: House, p: Part, region: Region, ref: number, top: number, fh: number, floors: number, door: number, onRoad: (x: number, z: number) => boolean, mask: Mask, g: Ground) {
+  if (p.len < 8 || floors < 3) return;
+  const pick = (k: number) => (b.seed * k) % 1, bay = p.len / p.bays, slabs = region.modern > .6 && b.h > 13;
+  const n = bay > 2.6 ? 1 : 2, wide = Math.min(n * bay - .3, slabs ? 3.6 : 4.4), every = n + (slabs ? 1 : pick(83) < .5 ? 1 : 2) + (bay < 2 ? 1 : 0), out = slabs ? 1.15 : 1.35 + pick(61) * .3;
+  // New blocks have railings of steel or glass, the older ones a front of painted concrete.
+  const solid = slabs ? pick(73) < .85 : pick(73) < .3, front = slabs || solid ? RAILS[Math.floor(pick(89) * RAILS.length)] : 0x9fadb0, glass = !solid && pick(97) < .45, stone = 0xcfccc4;
+  const count = Math.floor((p.bays - 1 + every - n) / every); if (count < 1) return;
+  const start = (p.bays - (count * every - (every - n))) / 2, tx = (p.bx - p.ax) / p.len, tz = (p.bz - p.az) / p.len, w = wide / 2;
+  for (let i = 0; i < count; i++) {
+    const c = start + i * every, t = (c + n / 2) * bay, q: Spot = { x: p.ax + tx * t, z: p.az + tz * t, tx, tz, nx: p.nx, nz: p.nz };
+    if (door >= 0 && door > c - 1 && door < c + n) continue;
+    if ([-w, 0, w].some((e) => { const x = q.x + tx * e + p.nx * (out + .9), z = q.z + tz * e + p.nz * (out + .9); return mask.at(x, z) & HOUSE || onRoad(x, z); })) continue;
+    const at = (e: number, y: number, o: number): [number, number, number] => [q.x + tx * e + p.nx * o, y, q.z + tz * e + p.nz * o];
+    const low = Math.max(1, p.first?.[Math.floor(c)] ?? 0, p.first?.[Math.ceil(c + n - 1)] ?? 0);
+    for (let f = low; f < floors; f++) {
+      const y = ref + f * fh + .04, h = 1.02; if (y + 2.1 > top) break;
+      if (f === low && !clears(g, q, wide, out, y - .16)) continue;
+      const o = out - .04;
+      trim.face(at(-w, y, 0), at(-w, y, out), at(w, y, out), at(w, y, 0), [0, 1, 0], 0xa9a59c);
+      trim.face(at(-w, y - .17, 0), at(w, y - .17, 0), at(w, y - .17, out), at(-w, y - .17, out), [0, -1, 0], stone);
+      const foot = y - .17, edge = solid ? y + h : y;
+      trim.face(at(-w, foot, out), at(w, foot, out), at(w, edge, out), at(-w, edge, out), [p.nx, 0, p.nz], solid ? front : stone);
+      for (const s of [-1, 1]) trim.face(at(s * w, foot, 0), at(s * w, foot, out), at(s * w, edge, out), at(s * w, edge, 0), [tx * s, 0, tz * s], solid ? front : stone);
+      if (solid) {
+        trim.face(at(-w, y, out - .1), at(w, y, out - .1), at(w, y + h, out - .1), at(-w, y + h, out - .1), [-p.nx, 0, -p.nz], front);
+        trim.face(at(-w, y + h, out - .1), at(-w, y + h, out), at(w, y + h, out), at(w, y + h, out - .1), [0, 1, 0], stone);
+      } else {
+        const kind = glass ? undefined : IRON, rgb = glass ? front : 0x2b2e30;
+        trim.face(at(-w, y + (glass ? .06 : 0), o), at(w, y + (glass ? .06 : 0), o), at(w, y + h, o), at(-w, y + h, o), [p.nx, 0, p.nz], rgb, kind);
+        if (glass) trim.face(at(-w, y + .06, o - .02), at(w, y + .06, o - .02), at(w, y + h, o - .02), at(-w, y + h, o - .02), [-p.nx, 0, -p.nz], rgb);
+        for (const s of [-1, 1]) trim.face(at(s * w, y, 0), at(s * w, y, o), at(s * w, y + h, o), at(s * w, y + h, 0), [tx * s, 0, tz * s], rgb, kind);
+      }
+    }
+  }
+}
 /** Cornices, bay windows, balconies and fire escapes on a side that faces the street. */
 function dress(trim: Trim, b: House, p: Part, parts: Part[], region: Region, ref: number, top: number, fh: number, floors: number, shop: boolean, pitched: boolean, door: number, front: Wall | null, wall: Surf, onRoad: (x: number, z: number) => boolean, start: number, g: Ground, fitted: boolean) {
   const tx = (p.bx - p.ax) / p.len, tz = (p.bz - p.az) / p.len, q: Spot = { x: p.ax, z: p.az, tx, tz, nx: p.nx, nz: p.nz }, on = (t: number): Spot => ({ ...q, x: q.x + tx * t, z: q.z + tz * t }), pick = (k: number) => (b.seed * k) % 1;
@@ -1575,7 +1615,7 @@ function dress(trim: Trim, b: House, p: Part, parts: Part[], region: Region, ref
     const k = hash(Math.floor(b.seed * 1e6) + f * 7, c + 40); if (k > 0.3 || f < (p.first?.[c] ?? 0)) continue;
     const t = (c + 0.3 + k * 1.3) * bay, y = ref + f * fh + 0.16; trim.box(on(t), -0.4, 0.4, y, y + 0.56, 0.02, 0.34, 0xc9c9c4); trim.box(on(t), -0.33, 0.13, y + 0.06, y + 0.5, 0.34, 0.355, 0x5d6062);
   }
-  if (!b.book?.windows && start < 0 && !raw && !(region.tiled && b.style === MODERN) && (b.style === PLASTER || b.style === BRICK || (b.style === MODERN && b.use === 'flats')) && b.h > 8 && b.h < 45 && p.len > 3 && p.len < 60 && pick(79) < Math.max(region.balconies, b.style === MODERN ? 0.45 : 0)) {
+  if (!b.book?.windows && !stacked(b, region) && start < 0 && !raw && !(region.tiled && b.style === MODERN) && (b.style === PLASTER || b.style === BRICK || (b.style === MODERN && b.use === 'flats')) && b.h > 8 && b.h < 45 && p.len > 3 && p.len < 60 && pick(79) < Math.max(region.balconies, b.style === MODERN ? 0.45 : 0)) {
     const stone = lighter(b.rgb), solid = bare && pick(73) < 0.7;
     // In Paris they run along the whole front, on the second and the fifth floor. Elsewhere each window has its own.
     if (region.cc === 'fr') { for (const f of [2, 5]) if (f < floors && !p.first?.some((n) => n > f)) { const m = on(p.len / 2), y = ref + f * fh + fh * .13; if (clears(g, m, p.len - .5, .72, y - .42)) trim.balcony(m, p.len - .5, y, .72, stone); } }
