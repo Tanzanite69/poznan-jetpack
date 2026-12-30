@@ -444,7 +444,7 @@ body:has(#panel:not([hidden])) #cover > *:not(#scene) { visibility: hidden; }
 #langs button { padding: .4em .75em; border-radius: 999px; opacity: .72; } #langs button:hover { opacity: 1; } #langs button[aria-pressed=true] { opacity: 1; background: rgb(255 255 255 / .2); }
 /* Until the ride begins the two languages stand in the corner of the picture. */
 #bar:has(#langs) { --none: 0; }
-body.ready #bar { opacity: 1; visibility: visible; pointer-events: none; background: none; justify-content: flex-start; align-items: flex-end; } body.ready #bar > :not(#langs) { display: none; } body.ready #langs { margin: 0; pointer-events: auto; } body.ready.canwide #langs { margin-right: 48px; }
+body.ready #bar { opacity: 1; visibility: visible; pointer-events: none; background: none; justify-content: flex-start; align-items: flex-end; } body.ready #bar > :not(#langs) { display: none; } body.ready #langs { margin: 0; pointer-events: auto; } body.ready.canwide #langs { margin-right: 48px; } body.ready #wide { top: calc(max(26px, 5vh) - 3px); }
 #guide { left: var(--margin); top: max(22px, 4vh); width: 340px; max-height: min(640px, 86dvh); border-radius: 18px; background: rgb(16 21 32 / .9); color: #fff; box-shadow: 0 24px 70px -12px rgb(6 10 20 / .7); font-family: var(--type); }
 #guide .row strong { font-size: 16px; font-weight: 620; } #guide .row small, #guide .row em, #tags, .everyday, #guide footer, #guide footer a, .empty { color: rgb(255 255 255 / .7); }
 #guide .tile { background: rgb(255 255 255 / .12); color: #fff; } #guide .row:hover, #guide .row.on, #tags:hover, #guide .quiet:hover { background: rgb(255 255 255 / .1); color: #fff; } #guide .quiet { color: rgb(255 255 255 / .7); } #guidename { font-size: 18px; font-weight: 680; }
