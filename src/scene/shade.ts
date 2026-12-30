@@ -71,7 +71,7 @@ export class Shade {
       spot.copy(p).addScaledVector(ahead, this.lead[i]);
       const a = spot.dot(this.right), b = spot.dot(this.up), d = spot.dot(this.to), m = this.mid[i];
       if (i === 2) { this.age++; if (!all && !(Math.hypot(a - m.x, b - m.y) > half * 0.16 && this.age > 12) && !(version !== this.was && this.age > 45) && this.age < 420) continue; this.was = version; this.age = 0; }
-      else if (i === 1 && !all && f % 2 && Math.hypot(a - m.x, b - m.y) < half * 0.4) continue;
+      else if (i === 1 && !all && f % 3 && Math.hypot(a - m.x, b - m.y) < half * 0.4) continue;
       // Moved in whole points, so that edges don't crawl.
       m.set(Math.round(a / step) * step, Math.round(b / step) * step, d);
       l.target.position.set(0, 0, 0).addScaledVector(this.right, m.x).addScaledVector(this.up, m.y).addScaledVector(this.to, m.z);

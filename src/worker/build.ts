@@ -24,7 +24,7 @@ import { disc } from './kerbs';
 import { blocks } from './blocks';
 import { type Flights, stairs } from './stairs';
 import { sink, Terraces } from './terraces';
-import { ARCS, BLOCK, DIRT, DRIVE, FIELD, GRASS, HOUSE, LAND, LAWN, MEADOW, MULCH, PAINT, PLAIN, ROAD, ROCK, SAND, SLABS, STAND, STRAND, WASHED, WATER, WOOD, YARD, Ground, Mask, Surf } from './geom';
+import { ARCS, cut as cutAt, BLOCK, DIRT, DRIVE, FIELD, GRASS, HOUSE, LAND, LAWN, MEADOW, MULCH, PAINT, PLAIN, ROAD, ROCK, SAND, SLABS, STAND, STRAND, WASHED, WATER, WOOD, YARD, Ground, Mask, Surf } from './geom';
 import { lawns, parkLamps } from './park';
 import { openStands, stands } from './stands';
 import { paint, pitches, type Plot, type Sport } from './pitches';
@@ -214,7 +214,26 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     const flat = rings.flat(), holes: number[] = [];
     for (let i = 1, at = rings[0].length / 2; i < rings.length; i++) { holes.push(at); at += rings[i].length / 2; }
     if (near && kind === MEADOW) { const xs = rings[0].filter((_, i) => i % 2 === 0), zs = rings[0].filter((_, i) => i % 2); uncut.push(Math.min(...xs) + x0, Math.min(...zs) + z0, Math.max(...xs) + x0, Math.max(...zs) + z0); }
-    const t = earcut(flat, holes), whole = ground.filled(rings), c = ground.cell;
+    const c = ground.cell, whole = ground.filled(rings), n = ground.n;
+    if (whole) {
+      const W = n * c, inside = (r: number[]) => { const q = cutAt(cutAt(cutAt(cutAt(r, 1, 0, 0), -1, 0, W), 0, 1, 0), 0, -1, W); return q.length < 6 ? 0 : Math.abs(areaOf(q)); }, turnedOut = inside(rings[0]) - rings.slice(1).reduce((s, r) => s + inside(r), 0);
+      // Along the edge each square gets its own small piece of the outline, instead of a share of every long sliver that crosses it.
+      const pieces: number[][] = []; let laid = 0;
+      const xs = rings[0].filter((_, i) => !(i % 2)), x1 = Math.max(...xs);
+      for (let i = Math.max(0, Math.floor(Math.min(...xs) / c)); i <= Math.min(n - 1, Math.floor(x1 / c)); i++) {
+        const strip = rings.map((r) => cutAt(cutAt(r, 1, 0, -i * c), -1, 0, (i + 1) * c)).filter((r, k) => !k || r.length > 4); if (strip[0].length < 6) continue;
+        const zs = strip[0].filter((_, k) => k % 2), z1 = Math.max(...zs);
+        for (let j = Math.max(0, Math.floor(Math.min(...zs) / c)); j <= Math.min(n - 1, Math.floor(z1 / c)); j++) {
+          if (whole[j * n + i]) { laid += c * c; pieces.push([i * c, j * c, (i + 1) * c, j * c, (i + 1) * c, (j + 1) * c, i * c, (j + 1) * c]); continue; }
+          const box = strip.map((r) => cutAt(cutAt(r, 0, 1, -j * c), 0, -1, (j + 1) * c)).filter((r, k) => !k || r.length > 4); if (box[0].length < 6) continue;
+          const p = box.flat(), h: number[] = []; for (let k = 1, at = box[0].length / 2; k < box.length; k++) { h.push(at); at += box[k].length / 2; }
+          const t = earcut(p, h); for (let k = 0; k < t.length; k += 3) { const q = [0, 1, 2].flatMap((e) => [p[t[k + e] * 2], p[t[k + e] * 2 + 1]]); laid += Math.abs((q[2] - q[0]) * (q[5] - q[1]) - (q[4] - q[0]) * (q[3] - q[1])) / 2; pieces.push(q); }
+        }
+      }
+      // An outline that crosses itself does not come out right this way. Then it is laid as before.
+      if (Math.abs(laid - turnedOut) < Math.max(.5, turnedOut * .004)) { for (const q of pieces) ground.drape(out, q, rgb, kind, lift, undefined, ashore); return; }
+    }
+    const t = earcut(flat, holes);
     for (let i = 0; i < t.length; i += 3) ground.drape(out, [0, 1, 2].flatMap((c) => [flat[t[i + c] * 2], flat[t[i + c] * 2 + 1]]), rgb, kind, lift, undefined, ashore, false, whole);
     if (whole) for (let o = 0; o < whole.length; o++) if (whole[o]) { const x = (o % ground.n) * c, z = Math.floor(o / ground.n) * c; ground.drape(out, [x, z, x + c, z, x + c, z + c, x, z + c], rgb, kind, lift, undefined, ashore); }
   };
