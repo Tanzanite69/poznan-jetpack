@@ -1345,6 +1345,8 @@ function hangSigns(pois: Poi[], walls: Wall[], wall: Surf, g: Ground, lines: Lin
     const width = Math.min(wide - 0.4, stage ? 6.4 : Math.min(chain ? 6.5 : 5.5, 1.1 + p.name.length * (chain ? 0.34 : 0.27))), band = signBand(u), h = Math.min(chain ? .8 : 0.66, band.h);
     // A chain paints the whole strip above its window.
     if (chain && !u.cloth) { const s = { x: best.ax - best.nz * mid, z: best.az + best.nx * mid, tx: -best.nz, tz: best.nx, nx: best.nx, nz: best.nz }; trim.box(s, -wide / 2 + .06, wide / 2 - .06, band.y - h / 2 - .06, band.y + h / 2 + .06, .02, .1, rgbOf(chain.board)); }
+    // A market or a drive-in in a building of its own is seen from the road.
+    if (chain?.big && p.house && p.house.h < 10 && p.house.area > 280) mast(p, chain, best, mid);
     const cloth = u.cloth, bottom = band.y - h / 2;
     const q = stage ? marquee(best, u, width, h, bottom, g) : null;
     const reach = q ? 2.36 : cloth ? 1.18 : 0.12, x = q?.x ?? best.ax - best.nz * mid, z = q?.z ?? best.az + best.nx * mid;

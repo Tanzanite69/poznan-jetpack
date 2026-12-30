@@ -581,7 +581,7 @@ function round(x: number, z: number, r: number): number[] {
   return p;
 }
 /** The red asphalt of Polish cycle ways. */
-const CYCLE_RED = 0x8c4c40;
+const CYCLE_RED = 0x86544a;
 /** What makes a Polish cycle way one: red also where it runs along a raised pavement, a broken line in the middle, a bicycle painted now and then, and two rows of white squares where it crosses a street. */
 function cycleWay(l: Line, plan: NonNullable<ReturnType<typeof planStreets>>, g: Ground, s: StreetSurfs, mark: Put) {
   const high: Put = (p, rgb, kind, f) => g.drape(s.walk, p, rgb, kind, RISE.walk + .006, f), low: Put = (p, rgb, kind, f) => g.drape(s.mark, p, rgb, kind, RISE.foot, f), lifted: Put = (p, rgb, kind, f) => g.drape(s.mark, p, rgb, kind, RISE.walk + .008, f);
