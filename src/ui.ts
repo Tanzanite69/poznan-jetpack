@@ -55,7 +55,7 @@ function lessons(skiing: boolean, scooter: boolean) {
     phone ? ['pin', 'Tap Landmarks to visit a sight'] : ['L', 'Visit a landmark'],
     phone ? ['search', 'Tap Poznań to search the city'] : ['C', 'Search the city'],
     phone ? ['more', 'Tap Time and weather in the menu'] : ['T', 'Change the time of day and the weather'],
-    ...(phone ? [] : [['Esc', 'Menu']] as [string, string][]),
+    ...(phone ? [] : [['F', 'Full screen'], ['Esc', 'Menu']] as [string, string][]),
   ]);
   if (skiing) group('On skis', phone ? [
     ['hold', 'Hold to glide'], ['slide', 'Slide left or right to carve'], ['brake', 'Slide down to brake'], ['fast', 'Slide up to tuck'], ['Jump', 'Tap Jump'], ['pack', 'Double-tap to fly uphill'],
@@ -144,6 +144,12 @@ export class Ui {
     addEventListener('pointermove', (e) => this.wave(e));
     // Phones have room for two buttons in the bar. The others are in a list behind the second one.
     $('menu').onclick = () => this.menu();
+    // An iPhone can't show a page without its bars. There the button stays away.
+    const wide = $('wide') as HTMLButtonElement; wide.hidden = !document.fullscreenEnabled; document.body.classList.toggle('canwide', !wide.hidden);
+    wide.onclick = () => { this.wide(); wide.blur(); };
+    document.addEventListener('fullscreenchange', () => {
+      const on = !!document.fullscreenElement; wide.setAttribute('aria-label', t(on ? 'Leave full screen' : 'Full screen')); wide.querySelector('use')!.setAttribute('href', on ? '#i-narrow' : '#i-wide');
+    });
     // The name of the city behind the menu is a way back, too.
     $('bar').addEventListener('click', (e) => { if (e.target === $('bar')) this.menu(false); });
   }
@@ -210,6 +216,16 @@ export class Ui {
     });
   }
   /** Closes whatever lies over the street, and says whether there was anything. */
+  /** The whole screen for the city, without the tabs and bars of the browser, and back. */
+  async wide() {
+    if (!document.fullscreenEnabled) return;
+    try {
+      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      // Where the browser allows it Esc still opens the menu, and only holding it leaves the full screen.
+      await (navigator as Navigator & { keyboard?: { lock?(keys: string[]): Promise<void> } }).keyboard?.lock?.(['Escape']);
+    } catch { /* the browser said no */ }
+  }
   shut() { const open = document.body.classList.contains('menu') || !$('guide').hidden; if (open) { this.menu(false); this.guide(false); } return open; }
   /** The address of the spot where the rider is. */
   spot() { return this.act.share(); }

@@ -595,9 +595,9 @@ addEventListener('keydown', (e) => {
   const move = /^Key[WASDQEX]$/.test(e.code);
   const c = move ? e.code : e.key === '/' ? 'Slash' : /^[a-z]$/i.test(e.key) ? 'Key' + e.key.toUpperCase() : e.code;
   // Nobody rides behind the large map. Only the cities, the landmarks and the sound still listen.
-  if (ui.mapped && !/^Key[CLMP]$/.test(c)) return;
+  if (ui.mapped && !/^Key[CFLMP]$/.test(c)) return;
   if (/Space|Enter/.test(c) && (e.target as Element).closest?.('button, a')) return; // that key presses the button
-  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJGMCLP]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
+  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJGMCLPF]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
   if (e.repeat) return;
   held.add(e.code);
   if (mode === 'flying' && fly > 0.05 && /Space|Enter|KeyW|ArrowUp/.test(c)) fly = Math.max(fly, 0.8);
@@ -608,6 +608,7 @@ addEventListener('keydown', (e) => {
   if (c === 'KeyN') $('tags').click();
   if (c === 'KeyV') $('seat').click();
   if (c === 'KeyJ') $('pack').click();
+  if (c === 'KeyF') void ui.wide();
   if (c === 'KeyG') $('grade').click();
   if (c === 'KeyM') { sound.mute(); ui.sound(sound.muted); }
   if (c === 'KeyC' || c === 'Slash') ui.toggle(true);

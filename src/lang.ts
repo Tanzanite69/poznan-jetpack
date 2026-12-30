@@ -18,6 +18,7 @@ export const POLISH: Record<string, string> = {
   'Controls': 'Sterowanie', 'Landmarks': 'Miejsca', 'Landmarks in Poznań': 'Miejsca w Poznaniu', 'Find a street or place': 'Znajdź ulicę lub miejsce', 'Time and weather': 'Pora dnia', 'View': 'Widok', 'Change the view': 'Zmień widok',
   'View: from behind': 'Widok: zza pleców', 'View: from the saddle': 'Widok: z siodełka', 'View: on the scooter': 'Widok: z hulajnogi', 'Scooter': 'Hulajnoga', 'Bike': 'Rower', 'Ride a scooter': 'Jedź hulajnogą', 'Ride the bike': 'Jedź rowerem',
   'Jetpack': 'Jetpack', 'Land': 'Wyląduj', 'Fly': 'Leć', 'Sound': 'Dźwięk', 'Copy link': 'Kopiuj link', 'Copy a link to this spot': 'Kopiuj link do tego miejsca', 'More': 'Więcej', 'Close': 'Zamknij', 'Language': 'Język', 'Labels': 'Etykiety',
+  'Full screen': 'Pełny ekran', 'Leave full screen': 'Zamknij pełny ekran',
   'Menu': 'Menu', 'Ride': 'Ruszaj', 'or press': 'lub naciśnij', 'Quality': 'Jakość', 'Quiet': 'Cicha', 'Balanced': 'Zrównoważona', 'Full': 'Pełna', 'On': 'Włączony', 'Off': 'Wyłączony', 'From behind': 'Zza pleców', 'From the saddle': 'Z siodełka',
   'steer': 'skręcaj', 'jetpack': 'jetpack', 'hop, climb': 'skok, w górę', 'go faster': 'szybciej jedź', 'menu': 'menu', 'Golden hour': 'Złota godzina', 'Blue hour': 'Błękitna godzina',
   'October afternoon': 'Październikowe popołudnie', 'Wet night': 'Mokra noc', 'Rainy afternoon': 'Deszczowe popołudnie', 'Rainy night': 'Deszczowa noc', 'Winter sun': 'Zimowe słońce', 'Snowy night': 'Śnieżna noc', 'Summer sun': 'Letnie słońce',
