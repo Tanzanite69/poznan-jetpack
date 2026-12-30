@@ -2,6 +2,7 @@ import { ICONS, say, type Kind } from './guide';
 import { phone } from './machine';
 import { fits } from './cities';
 import { english, figure, type Lang, speak, t } from './lang';
+import type { Grade } from './machine';
 import { around, START, stopsOf, type Nearby, type Place, type Stop } from './places';
 import { distance, tileAt, toLocal } from './shared/geo';
 import type { World } from './world';
@@ -14,7 +15,7 @@ const icon = (name: string) => { const s = document.createElementNS(SVG, 'svg'),
 const swap = (id: string, name: string) => $(id).querySelector('use')!.setAttribute('href', `#i-${name}`);
 /** The little picture that goes with a kind of place. */
 export const symbol = (k: Kind | ''): SVGElement | null => (k ? icon(ICONS[k]) : null);
-const SKIES: Record<string, string> = { 'October afternoon': 'sun', 'Wet night': 'moon', 'Rainy afternoon': 'rain', 'Rainy night': 'rain', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
+const SKIES: Record<string, string> = { 'Golden hour': 'sun', 'Blue hour': 'moon', 'October afternoon': 'sun', 'Wet night': 'moon', 'Rainy afternoon': 'rain', 'Rainy night': 'rain', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
 
 /** How far from the middle of Poznań the search looks, in metres. */
 const REACH = 14000;
@@ -28,7 +29,8 @@ export interface Actions {
   /** Shows or hides the name tags, and says which it is now. */ names(): boolean;
   /** Changes between the view from behind and the one from the saddle; true for the first. */ view(): boolean;
   /** On with the jetpack, or down again. */ pack(): void;
-  /** From the bicycle to the scooter, or back. */ trade(): void;
+  /** The next of the three ways between a cool computer and the finest picture. */ grade(): Grade;
+  /** Lets the picture behind the menu move for a moment. */ wake(): void;
 }
 
 /** The pictures are the ones on the buttons. On a keyboard the key itself takes their place. */
@@ -53,6 +55,7 @@ function lessons(skiing: boolean, scooter: boolean) {
     phone ? ['pin', 'Tap Landmarks to visit a sight'] : ['L', 'Visit a landmark'],
     phone ? ['search', 'Tap Poznań to search the city'] : ['C', 'Search the city'],
     phone ? ['more', 'Tap Time and weather in the menu'] : ['T', 'Change the time of day and the weather'],
+    ...(phone ? [] : [['Esc', 'Menu']] as [string, string][]),
   ]);
   if (skiing) group('On skis', phone ? [
     ['hold', 'Hold to glide'], ['slide', 'Slide left or right to carve'], ['brake', 'Slide down to brake'], ['fast', 'Slide up to tuck'], ['Jump', 'Tap Jump'], ['pack', 'Double-tap to fly uphill'],
@@ -65,9 +68,9 @@ function lessons(skiing: boolean, scooter: boolean) {
     ['W', 'Kick off and ride'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Go past the speed limit'], ['Space', 'Hop'], ['K', 'Back to the bike'], ['J', 'Take off'],
   ]);
   else group('On the bike', phone ? [
-    ['hold', 'Hold anywhere to pedal'], ['slide', 'Slide left or right to steer'], ['brake', 'Slide down to brake'], ['scooter', 'Tap Scooter in the menu to switch'], ['pack', 'Double-tap to fly'],
+    ['hold', 'Hold anywhere to pedal'], ['slide', 'Slide left or right to steer'], ['brake', 'Slide down to brake'], ['pack', 'Double-tap to fly'],
   ] : [
-    ['W', 'Pedal'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Sprint'], ['Space', 'Hop'], ['K', 'Ride a scooter'], ['J', 'Take off'],
+    ['W', 'Pedal'], ['A D', 'Steer left or right'], ['S', 'Brake'], ['Shift', 'Sprint'], ['Space', 'Hop'], ['J', 'Take off'],
   ]);
   group('With the jetpack', phone ? [
     ['hold', 'Hold anywhere to fly forward'], ['slide', 'Slide left or right to steer'], ['Up', 'Hold Up to climb'],
@@ -87,19 +90,9 @@ export class Ui {
   /** Comes when somebody opens it for the first time. */ private big: BigMap | null = null;
 
   constructor(private act: Actions) {
-    // The two groups change width with the city, season and light. Keep the
-    // title centred if possible, then slide it, then give it its own row.
-    const title = $('arrive'), bar = $('bar'), left = bar.firstElementChild!, right = $(phone ? 'more' : 'tools');
-    const fit = new ResizeObserver(() => {
-      const half = title.offsetWidth / 2 + 12, a = left.getBoundingClientRect().right + half, b = right.getBoundingClientRect().left - half;
-      title.classList.toggle('below', a > b || title.offsetHeight > 54);
-      title.style.setProperty('--centre', `${Math.max(a, Math.min(b, innerWidth / 2))}px`);
-    });
-    for (const e of [title, bar, left, right]) fit.observe(e);
     const how = this.how;
-    $('help').onmousedown = (e) => e.preventDefault();
     $('help').onclick = () => {
-      if (this.busy) return;
+      this.menu(false);
       lessons(this.onSkis, this.onScooter);
       act.opened(true); how.showModal(); $('lessons').scrollTop = 0;
     };
@@ -116,18 +109,19 @@ export class Ui {
     how.onclose = () => { act.opened(false); if (!this.busy) $('view').focus(); };
     $('mapopen').onmousedown = (e) => e.preventDefault();
     $('mapopen').onclick = () => void this.enlarge();
-    $('where').onclick = () => this.toggle(true);
+    $('where').onclick = () => { this.menu(false); this.toggle(true); };
+    $('resume').onclick = () => { this.menu(false); $('view').focus(); };
+    $('grade').onclick = () => this.gradeName(act.grade());
     $('close').onclick = () => this.toggle(false);
     $('see').onclick = () => this.guide();
     $('guideclose').onclick = () => { this.guide(false); $('view').focus(); };
     $('season').onclick = () => act.season();
     $('light').onclick = () => act.light();
-    $('sound').onclick = () => this.sound(act.mute());
-    for (const b of document.querySelectorAll<HTMLElement>('#langs button')) b.onclick = () => { speak(b.dataset.lang as Lang); this.words(); this.guide(false); if (this.open) this.toggle(true); };
+    $('sound').onclick = () => { act.wake(); this.sound(act.mute()); };
+    for (const b of document.querySelectorAll<HTMLElement>('#langs button')) b.onclick = () => { speak(b.dataset.lang as Lang); this.words(); if (this.open) this.toggle(true); };
     $('tags').onclick = () => { const on = act.names(); this.names(on); this.say(on ? 'Labels are on' : 'Labels are off'); };
-    $('seat').onclick = () => this.view(act.view());
+    $('seat').onclick = () => { this.view(act.view()); act.wake(); };
     $('pack').onclick = () => act.pack();
-    $('trade').onclick = () => act.trade();
     $('again').onclick = () => act.again();
     $('share').onclick = () => {
       const url = act.share();
@@ -150,7 +144,8 @@ export class Ui {
     addEventListener('pointermove', (e) => this.wave(e));
     // Phones have room for two buttons in the bar. The others are in a list behind the second one.
     $('menu').onclick = () => this.menu();
-    $('tools').addEventListener('click', () => this.menu(false));
+    // The name of the city behind the menu is a way back, too.
+    $('bar').addEventListener('click', (e) => { if (e.target === $('bar')) this.menu(false); });
   }
 
   /** One line of a list: a picture, a name, a few words more, and something at the end. */
@@ -198,7 +193,22 @@ export class Ui {
     if (this.open || this.helping) return;
     this.guide(false); this.menu(false); this.big.show();
   }
-  private menu(open = !document.body.classList.contains('menu')) { document.body.classList.toggle('menu', open); $('menu').setAttribute('aria-expanded', String(open)); if (open) this.guide(false); }
+  /** The menu lies over the ride, which waits behind it. */
+  get paused() { return document.body.classList.contains('menu'); }
+  menu(open = !this.paused) {
+    if (open === this.paused || (open && !document.body.classList.contains('riding'))) return;
+    document.body.classList.toggle('menu', open); $('menu').setAttribute('aria-expanded', String(open)); this.act.opened(open);
+    if (open) { this.guide(false); this.act.wake(); }
+  }
+  /** Everything is there. Resolves when somebody wants to ride. */
+  begin(): Promise<void> {
+    $('track').hidden = $('status').hidden = true; $('begin').hidden = $('hints').hidden = false; document.body.classList.add('ready');
+    return new Promise((ok) => {
+      const go = () => { removeEventListener('keydown', key, true); $('begin').hidden = $('hints').hidden = true; $('status').hidden = false; document.body.classList.remove('ready'); $('view').focus(); ok(); };
+      const key = (e: KeyboardEvent) => { if (e.repeat || this.open || !/^(Space|Enter)$/.test(e.code) || (e.target as Element).closest?.('#langs, a')) return; e.preventDefault(); e.stopPropagation(); go(); };
+      addEventListener('keydown', key, true); $('ride').onclick = go;
+    });
+  }
   /** Closes whatever lies over the street, and says whether there was anything. */
   shut() { const open = document.body.classList.contains('menu') || !$('guide').hidden; if (open) { this.menu(false); this.guide(false); } return open; }
   /** The address of the spot where the rider is. */
@@ -276,10 +286,13 @@ export class Ui {
   }
   /** Places to see: a list, null while it is on its way, 'none' when it could not be had. */
   places(list: Stop[] | null | 'none', own = false) { this.sights = list; $('guidefrom').hidden = own || !Array.isArray(list) || !list.length; if (!$('guide').hidden) this.fill(); }
-  guide(open = !!$('guide').hidden) {
+  /** Says whether it was open. */
+  guide(open = !!$('guide').hidden): boolean {
+    const was = !$('guide').hidden;
     if (open) { this.big?.close(); this.fill(); this.menu(false); }
     $('guide').hidden = !open;
     $('see').setAttribute('aria-expanded', String(open));
+    return was;
   }
   private fill() {
     const box = $('sights'), here = this.act.here(), list = this.sights;
@@ -305,7 +318,7 @@ export class Ui {
     $('again').hidden = !failed; $('track').hidden = failed;
     document.body.classList.toggle('stuck', failed);
   }
-  riding(on: boolean) { if (!on) { this.big?.close(true); this.how.close(); } else $('note').classList.remove('on'); document.body.classList.toggle('riding', on); }
+  riding(on: boolean) { if (!on) { this.big?.close(true); this.how.close(); } else $('note').classList.remove('on'); document.body.classList.toggle('riding', on); if (!on) this.menu(false); }
   names(on: boolean) { $('tags').setAttribute('aria-checked', String(on)); }
   private onSkis = false; private onScooter = false;
   /** Some keys have other names on skis and on the scooter. */
@@ -317,8 +330,7 @@ export class Ui {
   }
   /** The button shows what it changes to. */
   scooter(on: boolean, outside: boolean) {
-    this.onScooter = on; this.words(); swap('trade', on ? 'bike' : 'scooter');
-    $('trade').dataset.tip = t(on ? 'Bike' : 'Scooter'); $('trade').setAttribute('aria-label', t(on ? 'Ride the bike' : 'Ride a scooter'));
+    this.onScooter = on; this.words();
     this.view(outside);
   }
   skiing(on: boolean, outside: boolean) {
@@ -328,14 +340,14 @@ export class Ui {
     $('view').setAttribute('aria-label', t(on ? 'Skiing down the mountain' : 'The city from the saddle of a bike'));
     this.view(outside); this.keys(true);
   }
-  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : this.onScooter ? 'scooter' : 'bike' : 'eye'); $('seat').setAttribute('aria-label', t(outside ? 'View: from behind' : this.onSkis ? 'View: on skis' : this.onScooter ? 'View: on the scooter' : 'View: from the saddle')); }
+  view(outside: boolean) { swap('seat', outside ? this.onSkis ? 'snow' : this.onScooter ? 'scooter' : 'bike' : 'eye'); $('seat').querySelector('span')!.textContent = t(outside ? 'From behind' : 'From the saddle'); }
   /** With the jetpack on, keys and buttons mean something else. */
   flying(on: boolean) {
-    document.body.classList.toggle('aloft', on); $('pack').setAttribute('aria-pressed', String(on)); $('pack').setAttribute('aria-label', t(on ? 'Land' : 'Jetpack')); $('pack').dataset.tip = t(on ? 'Land' : 'Jetpack');
+    document.body.classList.toggle('aloft', on); $('pack').setAttribute('aria-pressed', String(on)); 
     $('fly').setAttribute('aria-label', t(on ? 'Land' : 'Jetpack')); $('fly').lastElementChild!.textContent = t(on ? 'Land' : 'Fly');
   }
   height(text: string) { const e = $('high'); if (e.textContent !== text) e.textContent = text; e.hidden = !text; }
-  sound(muted: boolean) { swap('sound', muted ? 'mute' : 'sound'); $('sound').setAttribute('aria-pressed', String(!muted)); }
+  sound(muted: boolean) { swap('sound', muted ? 'mute' : 'sound'); $('sound').querySelector('span')!.textContent = t(muted ? 'Off' : 'On'); }
   season(available: boolean, snow: boolean) {
     const b = $('season');
     b.hidden = !available;
@@ -344,6 +356,7 @@ export class Ui {
     b.querySelector('span')!.textContent = snow ? 'Winter' : 'Summer';
     swap('season', snow ? 'snow' : 'sun');
   }
+  gradeName(g: Grade) { $('grade').querySelector('span')!.textContent = t({ quiet: 'Quiet', balanced: 'Balanced', full: 'Full' }[g]); }
   lightName(name: string) { $('light').querySelector('span')!.textContent = t(name); swap('light', SKIES[name] ?? 'sun'); }
   say(text: string, long = 3.2) { $('note').textContent = t(text); $('note').classList.add('on'); clearTimeout(this.note); this.note = window.setTimeout(() => $('note').classList.remove('on'), long * 1000); }
   /** The name of the place that you have come to, for a few seconds. */

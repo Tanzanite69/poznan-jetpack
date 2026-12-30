@@ -72,7 +72,7 @@ export class Surf {
     if (!this.idx.n) return undefined;
     const indices = this.idx.a.subarray(0, this.idx.n);
     const idx = this.count < 65536 ? new Uint16Array(indices) : indices;
-    const order = size && idx.length > 30000 ? blocks(this.pos.a, idx, size, 8) : { idx: idx === indices ? idx.slice() : idx };
+    const order = size && idx.length > 30000 ? blocks(this.pos.a, idx, size, 12) : { idx: idx === indices ? idx.slice() : idx };
     return { pos: this.pos.done(), nor: this.nor.done(), uv: this.uv.done(), col: this.col.done(), ...order, info: this.info?.done() };
   }
 }
@@ -320,11 +320,36 @@ export class Ground {
     return out;
   }
 
+  /** The squares that lie wholly inside an outline with holes, or nothing if there are none. Such a square is laid in one piece, however many slivers the outline falls into. */
+  filled(rings: number[][]): Uint8Array | undefined {
+    const { n, cell } = this; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < rings[0].length; i += 2) { x0 = Math.min(x0, rings[0][i]); x1 = Math.max(x1, rings[0][i]); z0 = Math.min(z0, rings[0][i + 1]); z1 = Math.max(z1, rings[0][i + 1]); }
+    const at = (v: number) => Math.max(0, Math.min(n - 1, Math.floor(v / cell))), i0 = at(x0), i1 = at(x1), j0 = at(z0), j1 = at(z1);
+    if (i1 - i0 < 2 || j1 - j0 < 2) return;
+    // 2: an edge runs through it.
+    const out = new Uint8Array(n * n), hits: number[][] = Array.from({ length: n }, () => []);
+    for (const r of rings) for (let k = 0, m = r.length - 2; k < r.length; m = k, k += 2) {
+      let ax = r[m], az = r[m + 1], bx = r[k], bz = r[k + 1]; if (ax > bx) [ax, az, bx, bz] = [bx, bz, ax, az];
+      const slope = bx > ax ? (bz - az) / (bx - ax) : 0, eps = cell * 1e-3;
+      for (let i = at(ax - eps); i <= at(bx + eps); i++) {
+        const l = Math.max(ax, i * cell), h = Math.min(bx, (i + 1) * cell), u = bx > ax ? az + (l - ax) * slope : az, v = bx > ax ? az + (h - ax) * slope : bz;
+        for (let j = at(Math.min(u, v) - eps); j <= at(Math.max(u, v) + eps); j++) out[j * n + i] = 2;
+      }
+      for (let j = at(Math.min(az, bz)); j <= at(Math.max(az, bz)); j++) { const z = (j + .5) * cell; if ((az > z) !== (bz > z)) hits[j].push(ax + (z - az) / (bz - az) * (bx - ax)); }
+    }
+    let some = false;
+    for (let j = j0; j <= j1; j++) {
+      const l = hits[j].sort((a, b) => a - b);
+      for (let i = i0, k = 0, on = false; i <= i1; i++) { const x = (i + .5) * cell; while (k < l.length && l[k] < x) { on = !on; k++; } const c = j * n + i; if (out[c] === 2) out[c] = 0; else if (on) out[c] = 1, some = true; }
+    }
+    return some ? out : undefined;
+  }
+
   /**
    * Lays a flat convex shape on the hills. It is cut along the ground's own triangles, so it lies exactly on them
    * however steep the street is, and nothing pokes through. ashore: not where there is water. lift: how far above them, or what tells it from the place and the height there. own: it belongs to a landmark that paves its own ground.
    */
-  drape(out: Surf, poly: number[], rgb: number, kind: number, lift: number | ((x: number, z: number, y: number) => number), f: Frame | ((x: number, z: number) => [number, number]) = FLAT, ashore = false, own = false) {
+  drape(out: Surf, poly: number[], rgb: number, kind: number, lift: number | ((x: number, z: number, y: number) => number), f: Frame | ((x: number, z: number) => [number, number]) = FLAT, ashore = false, own = false, /** Squares that are filled already. */ done?: Uint8Array) {
     const { cell, n, h, dry } = this, high = typeof lift === 'number' ? null : lift, grid = typeof f === 'function' ? f : null, F = grid ? FLAT : f as Frame;
     let area = 0, x0 = Infinity, x1 = -Infinity;
     for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
@@ -334,7 +359,7 @@ export class Ground {
     }
     if (this.kept.length && !own && kind !== LAND) {
       const parts = this.outside(poly, x0, x1);
-      if (parts) { for (const p of parts) this.drape(out, p, rgb, kind, lift, f, ashore, true); return; }
+      if (parts) { for (const p of parts) this.drape(out, p, rgb, kind, lift, f, ashore, true, done); return; }
     }
     if (Math.abs(area) < 1e-4) return;
     for (let i = Math.max(0, Math.floor(x0 / cell)); i <= Math.min(n - 1, Math.ceil(x1 / cell) - 1); i++) {
@@ -345,6 +370,7 @@ export class Ground {
       let z0 = Infinity, z1 = -Infinity;
       for (let k = 1; k < strip.length; k += 2) { z0 = Math.min(z0, strip[k]); z1 = Math.max(z1, strip[k]); }
       for (let j = Math.max(0, Math.floor(z0 / cell)); j <= Math.min(n - 1, Math.ceil(z1 / cell) - 1); j++) {
+        if (done?.[j * n + i]) continue;
         let box = strip;
         if (z0 < j * cell) box = cut(box, 0, 1, -j * cell);
         if (box.length > 4 && z1 > (j + 1) * cell) box = cut(box, 0, -1, (j + 1) * cell);

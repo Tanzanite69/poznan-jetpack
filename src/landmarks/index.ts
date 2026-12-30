@@ -223,6 +223,7 @@ function closeName(a: string, b: string, left = 2): boolean {
     || (y && closeName(a.slice(i), b.slice(i+1), left-1));
 }
 
+const seen = new THREE.Sphere();
 export class Landmarks {
   indoors = false;
   readonly group = new THREE.Group();
@@ -382,6 +383,21 @@ export class Landmarks {
     }
     this.version = world.version;
     return changed;
+  }
+  private turn = 0; private masks = new WeakMap<THREE.Object3D, number>();
+  /** Leaves out the parts of far buildings that would be no larger than a few points: window frames, railings, clock hands. Looks at a third of the models at a time. */
+  thin(eye: THREE.Vector3) {
+    const n = 3; this.turn = (this.turn + 1) % (n * 5); if (this.turn % 5) return;
+    this.all.forEach((m, i) => {
+      if (i % n !== this.turn / 5 || !m.o || !m.placed) return;
+      m.o.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || !(o.geometry as THREE.BufferGeometry).attributes.position) return;
+        const g = o.geometry as THREE.BufferGeometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        const b = seen.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld), small = b.radius > 0 && b.radius < b.center.distanceTo(eye) * .0032, was = this.masks.get(o);
+        if (small === (was !== undefined)) return;
+        if (small) { this.masks.set(o, o.layers.mask); o.layers.mask = 0; } else { o.layers.mask = was!; this.masks.delete(o); }
+      });
+    });
   }
   /** Whether one can stand on it. */
   private solid(m: Landmarks['all'][number]) { return m.o && m.placed && !(m.mark.visit && !m.mark.body); }

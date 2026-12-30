@@ -7,7 +7,7 @@ import { SHINE } from './film/mirror';
 import { Steady, tremble } from './film/steady';
 import { Sunlit, Touch } from './film/touch';
 import { world } from './materials';
-import { phone, plan } from '../machine';
+import { limits, phone, plan } from '../machine';
 import type { Sky } from './sky';
 import { mirror as forWater, prepareMirror, stir, water } from './water';
 
@@ -36,7 +36,7 @@ export class Post {
   private n = 0; private still = 0; private fresh = true; private view = new THREE.Matrix4(); private proj = new THREE.Matrix4(); private place = new THREE.Vector3(); private ahead = new THREE.Vector3(); private light: unknown = null;
 
   constructor(private renderer: THREE.WebGLRenderer) {
-    this.step = plan.step; this.aside = !phone || !!renderer.extensions.get('KHR_parallel_shader_compile');
+    this.step = limits().start; this.aside = !phone || !!renderer.extensions.get('KHR_parallel_shader_compile');
     renderer.domElement.addEventListener('webglcontextlost', () => { this.pending = null; this.practised = false; this.needs = new WeakMap(); });
     // The timer extension, its queries and the previous frame belong to the old context.
     renderer.domElement.addEventListener('webglcontextrestored', () => { this.clock = new Clock(renderer); this.fresh = true; });
@@ -81,7 +81,7 @@ export class Post {
 
   /** Fits the picture to the window, and what is drawn to what the computer can do. */
   size() {
-    const r = this.renderer, page = innerWidth * innerHeight / 1e6, best = Math.min(devicePixelRatio || 1, plan.ratio), points = STEPS[this.step];
+    const r = this.renderer, page = innerWidth * innerHeight / 1e6, best = Math.min(devicePixelRatio || 1, limits().ratio), points = STEPS[this.step];
     this.ratio = Math.min(best, Math.sqrt(points / page) / LEAST, r.capabilities.maxTextureSize / Math.max(innerWidth, innerHeight));
     r.setPixelRatio(this.ratio); r.setSize(innerWidth, innerHeight);
     r.getDrawingBufferSize(this.out); this.out.set(Math.max(4, this.out.x), Math.max(4, this.out.y));
@@ -99,20 +99,25 @@ export class Post {
   pace(real: number) {
     // A phone that saves its battery shows thirty pictures a second, whatever is in them. Then fewer points would only make them worse.
     this.usual += (real - this.usual) * Math.min(1, real * 2);
-    const gpu = this.clock.ms.frame, late = gpu === undefined || this.capped ? real > 1 / (this.capped ? 25 : 38) : gpu > 14.5 && real > 1 / 57, early = gpu === undefined ? real < 1 / 56 : gpu < 7.5 && real < 1 / 50;
+    const gpu = this.clock.ms.frame, { fps, late: most, early: least, best } = limits(), rate = Math.min(60, fps), slow = real > 1 / (this.capped ? 25 : rate * .66);
+    // A card that has little to do slows its own clock down, and then everything takes longer. So a long time alone only counts while the picture is still a fine one.
+    const late = slow || (!this.capped && gpu !== undefined && gpu > most && this.step < 4), early = gpu === undefined ? real < 1.07 / rate : gpu < least && real < 1.2 / rate;
     this.slow = late ? this.slow + real : Math.max(0, this.slow - real * 2); this.quick = early ? this.quick + real : 0; this.raised += real;
     if (this.slow > 1.6 && this.step < STEPS.length - 1) {
       if (this.raised < 20) this.patience *= 3; // that was too much for it, so don't try again soon
       if (phone && this.before && this.usual > this.before * 0.94 && Math.abs(this.usual - 1 / 30) < 0.0025) { this.capped = true; this.step--; }
       else { this.before = this.usual; this.step++; }
       this.slow = this.quick = 0; delete this.clock.ms.frame; this.size();
-    } else if (this.quick > this.patience && this.step > plan.best) {
+    } else if (this.quick > this.patience && this.step > best) {
       this.quick = 0;
       const was = this.scale * this.ratio; this.step--;
       if (Math.min(1, Math.sqrt(STEPS[this.step] / (innerWidth * innerHeight / 1e6))) <= was) return; // already as good as it gets
       this.raised = 0; delete this.clock.ms.frame; this.size();
     }
   }
+
+  /** After another choice of quality. */
+  regrade() { this.step = limits().start; this.slow = this.quick = 0; this.patience = 12; delete this.clock.ms.frame; this.size(); }
 
   /** From 1 down to 0: how much there is left for extras like grass once the picture itself has to be drawn with fewer points. */
   get ease() { return Math.min(1, 1 - (this.step - 2) / 4); }
@@ -356,7 +361,7 @@ export class Post {
     const ride = this.film.ride, me = ride.uMe.value.setFromMatrixPosition(s.me.matrixWorld), long = Math.min(5, 1.5 / Math.max(sky.towards.y, 0.05));
     ride.uShadow.value.copy(me).addScaledVector(sky.towards, -long); ride.uShadow.value.y = me.y;
     me.applyMatrix4(this.view); ride.uShadow.value.applyMatrix4(this.view); ride.uGo.value.copy(go).applyMatrix3(new THREE.Matrix3().setFromMatrix4(this.view));
-    ride.uOpen.value = fresh || this.step > 5 || go.length() < 0.01 ? 0 : Math.min(0.6, 0.009 / Math.max(s.dt, 1e-3)); // open for as long at any number of pictures per second
+    ride.uOpen.value = fresh || this.step > 5 || go.length() < 0.01 ? 0 : Math.min(0.75, 0.0125 / Math.max(s.dt, 1e-3)); // open for as long at any number of pictures per second
 
     this.n++;
     const of = this.scale > 0.95 ? 16 : Math.round(8 / this.scale ** 2) * 2, [jx, jy] = tremble(this.n, of), p = P.elements, f = F.elements;

@@ -481,7 +481,7 @@ export class World {
   private sheet(d: TileData, name: Layer, m: Mesh) {
     if (name === 'fields') this.mats.fields ??= fieldPaint();
     const mesh = new THREE.Mesh(geometry(m), this.mats[name === 'woods' && !d.lod ? 'wood' : name]);
-    if (m.runs) inView(mesh, m.runs);
+    if (m.runs) inView(mesh, m.runs, name === 'curb' ? 380 : name === 'mark' ? 650 : Infinity);
     if (name === 'fields') mesh.geometry.setAttribute('uv', mesh.geometry.getAttribute('grid'));
     if (name === 'land') lay(d, mesh.geometry); else if (name === 'water') mesh.userData.water = true;
     mesh.castShadow = d.lod === 0 && (name === 'wall' || name === 'roof' || name === 'deck');

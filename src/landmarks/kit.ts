@@ -55,7 +55,7 @@ const ball = new THREE.Sphere(), eye = new THREE.Vector3();
 /** One mesh of one material from many parts. Every part brings its own colour. */
 export function made(parts: Parts, what: Made): THREE.Mesh {
   const own = { uWhat: { value: MADE[what] as number }, uFlood: { value: new THREE.Vector4(0, 0, 0, 40) } };
-  const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.8 }), 'made', ['varying vec3 vAt, vOut;', 'vAt = position; vOut = normal;'], ['varying vec3 vAt, vOut; uniform float uWhat; uniform vec4 uFlood;', SHAPED, 'normal = normalize(frameOf(-vViewPosition, normal, mUv) * vec3(mBump, 1.));'], undefined, own);
+  const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.95 }), 'made', ['varying vec3 vAt, vOut;', 'vAt = position; vOut = normal;'], ['varying vec3 vAt, vOut; uniform float uWhat; uniform vec4 uFlood;', SHAPED, 'normal = normalize(frameOf(-vViewPosition, normal, mUv) * vec3(mBump, 1.));'], undefined, own);
   // Sharp tiles are only fetched for a roof that one comes near.
   if (what === 'tiles' || what === 'slate') m.onBeforeRender = (_r, _s, camera, g, q) => {
     if (!(q as THREE.InstancedMesh).isInstancedMesh && g.boundingSphere && ball.copy(g.boundingSphere).applyMatrix4(q.matrixWorld).distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)) > 150) return;
@@ -83,9 +83,19 @@ const SHAPED = /* glsl */ `
       } else s.rel = vec3(.55 + .5 * vnoise(mUv * 2.3) + .4 * vnoise(mUv * 19.));
     }
     float soft = what == 0. ? .75 : what == 1. ? .5 : .9; vec3 rel = mix(vec3(1.), mix(vec3(grey(s.rel)), s.rel, .35), soft * close_);
-    tone *= rel * (.84 + .26 * big) * (1. - .2 * smoothstep(.45, .95, streak)); mBump = s.n * close_ * (what == 1. ? .5 : 1.); sRough = clamp(s.r, .55, 1.); if (what == 12.) sRough = 1.;
-  } else if (what == 6.) { tone *= .92 + .14 * big; sRough = .42; sMetal = .05; }
-  else if (what == 7.) { sRough = .34 + .12 * big; sMetal = .85; }
+    tone *= rel * (.84 + .26 * big) * (1. - .2 * smoothstep(.45, .95, streak)); mBump = s.n * close_ * (what == 1. ? .85 : 1.15); sRough = clamp(s.r, .5, 1.); if (what == 12.) sRough = 1.;
+    // No wall is quite even: trowel marks and old repairs catch a low sun. Rain splashes the foot of it, soot stays under every ledge, and what is worn is smoother.
+    if (what < 4. && w.y < .8) {
+      float nigh = 1. - smoothstep(35., 120., dist);
+      if (nigh > 0.) {
+        vec2 q = mUv * vec2(.55, .8) + 7., e = vec2(.22, 0.); float h0 = vnoise(q), hx = vnoise(q + e.xy), hy = vnoise(q + e.yx); vec2 f = mUv * 2.7 + 3.; float k0 = vnoise(f), kx = vnoise(f + e.xy), ky = vnoise(f + e.yx);
+        mBump += (vec2(h0 - hx, h0 - hy) * .16 + vec2(k0 - kx, k0 - ky) * .09) * nigh * (what == 3. ? .4 : 1.); sRough = clamp(sRough + (k0 - .5) * .22 * nigh, .42, 1.);
+      }
+      float foot = exp(-max(vAt.y, 0.) * .85) * (.55 + .6 * vnoise(vec2(mUv.x * 1.1, mUv.y * 2.3) + 11.)), run = smoothstep(.58, .9, vnoise(vec2(mUv.x * 3.1, mUv.y * .16) + 5.)) * (.4 + .6 * big);
+      tone *= mix(vec3(1.), vec3(.66, .63, .6), clamp(foot, 0., 1.) * .62) * mix(vec3(1.), vec3(.82, .81, .8), run * .55);
+    } else if (what > 3.5 && what < 5.5) { float moss = smoothstep(.52, .82, fbm(mUv * .22 + 9.)); tone = mix(tone, tone * vec3(.74, .8, .66), moss * .5); }
+  } else if (what == 6.) { tone *= .92 + .14 * big; sRough = .34 + .2 * big; sMetal = .05; }
+  else if (what == 7.) { sRough = .24 + .26 * fbm(mUv * .9); sMetal = .92; }
   else if (what == 8.) { tone *= mix(vec3(.72, .8, .78), vec3(1.12), fbm(mUv * .5 + streak * 2.)); sRough = .7; sMetal = .15; }
   else if (what == 9.) { sRough = .26; sMetal = 1.; }
   else {

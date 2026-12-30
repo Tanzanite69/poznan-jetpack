@@ -3,7 +3,7 @@ import { begin, takeCrew } from './crew';
 import '@fontsource-variable/overpass/index.css';
 import './style.css';
 import * as THREE from 'three';
-import { anew, eased, less, lighter, phone, plan, stage, stuck, tells } from './machine';
+import { anew, eased, grade, GRADES, less, lighter, limits, phone, plan, setGrade, stage, stuck, tells } from './machine';
 import { Thumb } from './thumb';
 import { type Heard, Sound } from './audio';
 import { bodiesOf, clearingsOf, floorsOf, frontagesOf, Landmarks, landmarksNear, railsOf, stadiumsOf, underOf, type Waiting } from './landmarks';
@@ -89,7 +89,7 @@ camera.layers.enable(FARTHER);
 
 let summer = false;
 interface City { extras: Extra[]; flakes?: Flurries; downpour?: Downpour; splashes?: import('./scene/splashes').Splashes | null; place: Place; world: World; props: Props; trim: Trimmings; turf: Turf; strewn: Strewn; life: Life; signs: Signs; marks: Landmarks; horizon: Horizon | null }
-let city: City | null = null, mode: 'loading' | 'flying' | 'riding' = 'loading', fly = 0, turnOfCity = 0, lightNo = 0, shownVersion = -1;
+let city: City | null = null, mode: 'loading' | 'flying' | 'riding' = 'loading', fly = 0, turnOfCity = 0, lightNo = 4, shownVersion = -1;
 const storm = new Storm(); let covered = false, coverWait = 0;
 
 translate();
@@ -106,7 +106,9 @@ const ui = new Ui({
     try { history.replaceState(history.state, '', writeHash(here)); } catch (e) { console.warn('spot', e); }
     void load(here);
   },
-  light: () => { const skies = skiesOf(city?.world); setLight(skies[(skies.indexOf(lightNo < skies.length ? lightNo : lightNo % 2) + 1) % skies.length]); },
+  light: () => { const skies = skiesOf(city?.world); setLight(skies[(skies.indexOf(skies.includes(lightNo) ? lightNo : lightNo % 2) + 1) % skies.length]); awake = 2.5; },
+  grade: () => { setGrade(GRADES[(GRADES.indexOf(grade) + 1) % GRADES.length]); post.regrade(); blank = true; awake = 2.5; return grade; },
+  wake: () => { awake = Math.max(awake, .5); },
   mute: () => { sound.mute(); return sound.muted; },
   share: () => { const u = new URL(location.href); if (city) u.hash = writeHash(spot(city)); return u.href; },
   reset,
@@ -117,7 +119,6 @@ const ui = new Ui({
   guide: () => void findPlaces(asked()),
   view: () => { seat(!rider.outside); return rider.outside; },
   pack,
-  trade: () => void trade(),
   names: () => { labels.on = !labels.on; try { localStorage.setItem('names', labels.on ? '1' : '0'); } catch { /* not allowed here */ } return labels.on; },
 });
 /** The city on show, or the one that could not be shown. */
@@ -171,19 +172,7 @@ async function board(turn: number) {
     await new Promise((ok) => setTimeout(ok, wait));
   }
 }
-try { rider.scooter = localStorage.getItem('scooter') === '1'; } catch { /* not allowed here */ }
 ui.scooter(rider.scooter, rider.outside);
-let trading = false;
-/** From the bicycle to the scooter, or back. In the air it is there after the landing. The choice stays for the next visit. */
-async function trade() {
-  if (trading || mode !== 'riding' || rider.skiing) return;
-  trading = true;
-  const on = !rider.scooter;
-  try { await rider.ride(on); } catch (e) { console.warn('scooter', e); ui.say('The scooter could not be loaded.'); return; } finally { trading = false; }
-  ui.scooter(on, rider.outside); if (!on) sound.clack(); else if (rider.flight.on) sound.later(); else sound.chime(); ui.keys(true);
-  if (rider.flight.on) ui.say(on ? 'You will land on the scooter.' : 'You will land on the bike.', 2);
-  try { localStorage.setItem('scooter', on ? '1' : '0'); } catch { /* not allowed here */ }
-}
 
 /** The places that go with the city on show: what Wikipedia knows, and what is on the street map. They stay the same when a jump within the city starts it anew. */
 let guide: { name: string; lat: number; lon: number; known: Stop[] | null | 'none'; own: Stop[]; /** The town that was asked for, also after a jump to one of its places. */ town: Place | null } | null = null, asking: AbortController | null = null, pins: Pin[] = [];
@@ -422,8 +411,10 @@ async function load({ result, aim, ...place }: Place) {
     // Save the finished view immediately. The original search pin may be a whole block away.
     if (dropped || result) history.replaceState(null, '', writeHash(spot(now)));
     rider.ridden = 0;
-    fly = 0; mode = 'flying'; world.rising = true;
+    // The first time everything waits behind the picture until somebody wants to ride. Meanwhile the graphics card rests.
+    if (!begun) { stage(''); await ui.begin(); if (turn !== turnOfCity) return; begun = true; }
     ui.cover(false);
+    fly = 0; mode = 'flying'; world.rising = true;
     passed('ready'); stage('flying in');
     soon(2000, () => { if (turn === turnOfCity) countCity(place); });
     if (phone && !calm.matches) ui.say('Tap to skip', 2.6);
@@ -595,7 +586,8 @@ function listen() {
 for (const event of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(event, listen, { capture: true, passive: true });
 let hopped = false;
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (ui.open) ui.toggle(false); else ui.guide(false); return; }
+  if (e.key === 'Escape') { if (ui.open) ui.toggle(false); else if (!ui.guide(false) && mode === 'riding' && !ui.helping && !ui.mapped) ui.menu(); return; }
+  if (ui.paused && /^(Space|Enter)$/.test(e.code) && !(e.target as Element).closest?.('#bar button')) { e.preventDefault(); ui.menu(false); return; }
   // While Cmd is down a Mac never says that another key was let go, so nothing may stay pressed.
   if (e.metaKey || e.ctrlKey || e.altKey) held.clear();
   if (ui.open || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
@@ -605,7 +597,7 @@ addEventListener('keydown', (e) => {
   // Nobody rides behind the large map. Only the cities, the landmarks and the sound still listen.
   if (ui.mapped && !/^Key[CLMP]$/.test(c)) return;
   if (/Space|Enter/.test(c) && (e.target as Element).closest?.('button, a')) return; // that key presses the button
-  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJKMCLP]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
+  if (move || /^(Arrow|Space$|Slash$|Key[BRTNVJGMCLP]$)/.test(c)) e.preventDefault(); // also before a repeat starts Firefox's Quick Find
   if (e.repeat) return;
   held.add(e.code);
   if (mode === 'flying' && fly > 0.05 && /Space|Enter|KeyW|ArrowUp/.test(c)) fly = Math.max(fly, 0.8);
@@ -616,7 +608,7 @@ addEventListener('keydown', (e) => {
   if (c === 'KeyN') $('tags').click();
   if (c === 'KeyV') $('seat').click();
   if (c === 'KeyJ') $('pack').click();
-  if (c === 'KeyK') $('trade').click();
+  if (c === 'KeyG') $('grade').click();
   if (c === 'KeyM') { sound.mute(); ui.sound(sound.muted); }
   if (c === 'KeyC' || c === 'Slash') ui.toggle(true);
   if ((c === 'KeyL' || c === 'KeyP') && mode === 'riding') $('see').click();
@@ -667,6 +659,9 @@ function size() {
 }
 addEventListener('resize', size);
 let lost = false, rebuilding = false, seen = -1e9;
+/** Whether a ride has begun on this page. */ let begun = false;
+/** Seconds for which the picture behind the menu still moves, so that a choice made there can be seen. */ let awake = 0;
+/** Seconds without anything to do for the rider. */ let calmFor = 0;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) seen = performance.now(); });
 view.addEventListener('webglcontextlost', () => {
   lost = true;
@@ -744,6 +739,9 @@ const v3 = new THREE.Vector3(), ahead = new THREE.Vector3();
 function frame(now: number) {
   requestAnimationFrame(frame);
   if (lost || sky.measuring || (mode === 'flying' && post.busy())) return;
+  // Not more pictures than were asked for, and half as many while the rider stands still and nobody touches anything: that is when a laptop can cool down.
+  const wish = limits().fps, fps = !document.hasFocus() && calmFor > 6 ? 15 : calmFor > 3 || ui.paused ? Math.min(30, wish) : wish;
+  if (now - last < 1000 / fps - 3.5) return;
   const real = (now - last) / 1000, dt = Math.min(0.05, real);
   last = now;
   if (document.hidden || mode === 'loading') return;
@@ -766,7 +764,8 @@ function frame(now: number) {
     ui.say('Back again.');
   }
   sendLayers(renderer);
-  if (ui.mapped || ui.helping) {
+  calmFor = mode === 'riding' && !held.size && !drag && !touch.up && !touch.down && Math.abs(rider.v) < .05 && rider.flight.speed < .4 && Math.abs(rider.flight.vy) < .4 ? calmFor + real : 0;
+  if (ui.mapped || ui.helping || (ui.paused && (awake -= real) < 0)) {
     // The ride stands still and its picture stays, so that the graphics card can rest. The town goes on to hum.
     tips.update(0, false, rider.flight.on);
     if (noise) sound.update(dt, { ...noise, v: 0, push: 0, pace: 0, brake: 0, effort: 0, jet: Math.min(noise.jet, 0) });
@@ -865,6 +864,7 @@ function step(dt: number, real: number) {
     }
     c.splashes?.update(dt, rider);
     if (c.marks.update(time, shared.night.value, c.world, rider)) post.moving(c.marks.group, near, camera);
+    c.marks.thin(farCamera.position);
     // Floodlights are painted onto the ground. Sample the same pool for the rider and the powder in the air.
     if (rider.skiing) {
       let light = 0;
@@ -898,7 +898,7 @@ function step(dt: number, real: number) {
   sky.follow(v3.set(rider.x, rider.y - (rider.flight.on && rider.flight.over > 45 ? rider.flight.over : 0), rider.z), mode === 'flying' && fly < 0.8 ? ahead.set(0, 0, 0) : ahead);
   if (city && mode !== 'loading') city.turf.update(dt, camera, mode === 'flying' ? fly < 0.8 : rider.flight.on && rider.flight.over > 25);
   // Sharper on fast machines, smoother on slow ones. Another size empties the picture, so this comes before it is drawn.
-  if (mode === 'riding' && !ui.mapped) { post.pace(Math.min(real, 0.2)); Turf.much = Turf.most * post.ease; }
+  if (mode === 'riding' && !ui.mapped) { if (!ui.paused && calmFor < 3) post.pace(Math.min(real, 0.2)); Turf.much = Turf.most * post.ease; }
   if (city) post.draw(shot(dt), mode === 'flying', true); else { renderer.setRenderTarget(null); renderer.clear(); }
 }
 /** What the camera films now. Haze gathers over the lowest ground around, which is looked for again every so often. */
@@ -971,7 +971,7 @@ function showHud(c: City) {
 addEventListener('city:leave', () => { stage(''); closeCity(); });
 addEventListener('hashchange', () => { dropped = false; void load(wanted(location.hash)); });
 size();
-ui.lightName(lightFor(0).name);
+ui.lightName(lightFor(lightNo).name); ui.gradeName(grade);
 ui.machine(tells(), eased, less, () => { anew(); location.reload(); });
 // Let the test rider keep the street triangles before the first tile arrives.
 if ('rideRobot' in window && typeof window.rideRobot === 'function') window.rideRobot({ World, Cells, WHEELS, Ray: THREE.Ray, pack });

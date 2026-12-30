@@ -117,7 +117,7 @@ export class Film {
   }
   run(r: THREE.WebGLRenderer, pic: THREE.Texture, eye: THREE.Texture, sun: THREE.Vector4, tint: THREE.Color, night: number, sharp: number, to: THREE.WebGLRenderTarget | null = null) {
     const u = this.pass.on;
-    u.tPic.value = pic; u.tEye.value = eye; u.uSun.value.copy(sun); u.uTint.value.copy(tint); u.uNight.value = night; u.uGlow.value = 0.05 + night * 0.05; u.uSharp.value = sharp;
+    u.tPic.value = pic; u.tEye.value = eye; u.uSun.value.copy(sun); u.uTint.value.copy(tint); u.uNight.value = night; u.uGlow.value = 0.066 + night * 0.06; u.uSharp.value = sharp;
     this.pass.run(r, to);
   }
 }

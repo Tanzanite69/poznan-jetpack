@@ -35,7 +35,7 @@ describe('a storm', () => {
     s.on = true; s.settle(); expect(s.flow).toBe(1);
   });
   it('has its place among the skies, but not where snow lies', () => {
-    expect(skiesOf(town(0)).map((n) => lightFor(n, town(0)).name)).toEqual(['October afternoon', 'Rainy afternoon', 'Wet night', 'Rainy night']);
+    expect(skiesOf(town(0)).map((n) => lightFor(n, town(0)).name)).toEqual(['Golden hour', 'Blue hour', 'Wet night', 'Rainy night', 'October afternoon', 'Rainy afternoon']);
     expect(skiesOf(town(1)).some(rains)).toBe(false);
     for (let n = 0; n < 4; n++) expect(lightFor(n, town(1)).name).toMatch(/Winter|Snowy/);
   });

@@ -87,6 +87,8 @@
   <p id="brand">By bike and jetpack</p>
   <div id="track"><i id="gauge"></i></div>
   <p id="status">Looking up the streets…</p>
+  <div id="begin" hidden><button id="ride" type="button">Ride</button><span>or press <kbd>Space</kbd></span></div>
+  <p id="hints" hidden><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <i>steer</i></span><span><kbd>J</kbd> <i>jetpack</i></span><span><kbd>Space</kbd> <i>hop, climb</i></span><span><kbd>Shift</kbd> <i>go faster</i></span><span><kbd>Esc</kbd> <i>menu</i></span></p>
   <button id="again" class="button" hidden>Try again</button>
   <p id="eased" hidden></p>
 </div>
@@ -169,7 +171,7 @@
   </div>
   <p id="pace"><span id="high" hidden></span><span id="speed">0</span><span id="unit">mph</span></p>
   <ul id="keys">
-    <li data-ski="Glide" data-kick="Go" class="bike"><kbd>W</kbd>Pedal</li><li class="air"><kbd>W</kbd>Fly</li><li data-ski="Carve"><kbd>A</kbd><kbd>D</kbd>Steer</li><li class="bike"><kbd>S</kbd>Brake</li><li class="air"><kbd>Space</kbd>Up</li><li class="air"><kbd>Q</kbd>Down</li><li data-ski="Tuck" data-kick="Boost" class="bike"><kbd>Shift</kbd>Sprint</li><li class="air"><kbd>Shift</kbd>Faster</li><li data-ski="Jump" class="bike"><kbd>Space</kbd>Hop</li><li><kbd>V</kbd>View</li><li data-kick="Bike" class="bike trade"><kbd>K</kbd>Scooter</li><li class="bike"><kbd>J</kbd>Jetpack</li><li class="air"><kbd>J</kbd>Land</li><li class="more">Drag to look around</li>
+    <li data-ski="Glide" data-kick="Go" class="bike"><kbd>W</kbd>Pedal</li><li class="air"><kbd>W</kbd>Fly</li><li data-ski="Carve"><kbd>A</kbd><kbd>D</kbd>Steer</li><li class="bike"><kbd>S</kbd>Brake</li><li class="air"><kbd>Space</kbd>Up</li><li class="air"><kbd>Q</kbd>Down</li><li data-ski="Tuck" data-kick="Boost" class="bike"><kbd>Shift</kbd>Sprint</li><li class="air"><kbd>Shift</kbd>Faster</li><li data-ski="Jump" class="bike"><kbd>Space</kbd>Hop</li><li><kbd>V</kbd>View</li><li class="bike"><kbd>J</kbd>Jetpack</li><li class="air"><kbd>J</kbd>Land</li><li class="more">Drag to look around</li>
   </ul>
   <p id="arrive" role="status"><strong></strong><span></span></p>
   <div id="pads">
@@ -177,25 +179,25 @@
     <button data-ski="Jump" data-hold="hop" class="bike">Hop</button><button id="ring" hidden class="bike" aria-label="Ring the bell"><svg><use href="#i-bell"/></svg></button>
     <button data-hold="up" class="air big"><svg><use href="#i-up"/></svg>Up</button><button data-hold="down" class="air big">Down<svg><use href="#i-down"/></svg></button>
   </div>
-  <button id="help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="how">?</button>
 </div>
 
-<nav id="bar" aria-label="Controls">
-  <div class="group">
-    <button id="where" aria-label="Find a street or place" data-tip="Find a street or place" data-key="C"><span id="cityname">Poznań</span><svg><use href="#i-search"/></svg></button>
-    <button id="see" aria-label="Landmarks" aria-expanded="false" aria-controls="guide" data-tip="Landmarks" data-key="L"><svg><use href="#i-pin"/></svg><span>Landmarks</span></button>
+<button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bar"><svg><use href="#i-more"/></svg></button>
+<nav id="bar" aria-label="Menu">
+  <h2 id="cityname">Poznań</h2>
+  <div id="go"><button id="resume" type="button">Ride</button><span>or press <kbd>Space</kbd></span></div>
+  <div id="tools">
+    <button id="see" type="button" aria-expanded="false" aria-controls="guide"><svg><use href="#i-pin"/></svg><b>Landmarks</b><kbd>L</kbd></button>
+    <button id="where" type="button"><svg><use href="#i-search"/></svg><b>Find a street or place</b><kbd>C</kbd></button>
+    <button hidden id="season" type="button"><svg><use href="#i-snow"/></svg><span>Winter</span></button>
+    <button id="light" type="button"><svg><use href="#i-sun"/></svg><b>Time and weather</b><span>Golden hour</span><kbd>T</kbd></button>
+    <button id="seat" type="button"><svg><use href="#i-bike"/></svg><b>View</b><span>From behind</span><kbd>V</kbd></button>
+    <button id="grade" type="button"><svg><use href="#i-fast"/></svg><b>Quality</b><span>Balanced</span><kbd>G</kbd></button>
+    <button id="sound" type="button"><svg><use href="#i-sound"/></svg><b>Sound</b><span>On</span><kbd>M</kbd></button>
+    <button id="share" type="button"><svg><use href="#i-link"/></svg><b>Copy link</b></button>
+    <button id="help" type="button" aria-haspopup="dialog" aria-controls="how"><svg><use href="#i-eye"/></svg><b>How to play</b></button>
+    <button id="pack" type="button" hidden aria-pressed="false"><svg><use href="#i-pack"/></svg></button>
   </div>
-  <div class="group" id="tools">
-    <button hidden id="season"><svg><use href="#i-snow"/></svg><span>Winter</span></button>
-    <button id="light" data-tip="Time and weather" data-key="T"><svg><use href="#i-sun"/></svg><span>October afternoon</span></button>
-    <button id="seat" aria-label="View" data-tip="Change the view" data-key="V"><svg><use href="#i-bike"/></svg></button>
-    <button id="trade" aria-label="Ride a scooter" data-tip="Scooter" data-key="K"><svg><use href="#i-scooter"/></svg></button>
-    <button id="pack" aria-label="Jetpack" aria-pressed="false" data-tip="Jetpack" data-key="J"><svg><use href="#i-pack"/></svg></button>
-    <button id="sound" aria-label="Sound" data-tip="Sound" data-key="M"><svg><use href="#i-sound"/></svg></button>
-    <button id="share" aria-label="Copy a link to this spot" data-tip="Copy link"><svg><use href="#i-link"/></svg></button>
-  </div>
-  <div class="group" id="langs" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-lang="pl" lang="pl" aria-pressed="false" title="Polski">PL</button></div>
-  <div class="group" id="more"><button id="menu" aria-label="More" aria-expanded="false" aria-controls="tools"><svg><use href="#i-more"/></svg></button></div>
+  <div id="langs" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button><button type="button" data-lang="pl" lang="pl" aria-pressed="false">Polski</button></div>
 </nav>
 
 <aside id="guide" aria-label="Landmarks" hidden>

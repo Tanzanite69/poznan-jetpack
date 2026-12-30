@@ -45,12 +45,19 @@ const STORMS: Light[] = [
     sky: { rise: 38, sky: 6, haze: 2.2, pale: 0.5, cover: 0.97, thick: 1900, dense: 0.02, soft: 0.9, cirrus: 0, glow: 0.35, town: 0 } },
   { ...LIGHTS[1], name: 'Rainy night', air: 1 / 4000, sky: { ...LIGHTS[1].sky, cover: 0.97, soft: 0.8 } },
 ];
-/** A light has a number: 0 for the day, 1 for the night, and 2 more when it rains. */
-export const rains = (n: number) => n > 1;
+/** The low sun of an autumn evening, and the hour after it: the sky is still blue and every lamp is on. */
+const EVENINGS: Light[] = [
+  { ...LIGHTS[0], name: 'Golden hour', sun: [8, 246], sunColour: 0xffa25e, sunPower: 15, top: 0x3d62a0, low: 0xd6c8bc, give: 1.25, air: 1 / 9500, exposure: 0.84,
+    sky: { ...LIGHTS[0].sky, rise: 8, sky: 12, haze: 1.05, cover: 0.42, cirrus: 0.7, glow: 0.8 } },
+  { ...LIGHTS[1], name: 'Blue hour', top: 0x243352, low: 0x4a3c38, give: 2.3, apart: [0x0a1430, 0x3a4a78, 3.2], exposure: 1.75,
+    sky: { ...LIGHTS[1].sky, sky: 0.9, cover: 0.45, cirrus: 0.6 } },
+];
+/** A light has a number: 0 for the day, 1 for the night, 2 more when it rains, and 4 and 5 for the evening before and after sunset. */
+export const rains = (n: number) => n === 2 || n === 3;
 /** In which order they follow each other. Where snow lies it does not rain. */
-export const skiesOf = (w?: { region: { snow: number } }) => (w?.region.snow ? [0, 1] : [0, 2, 1, 3]);
+export const skiesOf = (w?: { region: { snow: number } }) => (w?.region.snow ? [0, 1] : [4, 5, 1, 3, 0, 2]);
 export const lightFor = (n: number, w?: { hasWinter: boolean; region: { snow: number } }) =>
-  w?.region.snow ? WINTER[n % 2] : rains(n) ? STORMS[n - 2] : w?.hasWinter && !n ? SUMMER : LIGHTS[n];
+  w?.region.snow ? WINTER[n % 2] : rains(n) ? STORMS[n - 2] : n > 3 ? EVENINGS[n - 4] : w?.hasWinter && !n ? SUMMER : LIGHTS[n];
 
 export class Sky {
   readonly dome: THREE.Mesh;

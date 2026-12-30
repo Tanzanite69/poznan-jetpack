@@ -214,8 +214,9 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
     const flat = rings.flat(), holes: number[] = [];
     for (let i = 1, at = rings[0].length / 2; i < rings.length; i++) { holes.push(at); at += rings[i].length / 2; }
     if (near && kind === MEADOW) { const xs = rings[0].filter((_, i) => i % 2 === 0), zs = rings[0].filter((_, i) => i % 2); uncut.push(Math.min(...xs) + x0, Math.min(...zs) + z0, Math.max(...xs) + x0, Math.max(...zs) + z0); }
-    const t = earcut(flat, holes);
-    for (let i = 0; i < t.length; i += 3) ground.drape(out, [0, 1, 2].flatMap((c) => [flat[t[i + c] * 2], flat[t[i + c] * 2 + 1]]), rgb, kind, lift, undefined, ashore);
+    const t = earcut(flat, holes), whole = ground.filled(rings), c = ground.cell;
+    for (let i = 0; i < t.length; i += 3) ground.drape(out, [0, 1, 2].flatMap((c) => [flat[t[i + c] * 2], flat[t[i + c] * 2 + 1]]), rgb, kind, lift, undefined, ashore, false, whole);
+    if (whole) for (let o = 0; o < whole.length; o++) if (whole[o]) { const x = (o % ground.n) * c, z = Math.floor(o / ground.n) * c; ground.drape(out, [x, z, x + c, z, x + c, z + c, x, z + c], rgb, kind, lift, undefined, ashore); }
   };
   let blanket: Surf | null = null;
   const map = near ? new Map2(size, region.alpine ? TRUNK - 1 : TRUNK) : null, fields: number[][][] = footprints.slice();
