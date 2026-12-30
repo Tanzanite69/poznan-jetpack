@@ -7,7 +7,7 @@ const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), box = new THREE
 /** The index never changes. Each camera draws only the blocks in its view: three.js the first stretch, and the rest right after it, while everything is still bound.
  * reach: small things such as kerbs and paint are left out farther away than so many metres, where they are thinner than a point. */
 export function inView(mesh: THREE.Mesh, runs: Float32Array, reach = Infinity) {
-  const g = mesh.geometry, bounds = g.boundingBox = new THREE.Box3(), more: number[] = [];
+  const g = mesh.geometry, bounds = g.boundingBox = new THREE.Box3(), more: number[] = [], /** Asked now: once the card has the numbers, the page lets go of them. */ size = g.index?.array.BYTES_PER_ELEMENT ?? 4;
   for (let i = 0; i < runs.length; i += RUN) bounds.expandByPoint(box.min.fromArray(runs, i)).expandByPoint(box.max.fromArray(runs, i + 3));
   g.boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());
   const select = (camera: THREE.Camera, far: number) => {
@@ -28,7 +28,7 @@ export function inView(mesh: THREE.Mesh, runs: Float32Array, reach = Infinity) {
   };
   const rest = (r: THREE.WebGLRenderer) => {
     if (!more.length || !g.index) return;
-    const gl = r.getContext(), size = g.index.array.BYTES_PER_ELEMENT, type = size === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, info = r.info.render;
+    const gl = r.getContext(), type = size === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, info = r.info.render;
     for (let i = 0; i < more.length; i += 2) { gl.drawElements(gl.TRIANGLES, more[i + 1], type, more[i] * size); info.calls++; info.triangles += more[i + 1] / 3; }
   };
   mesh.onBeforeRender = (_, _scene, camera) => select(camera, reach);

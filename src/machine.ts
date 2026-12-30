@@ -108,11 +108,11 @@ if (phone) {
 /** How hard the graphics card may work. A laptop without a fan gets hot long before it gets slow, so by default it is left room to breathe. */
 export type Grade = 'quiet' | 'balanced' | 'full';
 export const GRADES: Grade[] = ['quiet', 'balanced', 'full'];
-interface Limits { /** Pictures a second at most. */ fps: number; /** Points of the picture for one point of the page at most. */ ratio: number; /** The best step it may take, see STEPS in scene/post.ts, and where it begins. */ best: number; start: number; /** Longer than so many milliseconds for one picture is too much work, less than so many leaves room for more. */ late: number; early: number }
+interface Limits { /** Pictures a second at most. */ fps: number; /** Points of the picture for one point of the page at most. */ ratio: number; /** The best step it may take, see STEPS in scene/post.ts, and where it begins. */ best: number; start: number; }
 const LIMITS: Record<Grade, Limits> = {
-  quiet: { fps: 30, ratio: 1.25, best: 3, start: 4, late: 17, early: 7 },
-  balanced: { fps: 60, ratio: 1.4, best: 2, start: 3, late: 11, early: 5 },
-  full: { fps: 120, ratio: 1.75, best: 0, start: 2, late: 14.5, early: 7.5 },
+  quiet: { fps: 30, ratio: 1.25, best: 3, start: 4 },
+  balanced: { fps: 60, ratio: 1.4, best: 3, start: 3 },
+  full: { fps: 120, ratio: 1.75, best: 0, start: 2 },
 };
 const wish = (): Grade => { try { const g = localStorage.getItem('grade') as Grade; return GRADES.includes(g) ? g : 'balanced'; } catch { return 'balanced'; } };
 export let grade: Grade = wish();

@@ -424,6 +424,8 @@ body:has(#panel:not([hidden])) #cover > *:not(#scene) { visibility: hidden; }
 #labels svg, #labels .far svg { color: #fff; filter: drop-shadow(0 1px 4px rgb(10 14 24 / .6)); } #labels b { font-weight: 620; } #labels i, #labels .far i { color: rgb(255 255 255 / .82); }
 #credit { opacity: .75; }
 
+@media (pointer: fine) { .maptip #tip { left: calc(max(var(--margin), env(safe-area-inset-left)) + 166px); bottom: calc(max(22px, 3.4vh) + 92px); padding: 0; } .maptip #tip::before { display: none; } }
+
 /* The menu. */
 #bar { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: max(26px, 5vh) var(--margin); overflow: auto; color: #fff; text-shadow: 0 1px 18px rgb(8 12 22 / .5); opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; background: radial-gradient(90% 120% at 0 70%, rgb(8 12 22 / .84), rgb(8 12 22 / .55) 45%, rgb(8 12 22 / .1) 78%), rgb(8 12 22 / .16); }
 .menu #bar { opacity: 1; visibility: visible; transition-delay: 0s; }

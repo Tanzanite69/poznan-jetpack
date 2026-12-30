@@ -109,9 +109,8 @@ export class Post {
   pace(real: number) {
     // A phone that saves its battery shows thirty pictures a second, whatever is in them. Then fewer points would only make them worse.
     this.usual += (real - this.usual) * Math.min(1, real * 2);
-    const gpu = this.clock.ms.frame, { fps, late: most, early: least, best } = limits(), rate = Math.min(60, fps), slow = real > 1 / (this.capped ? 25 : rate * .66);
-    // A card that has little to do slows its own clock down, and then everything takes longer. So a long time alone only counts while the picture is still a fine one.
-    const late = slow || (!this.capped && gpu !== undefined && gpu > most && this.step < 4), early = gpu === undefined ? real < 1.07 / rate : gpu < least && real < 1.2 / rate;
+    // Only the time from one picture to the next counts. What the timers of Apple's cards say about their own work is off by several times.
+    const { fps, best } = limits(), rate = Math.min(60, fps), late = real > 1 / (this.capped ? 25 : rate * .8), early = real < 1.07 / rate;
     this.slow = late ? this.slow + real : Math.max(0, this.slow - real * 2); this.quick = early ? this.quick + real : 0; this.raised += real;
     if (this.slow > 1.6 && this.step < STEPS.length - 1) {
       if (this.raised < 20) this.patience *= 3; // that was too much for it, so don't try again soon

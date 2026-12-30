@@ -32,3 +32,19 @@ it('selects a fresh range for the rider and each shadow without rewriting the in
   expect(g.drawRange.count).toBe(0);
   expect(g.index!.version).toBe(0);
 });
+
+it('draws every block in view, also after the page has let go of the index, and leaves out small things far away', () => {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()), n = 30000, g = mesh.geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(n), 1));
+  const at = (x: number, z: number, from: number) => [x, 0, z, x + 1, 1, z + 1, from, 9000];
+  // In view, out of view, in view but farther away.
+  inView(mesh, new Float32Array([...at(-.5, -6, 0), ...at(500, -6, 9000), ...at(-.5, -40, 18000)]), 100);
+  g.index!.array = new Uint32Array(0);
+  const drawn: number[][] = [], gl = { TRIANGLES: 4, UNSIGNED_SHORT: 5123, UNSIGNED_INT: 5125, drawElements: (...a: number[]) => drawn.push(a) };
+  const renderer = { getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } } as unknown as THREE.WebGLRenderer, scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(60, 1, .1, 1000), group = new THREE.Group();
+  eye.updateMatrixWorld(); mesh.updateMatrixWorld();
+  mesh.onBeforeRender(renderer, scene, eye, g, mesh.material, group); mesh.onAfterRender(renderer, scene, eye, g, mesh.material, group);
+  expect(g.drawRange).toEqual({ start: 0, count: 9000 }); expect(drawn).toEqual([[4, 9000, 5123, 36000]]);
+  drawn.length = 0; eye.position.z = 80; eye.updateMatrixWorld();
+  mesh.onBeforeRender(renderer, scene, eye, g, mesh.material, group); mesh.onAfterRender(renderer, scene, eye, g, mesh.material, group);
+  expect(g.drawRange).toEqual({ start: 0, count: 9000 }); expect(drawn).toEqual([]);
+});
