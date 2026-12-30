@@ -64,5 +64,12 @@ export const FENCE = /* glsl */ `
     vec2 g = vGrid, e = fwidth(g) * .7 + 1e-4; vec2 d = abs(fract(vec2(g.x + g.y, g.x - g.y) / .075) - .5) * .053; float wire = 1. - smoothstep(.0022 - e.x * .5, .0022 + e.x, min(d.x, d.y)), post_ = abs(fract(g.x / 3.) - .5) * 3.;
     float frame = max(1. - smoothstep(.025 - e.x, .025 + e.x, post_), 1. - smoothstep(.02 - e.y, .02 + e.y, min(abs(g.y - .06), abs(g.y - 1.94)))), far_ = smoothstep(.012, .04, e.x);
     diffuseColor = vec4(mix(vec3(.2, .21, .21), vec3(.13, .135, .135), frame), max(mix(wire, .2, far_), frame)); sRough = .55; sMetal = .4; slope = vec2(0.);
+    // Green panels of welded wire around sports grounds, and the white nets of goals.
+    vec3 own = vTint.rgb; bool net_ = own.b > .6;
+    if (net_ || own.g > own.r * 1.5) {
+      vec2 m = net_ ? vec2(.12) : vec2(.05, .2), thin = net_ ? vec2(.005) : vec2(.003), q = (.5 - abs(fract(g / m) - .5)) * m, on_ = 1. - smoothstep(thin - e * .5, thin + e, q);
+      float mean = net_ ? .22 : .2; if (net_) frame = 0.;
+      diffuseColor = vec4(own, max(mix(max(on_.x, on_.y), mean, smoothstep(.15, .45, max(e.x / m.x, e.y / m.y))), net_ ? 0. : 1. - smoothstep(.025 - e.x, .025 + e.x, post_))); sRough = .6; sMetal = 0.;
+    }
   }
 `;
