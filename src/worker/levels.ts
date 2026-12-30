@@ -205,6 +205,8 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
   const both = new Map<Way, [number, number]>();
   for (const c of x) if (c.along && c.deck >= 0) { const n = both.get(c.low) ?? [0, 0], w = decks[c.up]; n[0]++; if (net.toLand(c.up, c.from) * (w.rank > 5 ? 0.065 : 0.09) > 4) n[1]++; both.set(c.low, n); }
   for (const [w, [n, good]] of both) if (n * STEP * unit > Math.min(40, lengths(w.p).at(-1)! * unit * 0.5) && good < n / 2) drop.add(w);
+  // Below a wide bridge the survey sees the bridge. Tracks keep their level there, so it follows from both sides of it.
+  const troughs: Trough[] = yards ? crossings(decks, [], streets, below, unit, reach, close, true).filter((c) => c.low.rank === RAIL).flatMap((c) => troughOf(c, raw, unit)) : [];
   const heightOf = (n: BridgeNet, i: number, s: number, px: number, py: number) => n.height(i, s, raw(px, py), n.ways[i].bank ? 0 : above(px, py));
   /** Whether rails go on in a tunnel, so that they can't come in any higher than its mouth. */
   const bored = (w: Way) => net.ends().some((e) => e.way === w && !trackAt(e.x, e.y));
@@ -223,9 +225,8 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
       list.forEach((c, i) => {
         if (!clear[i]) return;
         const bed = cuts.length && c.low.rank === 7 && distance((c.x - tx * EXT) * unit, (c.y - ty * EXT) * unit) < 35 ? fine : raw;
-        // Tracks side by side lie level. Close to the bank of a cutting the survey mixes them with the street above, so the lowest of them speaks for all.
-        // The same goes for the service roads between them.
-        const floor = yards && c.deck < 0 && !c.low.bridge ? list.reduce((m, o) => o.deck < 0 && o.low.rank === RAIL && !o.low.bridge && Math.hypot(o.x - c.x, o.y - c.y) * unit < 110 ? Math.min(m, bed(o.x, o.y)) : m, bed(c.x, c.y)) : 0;
+        // Tracks side by side lie level, and so do the service roads between them.
+        const floor = yards && c.deck < 0 && !c.low.bridge ? troughs.reduce((m, o) => Math.hypot(o.x - c.x, o.y - c.y) * unit < 110 ? Math.min(m, o.level) : m, bed(c.x, c.y)) : 0;
         const y = (c.deck < 0 ? (floor || bed(c.x, c.y)) + (c.low.bridge ? ABOVE : 0) : heightOf(from, c.deck, c.s, c.x, c.y)) + clear[i];
         if (y < had[i] + 0.1) return;
         had[i] = y; moved = true;
@@ -287,6 +288,10 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
       const n = g.n, at = (i: number) => (i * g.cell) / unit;
       const some = knolls.filter((k) => k.x + (k.reach + k.flat) / unit > tx * EXT && k.x - (k.reach + k.flat) / unit < (tx + 1) * EXT && k.y + (k.reach + k.flat) / unit > ty * EXT && k.y - (k.reach + k.flat) / unit < (ty + 1) * EXT);
       if (some.length) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) g.h[j * (n + 1) + i] += some.reduce((m, k) => Math.max(m, lift(k, tx * EXT + at(i), ty * EXT + at(j), unit)), 0);
+      if (troughs.length) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+        const x = tx * EXT + at(i), y = ty * EXT + at(j), o = j * (n + 1) + i;
+        for (const t of troughs) if (Math.hypot(x - t.x, y - t.y) * unit < 105) g.h[o] = Math.min(g.h[o], under_(t, x, y, unit, g.h[o]));
+      }
       // Grading the street can fill a short tunnel on the trail underneath.
       // Bring the bank back down towards the measured trail, fading out on either side.
       if (pathsBelow) for (const c of x) if (c.low.tunnel && !c.along && !drop.has(decks[c.up])) {
@@ -830,6 +835,32 @@ function spotOn(p: number[], k: number, x: number, y: number) {
 /** The parts of a line within r of a point. */
 const cutOut = (p: number[], x: number, y: number, r: number) => clipLine(p, x - r, y - r, x + r, y + r);
 /** How much a knoll raises the ground at a point, in metres. */
+/** Tracks below a bridge: their line for some way to both sides, how high they lie at each end of it, and where the bridge crosses. */
+interface Trough { x: number; y: number; level: number; half: number; p: number[]; s: number[]; from: number; to: number }
+function troughOf(c: Cross, raw: (x: number, y: number) => number, unit: number): Trough[] {
+  const q = c.low.p, far = 85 / unit; let at = 0, best = Infinity;
+  for (let i = 0; i + 3 < q.length; i += 2) { const d = spotOn(q, i, c.x, c.y).d; if (d < best) { best = d; at = i; } }
+  const walk = (i: number, step: number) => {
+    const o: number[] = []; let x = c.x, y = c.y, left = far, dx = 0, dy = 0;
+    for (; i >= 0 && i < q.length && left > 0; i += step) {
+      const l = Math.hypot(q[i] - x, q[i + 1] - y); if (l < .01) continue;
+      dx = (q[i] - x) / l; dy = (q[i + 1] - y) / l; const d = Math.min(l, left); x += dx * d; y += dy * d; left -= d; o.push(x, y);
+    }
+    // The line of the map may end here. The tracks go on.
+    if (left > 1 && (dx || dy)) o.push(x + dx * left, y + dy * left);
+    return o;
+  };
+  const a = walk(at, -2), b = walk(at + 2, 2); if (!a.length || !b.length) return [];
+  const back: number[] = []; for (let i = a.length - 2; i >= 0; i -= 2) back.push(a[i], a[i + 1]);
+  const p = [...back, c.x, c.y, ...b], s = lengths(p), from = raw(p[0], p[1]), to = raw(p[p.length - 2], p[p.length - 1]), level = (from + to) / 2;
+  return raw(c.x, c.y) - level > 1.5 ? [{ x: c.x, y: c.y, level, half: c.low.half, p, s, from, to }] : [];
+}
+function under_(t: Trough, x: number, y: number, unit: number, h: number): number {
+  let d = Infinity, k = 0; const last = t.s.at(-1)!;
+  for (let i = 0; i + 3 < t.p.length; i += 2) { const e = spotOn(t.p, i, x, y); if (e.d < d) { d = e.d; k = e.s / last; } }
+  const y0 = mix(t.from, t.to, clamp(k, 0, 1)), ends = smooth(0, .12, Math.min(k, 1 - k));
+  return mix(h, Math.min(h, y0), (1 - smooth(t.half + 1.5, t.half + 9, d * unit)) * ends);
+}
 function lift(k: Knoll, x: number, y: number, unit: number): number {
   const d = Math.hypot(x - k.x, y - k.y) * unit;
   if (d > k.reach + k.flat) return 0;
@@ -844,7 +875,7 @@ function lift(k: Knoll, x: number, y: number, unit: number): number {
 /** How far apart the places are at which two decks above each other are compared, in map units. */
 const STEP = 40;
 /** Finds where the given bridges pass over streets on the ground and over other bridges of a lower level. */
-function crossings(ways: Way[], decks: Way[], streets: Way[], below: Pieces, unit: number, reach: number, close: (w: Way, pad: number) => boolean): Cross[] {
+function crossings(ways: Way[], decks: Way[], streets: Way[], below: Pieces, unit: number, reach: number, close: (w: Way, pad: number) => boolean, trams = false): Cross[] {
   const out: Cross[] = [], over = new Pieces(decks, 30);
   ways.forEach((w, up) => {
     if (!close(w, reach) || w.bank) return;
@@ -854,7 +885,7 @@ function crossings(ways: Way[], decks: Way[], streets: Way[], below: Pieces, uni
       if (!l) continue;
       for (const [list, near] of [[streets, below.along(ax, ay, ax + ux, ay + uy)], [decks, over.along(ax, ay, ax + ux, ay + uy)]] as const) for (let c = 0; c < near.length; c += 2) {
         const low = list[near[c]], q = low.p, m = near[c + 1], deck = list === decks ? near[c] : -1;
-        if (low === w || (low.layer ?? 0) >= level || low.tram) continue;
+        if (low === w || (low.layer ?? 0) >= level || (low.tram && !trams)) continue;
         const vx = q[m + 2] - q[m], vy = q[m + 3] - q[m + 1], v = Math.hypot(vx, vy) || 1, det = ux * vy - uy * vx, sin = Math.abs(det) / (l * v);
         if (sin > 0.17) {
           const wx = q[m] - ax, wy = q[m + 1] - ay, t = (wx * vy - wy * vx) / det, r = (wx * uy - wy * ux) / det;
