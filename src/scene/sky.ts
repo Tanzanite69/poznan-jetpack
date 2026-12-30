@@ -47,7 +47,7 @@ const STORMS: Light[] = [
 ];
 /** The low sun of an autumn evening, and the hour after it: the sky is still blue and every lamp is on. */
 const EVENINGS: Light[] = [
-  { ...LIGHTS[0], name: 'Golden hour', sun: [8, 246], sunColour: 0xffa25e, sunPower: 15, top: 0x3d62a0, low: 0xd6c8bc, give: 1.55, air: 1 / 9500, exposure: 0.84,
+  { ...LIGHTS[0], name: 'Golden hour', sun: [8, 246], sunColour: 0xffa25e, sunPower: 15, top: 0x5a7198, low: 0xd6c8bc, give: 1.55, air: 1 / 9500, exposure: 0.84,
     sky: { ...LIGHTS[0].sky, rise: 8, sky: 12, haze: 1.05, cover: 0.42, cirrus: 0.7, glow: 0.8 } },
   { ...LIGHTS[1], name: 'Blue hour', top: 0x243352, low: 0x4a3c38, give: 2.3, apart: [0x0a1430, 0x3a4a78, 3.2], exposure: 1.75,
     sky: { ...LIGHTS[1].sky, sky: 0.9, cover: 0.45, cirrus: 0.6 } },
