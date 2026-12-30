@@ -36,10 +36,12 @@ export const SHINE = /* glsl */ `
 uniform highp sampler2D tMark; uniform sampler2D tMirror;
 vec3 shine(vec3 c, vec4 m, ivec2 p, float d, vec2 slope, float metres, vec3 dir, out vec3 more) {
   float rough = floor(m.w) / 8., much = fract(m.w), own = m.z / .49; vec4 sum = vec4(0.); float all = 1e-4; ivec2 end = textureSize(tMirror, 0) - 1;
+  // A window seen from the side falls away so steeply that no two of its points lie at one depth. They may differ more there, or single points would be left of the picture in it.
+  bool pane = m.x > 2.; float near_ = pane ? .16 : mix(.55, .02, min(rough * 6., 1.)), strict = pane ? .7 / (1. + metres * length(slope) * 2.) : 9.; if (pane) all = .12;
   for (int j = -2; j <= 1; j++) for (int i = -2; i <= 1; i++) {
     ivec2 h = clamp((p - uOdd) / 2 + ivec2(i, j) + ((p - uOdd) & 1), ivec2(0), end), q = whole_(h); vec4 s = texelFetch(tMirror, h, 0); if (s.a < .5) continue; s.a -= 1.; vec2 o = vec2(q - p);
     // Single bright points count less, or they would sparkle.
-    float w = exp(-dot(o, o) * mix(.55, .02, min(rough * 6., 1.)) - abs(texelFetch(tDepth, q, 0).x - d - dot(slope, o)) * metres * 9.) / (1. + rough * 3. * dot(s.rgb, vec3(.3, .59, .11))); sum += s * w; all += w;
+    float w = exp(-dot(o, o) * near_ - abs(texelFetch(tDepth, q, 0).x - d - dot(slope, o)) * metres * strict) / (1. + rough * 3. * dot(s.rgb, vec3(.3, .59, .11))); sum += s * w; all += w;
   }
   sum /= all; more = sum.rgb * much;
   // What the surface was drawn with, sky or houses, has to go. How bright that was is known, but not its colour, so red, green and blue go down alike. Taking away the blue of the sky where it was a brown house left yellow, and then red.
