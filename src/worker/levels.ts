@@ -224,7 +224,8 @@ export async function planBridges(tx: number, ty: number, unit: number, tiles: M
         if (!clear[i]) return;
         const bed = cuts.length && c.low.rank === 7 && distance((c.x - tx * EXT) * unit, (c.y - ty * EXT) * unit) < 35 ? fine : raw;
         // Tracks side by side lie level. Close to the bank of a cutting the survey mixes them with the street above, so the lowest of them speaks for all.
-        const floor = yards && c.deck < 0 && c.low.rank === RAIL && !c.low.bridge ? list.reduce((m, o) => o.deck < 0 && o.low.rank === RAIL && !o.low.bridge && Math.hypot(o.x - c.x, o.y - c.y) * unit < 110 ? Math.min(m, bed(o.x, o.y)) : m, bed(c.x, c.y)) : 0;
+        // The same goes for the service roads between them.
+        const floor = yards && c.deck < 0 && !c.low.bridge ? list.reduce((m, o) => o.deck < 0 && o.low.rank === RAIL && !o.low.bridge && Math.hypot(o.x - c.x, o.y - c.y) * unit < 110 ? Math.min(m, bed(o.x, o.y)) : m, bed(c.x, c.y)) : 0;
         const y = (c.deck < 0 ? (floor || bed(c.x, c.y)) + (c.low.bridge ? ABOVE : 0) : heightOf(from, c.deck, c.s, c.x, c.y)) + clear[i];
         if (y < had[i] + 0.1) return;
         had[i] = y; moved = true;
